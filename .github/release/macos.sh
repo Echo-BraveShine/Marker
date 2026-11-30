@@ -25,8 +25,7 @@ check_slices() {
 }
 check_slices "$app" 'arm64 x86_64'
 # Thinning invalidates signatures; seal the universal ZIP and each DMG app.
-codesign --force --deep --sign - --preserve-metadata=entitlements,requirements,flags,runtime "$app"
-codesign --verify --deep --strict "$app"
+python3 "$tools_dir/../../scripts/ci/sign-macos-bundle.py" "$app"
 mkdir -p dist
 ditto -c -k --sequesterRsrc --keepParent "$app" dist/Marker-macos.zip
 staging=$(mktemp -d)
@@ -36,8 +35,7 @@ for architecture in arm64 x86_64; do
   mkdir -p "$stage"
   ditto --arch "$architecture" "$app" "$stage/Marker.app"
   check_slices "$stage/Marker.app" "$architecture"
-  codesign --force --deep --sign - --preserve-metadata=entitlements,requirements,flags,runtime "$stage/Marker.app"
-  codesign --verify --deep --strict "$stage/Marker.app"
+  python3 "$tools_dir/../../scripts/ci/sign-macos-bundle.py" "$stage/Marker.app"
   output="dist/Marker-macos-$architecture.dmg"
   "${DMGBUILD:-dmgbuild}" -s "$tools_dir/macos-dmg.py" \
     -D "app=$stage/Marker.app" -D "background=$tools_dir/macos-background.png" Marker "$output"
