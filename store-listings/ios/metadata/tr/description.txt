@@ -1,0 +1,25 @@
+Marker Document, sade bir Markdown düzenleme ve önizleme aracıdır. Metinleri, kodları, formülleri ve diyagramları anlaşılır belgelerde bir araya getirerek yazmaya ve okumaya odaklanın.
+
+Düzenleme, bölünmüş görünüm ve önizleme arasında serbestçe geçiş yaparak yazarken biçimlendirme sonucunu görün. Proje açıklamaları, ders notları, teknik belgeler veya günlük yazılar üzerinde alıştığınız yerel dosyalarla çalışın.
+
+Temel özellikler
+
+• Canlı önizleme
+Düzenleme, bölünmüş görünüm veya bağımsız önizleme modunu seçin. Bölünmüş görünümde eş zamanlı kaydırma, kaynak metni biçimlendirilmiş belgeyle karşılaştırmayı kolaylaştırır.
+
+• Markdown ve genişletilmiş söz dizimi
+Başlıklar, listeler, görev listeleri, alıntılar, kod blokları, tablolar, bağlantılar, görseller ve dipnotların yanı sıra matematiksel formülleri ve Mermaid diyagramlarını görüntülemeyi destekler.
+
+• Belge ve görsel yönetimi
+Belgeleri kenar çubuğundan yönetin, yerel ve çevrimiçi görselleri önizleyerek metin ve görsel içeren belgeleri düzenleyin.
+
+• Birden fazla dışa aktarma biçimi
+Belgeleri okumak, sunmak ve paylaşmak için PDF, PNG veya HTML biçiminde dışa aktarın.
+
+• Sade görünüm
+Açık ve koyu temalar, turkuaz vurgular ve kompakt düzen, uzun yazma ve okuma oturumlarına eşlik eder.
+
+• Çok dilli arayüz
+Basitleştirilmiş Çince, Geleneksel Çince, İngilizce, Japonca, Korece, Almanca, Fransızca, İspanyolca, Brezilya Portekizcesi, İtalyanca, Rusça, Türkçe, Lehçe ve Endonezce desteği sunar. Sistem dilini izleyin veya dili elle seçin.
+
+iPhone ve iPad’de yatay ekranda yazın. Kameradan veya fotoğraf arşivinden resim ekleyin, belgeleri uygulamada saklayın ve sistem paylaşım sayfasından dışa aktarın.

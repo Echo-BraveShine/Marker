@@ -54,3 +54,14 @@ windows/installer/Output/
 
 # Nested checkout used by release workflows
 /release-tools/
+
+# App Store API credentials and generated Fastlane state
+*.p8
+/fastlane/keys/
+/fastlane/report.xml
+/fastlane/Preview.html
+/fastlane/README.md
+/vendor/bundle/
+/.bundle/
+/store-listings/*/deliver/
+/store-listings/*/.deliver-staging/

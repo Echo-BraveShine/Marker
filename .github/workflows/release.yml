@@ -198,8 +198,11 @@ jobs:
       - run: flutter analyze --no-pub
       - run: flutter test --no-pub
       - name: Build release
-        if: matrix.platform != 'android'
+        if: matrix.platform != 'android' && matrix.platform != 'macos'
         run: flutter build ${{ matrix.platform }} --release --no-pub
+      - name: Build unsigned macOS release
+        if: matrix.platform == 'macos'
+        run: bash scripts/ci/build-macos-unsigned.sh release
       - name: Build signed universal Android APK
         if: matrix.platform == 'android'
         env:

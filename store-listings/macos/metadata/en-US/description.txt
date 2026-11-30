@@ -1,0 +1,31 @@
+Marker Document is a streamlined Markdown editor and preview tool. Bring text, code, equations and diagrams together in clear documents, with a workspace that keeps writing and reading in focus.
+
+Switch freely between editing, split view and preview to see your formatting as you write. From project guides and study notes to technical documentation and everyday writing, work with familiar local files.
+
+Key features
+
+• Live preview
+Choose editing, split view or standalone preview. Linked scrolling in split view makes it easier to compare your source with the formatted document.
+
+• Markdown and extended syntax
+Use headings, lists, task lists, blockquotes, code blocks, tables, links, images and footnotes, with rendering for mathematical equations and Mermaid diagrams.
+
+• Convenient editing
+Work with line numbers, search and replace, undo and redo, keyboard shortcuts and a syntax toolbar. Enable editor syntax highlighting in settings and choose from different highlighting themes.
+
+• Document and image management
+Manage documents in the sidebar and preview both local and online images to organise illustrated content.
+
+• Automatic saving
+Changes are saved automatically to the document file, reducing manual save steps. Open existing Markdown documents and continue editing them.
+
+• Multiple export formats
+Export documents to PDF, PNG or HTML for reading, presenting and sharing.
+
+• A clean appearance
+Light and dark themes, teal accents and a compact layout create a comfortable space for extended writing and reading.
+
+• A multilingual interface
+Choose Simplified Chinese, Traditional Chinese, English, Japanese, Korean, German, French, Spanish, Brazilian Portuguese, Italian, Russian, Turkish, Polish or Indonesian. Follow your system language or select one manually.
+
+Open local Markdown documents on your Mac. Use keyboard shortcuts and split preview to organise your work. Changes to saved documents are written back automatically.

@@ -1,0 +1,25 @@
+Marker Document ist ein übersichtlicher Markdown-Editor mit Vorschau. Verbinden Sie Text, Code, Formeln und Diagramme zu klaren Dokumenten und konzentrieren Sie sich auf das Schreiben und Lesen.
+
+Wechseln Sie zwischen Bearbeitung, geteilter Ansicht und Vorschau, um die Formatierung schon beim Schreiben zu sehen. Ob Projektbeschreibung, Lernnotizen, technische Dokumentation oder Alltagstexte: Sie arbeiten mit vertrauten lokalen Dateien.
+
+Wichtige Funktionen
+
+• Live-Vorschau
+Nutzen Sie die Bearbeitungsansicht, die geteilte Ansicht oder eine eigenständige Vorschau. Synchronisiertes Scrollen erleichtert in der geteilten Ansicht den Vergleich von Quelltext und Darstellung.
+
+• Markdown und erweiterte Syntax
+Unterstützt Überschriften, Listen, Aufgabenlisten, Zitate, Codeblöcke, Tabellen, Links, Bilder und Fußnoten sowie die Darstellung mathematischer Formeln und von Mermaid-Diagrammen.
+
+• Dokumente und Bilder verwalten
+Verwalten Sie Dokumente in der Seitenleiste und zeigen Sie lokale Bilder sowie Onlinebilder in der Vorschau an, um Text und Bild übersichtlich zu organisieren.
+
+• Mehrere Exportformate
+Exportieren Sie Dokumente als PDF, PNG oder HTML zum Lesen, Präsentieren und Teilen.
+
+• Eine klare Oberfläche
+Helle und dunkle Designs, türkise Akzente und ein kompaktes Layout schaffen Platz für längeres Schreiben und Lesen.
+
+• Mehrsprachige Oberfläche
+Verfügbar in vereinfachtem Chinesisch, traditionellem Chinesisch, Englisch, Japanisch, Koreanisch, Deutsch, Französisch, Spanisch, brasilianischem Portugiesisch, Italienisch, Russisch, Türkisch, Polnisch und Indonesisch. Übernehmen Sie die Systemsprache oder wählen Sie eine Sprache manuell.
+
+Schreibe auf iPhone und iPad im Querformat. Füge Bilder aus Kamera oder Fotomediathek hinzu, speichere Dokumente in der App und exportiere sie über das Teilen-Menü.

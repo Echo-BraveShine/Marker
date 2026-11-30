@@ -1,0 +1,1 @@
+初回リリース：Markdown編集、分割プレビュー、数式、Mermaid図、画像管理、PDF・PNG・HTML書き出しに対応。

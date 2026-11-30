@@ -1,0 +1,1 @@
+첫 출시: Markdown 편집, 분할 미리보기, 수식, Mermaid 도표, 이미지 관리 및 PDF, PNG, HTML 내보내기를 지원합니다.

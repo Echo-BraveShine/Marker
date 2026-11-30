@@ -1,0 +1,50 @@
+# Only metadata/screenshots are uploaded. Binary submission stays separate.
+ROOT = File.expand_path('..', __dir__)
+require File.join(ROOT, 'fastlane/lib/preserve_review_attachments')
+require File.join(ROOT, 'fastlane/lib/inline_preview_images')
+
+def prepare_store_assets(platform, options)
+  args = ['python3', File.join(ROOT, 'scripts/marketing/prepare_deliver.py'), '--platform', platform]
+  args << '--include-release-notes' if options[:include_release_notes].to_s == 'true'
+  sh(*args)
+end
+
+def upload_store_assets(platform, options)
+  prepare_store_assets(platform, options)
+  key_path = ENV['APP_STORE_CONNECT_API_KEY_PATH']
+  UI.user_error!('Set APP_STORE_CONNECT_API_KEY_PATH to your private API key JSON file.') if key_path.to_s.empty?
+  key_path = File.expand_path(key_path)
+  UI.user_error!('API key JSON file does not exist.') unless File.file?(key_path)
+  folder = File.join(ROOT, 'store-listings', platform, 'deliver')
+  version = File.read(File.join(ROOT, 'pubspec.yaml')).match(/^version:\s*(\d+\.\d+\.\d+)/)[1]
+  deliver(
+    api_key_path: key_path,
+    app_identifier: 'com.ekko.marker',
+    app_version: version,
+    platform: platform == 'macos' ? 'osx' : 'ios',
+    metadata_path: File.join(folder, 'metadata'),
+    screenshots_path: File.join(folder, 'screenshots'),
+    skip_binary_upload: true,
+    skip_app_version_update: true,
+    submit_for_review: false,
+    automatic_release: false,
+    overwrite_screenshots: options[:replace_screenshots].to_s == 'true',
+    run_precheck_before_submit: false,
+    force: false
+  )
+end
+
+desc 'Prepare and validate both platforms locally; no Apple login or upload'
+lane :prepare do |options|
+  %w[ios macos].each { |platform| prepare_store_assets(platform, options) }
+end
+
+desc 'Upload iOS localized metadata and screenshots; do not submit for review'
+lane :upload_ios_metadata do |options|
+  upload_store_assets('ios', options)
+end
+
+desc 'Upload macOS localized metadata and screenshots; do not submit for review'
+lane :upload_macos_metadata do |options|
+  upload_store_assets('macos', options)
+end

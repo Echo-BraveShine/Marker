@@ -107,7 +107,10 @@ jobs:
           name: linux-mermaid-diagnostics
           path: ${{ runner.temp }}/marker-mermaid/rendered/
           if-no-files-found: ignore
-      - run: flutter build ${{ matrix.target }} --debug --no-pub
+      - if: matrix.target != 'macos'
+        run: flutter build ${{ matrix.target }} --debug --no-pub
+      - if: matrix.target == 'macos'
+        run: bash scripts/ci/build-macos-unsigned.sh debug
 
   mobile:
     needs: quality

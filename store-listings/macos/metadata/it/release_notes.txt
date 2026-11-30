@@ -1,0 +1,1 @@
+Prima versione: editor Markdown, anteprima affiancata, formule, diagrammi Mermaid, gestione delle immagini ed esportazione PDF, PNG e HTML.

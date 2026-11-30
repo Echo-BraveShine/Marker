@@ -8,7 +8,7 @@
 PRODUCT_NAME = marker
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = dev.ekko.marker
+PRODUCT_BUNDLE_IDENTIFIER = com.ekko.marker
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 dev.ekko. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 com.ekko. All rights reserved.

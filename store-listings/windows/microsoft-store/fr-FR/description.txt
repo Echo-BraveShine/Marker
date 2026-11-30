@@ -1,0 +1,33 @@
+Marker Document est un éditeur Markdown avec aperçu, conçu pour rester simple. Réunissez texte, code, formules et diagrammes dans des documents clairs, tout en restant concentré sur l’écriture et la lecture.
+
+Passez librement de l’édition à la vue partagée ou à l’aperçu pour voir la mise en forme pendant la rédaction. Présentations de projets, notes de cours, documentation technique ou écrits du quotidien : travaillez avec vos fichiers locaux habituels.
+
+Fonctionnalités principales
+
+• Aperçu en direct
+Choisissez l’édition, la vue partagée ou l’aperçu seul. Le défilement synchronisé en vue partagée facilite la comparaison entre le texte source et sa mise en forme.
+
+• Markdown et syntaxe étendue
+Utilisez titres, listes, listes de tâches, citations, blocs de code, tableaux, liens, images et notes de bas de page, avec le rendu des formules mathématiques et des diagrammes Mermaid.
+
+• Une édition pratique
+Profitez des numéros de ligne, de la recherche et du remplacement, de l’annulation et du rétablissement, des raccourcis clavier et d’une barre d’outils de syntaxe. Activez la coloration syntaxique dans les paramètres et choisissez parmi plusieurs thèmes.
+
+• Gestion des documents et des images
+Gérez vos documents dans la barre latérale et prévisualisez les images locales ou en ligne pour organiser vos contenus illustrés.
+
+• Enregistrement automatique
+Les modifications sont enregistrées automatiquement dans le fichier du document, ce qui réduit les enregistrements manuels. Ouvrez aussi des documents Markdown existants pour poursuivre leur édition.
+
+• Plusieurs formats d’export
+Exportez vos documents en PDF, PNG ou HTML pour les lire, les présenter et les partager.
+
+• Une interface épurée
+Les thèmes clair et sombre, les touches de bleu-vert et la disposition compacte accompagnent les longues séances d’écriture et de lecture.
+
+• Une interface multilingue
+Choisissez le chinois simplifié, le chinois traditionnel, l’anglais, le japonais, le coréen, l’allemand, le français, l’espagnol, le portugais du Brésil, l’italien, le russe, le turc, le polonais ou l’indonésien. Suivez la langue du système ou sélectionnez-la manuellement.
+
+Configuration requise
+
+Compatible avec les systèmes x64 sous Windows 10 version 2004 (19041) ou ultérieure, y compris Windows 11. Les diagrammes Mermaid et les exports avec rendu nécessitent Microsoft Edge WebView2 Runtime. Le chargement des images en ligne et l’ouverture des liens externes nécessitent une connexion Internet.

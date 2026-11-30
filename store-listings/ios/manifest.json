@@ -1,0 +1,220 @@
+{
+  "bundle_id": "com.ekko.marker",
+  "name": "Marker Document",
+  "metadata": [
+    {
+      "platform": "ios",
+      "locale": "zh-Hans",
+      "metadata": "metadata/zh-Hans",
+      "lengths": {
+        "name": 15,
+        "subtitle": 14,
+        "promotional_text": 51,
+        "description": 535,
+        "keywords": 32,
+        "release_notes": 62
+      },
+      "keywords_utf8_bytes": 60
+    },
+    {
+      "platform": "ios",
+      "locale": "en-US",
+      "metadata": "metadata/en-US",
+      "lengths": {
+        "name": 15,
+        "subtitle": 25,
+        "promotional_text": 109,
+        "description": 1569,
+        "keywords": 70,
+        "release_notes": 124
+      },
+      "keywords_utf8_bytes": 70
+    },
+    {
+      "platform": "ios",
+      "locale": "zh-Hant",
+      "metadata": "metadata/zh-Hant",
+      "lengths": {
+        "name": 15,
+        "subtitle": 14,
+        "promotional_text": 51,
+        "description": 558,
+        "keywords": 32,
+        "release_notes": 62
+      },
+      "keywords_utf8_bytes": 60
+    },
+    {
+      "platform": "ios",
+      "locale": "ja",
+      "metadata": "metadata/ja",
+      "lengths": {
+        "name": 15,
+        "subtitle": 16,
+        "promotional_text": 52,
+        "description": 745,
+        "keywords": 32,
+        "release_notes": 63
+      },
+      "keywords_utf8_bytes": 62
+    },
+    {
+      "platform": "ios",
+      "locale": "ko",
+      "metadata": "metadata/ko",
+      "lengths": {
+        "name": 15,
+        "subtitle": 18,
+        "promotional_text": 62,
+        "description": 845,
+        "keywords": 31,
+        "release_notes": 80
+      },
+      "keywords_utf8_bytes": 59
+    },
+    {
+      "platform": "ios",
+      "locale": "de-DE",
+      "metadata": "metadata/de-DE",
+      "lengths": {
+        "name": 15,
+        "subtitle": 29,
+        "promotional_text": 102,
+        "description": 1822,
+        "keywords": 62,
+        "release_notes": 127
+      },
+      "keywords_utf8_bytes": 62
+    },
+    {
+      "platform": "ios",
+      "locale": "fr-FR",
+      "metadata": "metadata/fr-FR",
+      "lengths": {
+        "name": 15,
+        "subtitle": 26,
+        "promotional_text": 99,
+        "description": 1834,
+        "keywords": 63,
+        "release_notes": 130
+      },
+      "keywords_utf8_bytes": 65
+    },
+    {
+      "platform": "ios",
+      "locale": "es-ES",
+      "metadata": "metadata/es-ES",
+      "lengths": {
+        "name": 15,
+        "subtitle": 30,
+        "promotional_text": 99,
+        "description": 1725,
+        "keywords": 65,
+        "release_notes": 134
+      },
+      "keywords_utf8_bytes": 65
+    },
+    {
+      "platform": "ios",
+      "locale": "pt-BR",
+      "metadata": "metadata/pt-BR",
+      "lengths": {
+        "name": 15,
+        "subtitle": 24,
+        "promotional_text": 94,
+        "description": 1696,
+        "keywords": 61,
+        "release_notes": 137
+      },
+      "keywords_utf8_bytes": 63
+    },
+    {
+      "platform": "ios",
+      "locale": "it",
+      "metadata": "metadata/it",
+      "lengths": {
+        "name": 15,
+        "subtitle": 27,
+        "promotional_text": 93,
+        "description": 1802,
+        "keywords": 60,
+        "release_notes": 139
+      },
+      "keywords_utf8_bytes": 60
+    },
+    {
+      "platform": "ios",
+      "locale": "ru",
+      "metadata": "metadata/ru",
+      "lengths": {
+        "name": 15,
+        "subtitle": 28,
+        "promotional_text": 97,
+        "description": 1757,
+        "keywords": 50,
+        "release_notes": 131
+      },
+      "keywords_utf8_bytes": 84
+    },
+    {
+      "platform": "ios",
+      "locale": "tr",
+      "metadata": "metadata/tr",
+      "lengths": {
+        "name": 15,
+        "subtitle": 28,
+        "promotional_text": 110,
+        "description": 1666,
+        "keywords": 62,
+        "release_notes": 131
+      },
+      "keywords_utf8_bytes": 62
+    },
+    {
+      "platform": "ios",
+      "locale": "pl",
+      "metadata": "metadata/pl",
+      "lengths": {
+        "name": 15,
+        "subtitle": 25,
+        "promotional_text": 99,
+        "description": 1657,
+        "keywords": 61,
+        "release_notes": 132
+      },
+      "keywords_utf8_bytes": 62
+    },
+    {
+      "platform": "ios",
+      "locale": "id",
+      "metadata": "metadata/id",
+      "lengths": {
+        "name": 15,
+        "subtitle": 29,
+        "promotional_text": 99,
+        "description": 1682,
+        "keywords": 58,
+        "release_notes": 137
+      },
+      "keywords_utf8_bytes": 58
+    }
+  ],
+  "png_count": 224,
+  "capture_source": "Real Flutter offscreen layouts; not device screenshots",
+  "screenshot_slots": {
+    "ios-iphone": {
+      "size": [
+        2622,
+        1206
+      ],
+      "slot": "iPhone 6.1 / 6.3 inch"
+    },
+    "ios-ipad": {
+      "size": [
+        2752,
+        2064
+      ],
+      "slot": "iPad 12.9 / 13 inch"
+    }
+  }
+}

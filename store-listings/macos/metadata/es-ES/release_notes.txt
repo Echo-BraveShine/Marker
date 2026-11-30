@@ -1,0 +1,1 @@
+Primera versión: edición Markdown, vista dividida, ecuaciones, diagramas Mermaid, gestión de imágenes y exportación a PDF, PNG y HTML.

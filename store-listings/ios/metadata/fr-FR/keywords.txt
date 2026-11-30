@@ -1,0 +1,1 @@
+notes,écriture,documents,équations,diagrammes,Mermaid,texte,PDF

@@ -1,0 +1,1 @@
+Canlı önizleme, formül, diyagram ve dışa aktarma destekli Markdown düzenleyici.

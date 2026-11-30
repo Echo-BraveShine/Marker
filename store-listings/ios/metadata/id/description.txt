@@ -1,0 +1,25 @@
+Marker Document adalah alat penyuntingan dan pratinjau Markdown yang ringkas. Susun teks, kode, rumus, dan diagram menjadi dokumen yang jelas, agar Anda tetap fokus saat menulis dan membaca.
+
+Beralih dengan mudah antara mode penyuntingan, tampilan terbagi, dan pratinjau untuk melihat format sambil menulis. Mulai dari panduan proyek, catatan belajar, dokumentasi teknis hingga tulisan sehari-hari, kerjakan semuanya dengan berkas lokal yang sudah Anda kenal.
+
+Fitur utama
+
+• Pratinjau langsung
+Pilih mode penyuntingan, tampilan terbagi, atau pratinjau mandiri. Pengguliran tersinkron di tampilan terbagi memudahkan perbandingan teks sumber dengan hasil formatnya.
+
+• Markdown dan sintaks tambahan
+Mendukung judul, daftar, daftar tugas, kutipan, blok kode, tabel, tautan, gambar, dan catatan kaki, serta perenderan rumus matematika dan diagram Mermaid.
+
+• Pengelolaan dokumen dan gambar
+Kelola dokumen melalui bilah samping dan pratinjau gambar lokal maupun daring untuk menata konten teks dan gambar.
+
+• Berbagai format ekspor
+Ekspor dokumen ke PDF, PNG, atau HTML untuk dibaca, dipresentasikan, dan dibagikan.
+
+• Tampilan yang bersih
+Tema terang dan gelap, aksen hijau kebiruan, serta tata letak ringkas mendukung sesi menulis dan membaca yang panjang.
+
+• Antarmuka multibahasa
+Tersedia dalam bahasa Mandarin sederhana, Mandarin tradisional, Inggris, Jepang, Korea, Jerman, Prancis, Spanyol, Portugis Brasil, Italia, Rusia, Turki, Polandia, dan Indonesia. Ikuti bahasa sistem atau pilih bahasa secara manual.
+
+Tulis dalam orientasi lanskap di iPhone dan iPad. Tambahkan gambar dari kamera atau perpustakaan foto, simpan dokumen dalam app, dan ekspor melalui lembar berbagi sistem.

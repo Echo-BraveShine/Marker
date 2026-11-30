@@ -1,0 +1,33 @@
+Marker Document adalah alat penyuntingan dan pratinjau Markdown yang ringkas. Susun teks, kode, rumus, dan diagram menjadi dokumen yang jelas, agar Anda tetap fokus saat menulis dan membaca.
+
+Beralih dengan mudah antara mode penyuntingan, tampilan terbagi, dan pratinjau untuk melihat format sambil menulis. Mulai dari panduan proyek, catatan belajar, dokumentasi teknis hingga tulisan sehari-hari, kerjakan semuanya dengan berkas lokal yang sudah Anda kenal.
+
+Fitur utama
+
+• Pratinjau langsung
+Pilih mode penyuntingan, tampilan terbagi, atau pratinjau mandiri. Pengguliran tersinkron di tampilan terbagi memudahkan perbandingan teks sumber dengan hasil formatnya.
+
+• Markdown dan sintaks tambahan
+Mendukung judul, daftar, daftar tugas, kutipan, blok kode, tabel, tautan, gambar, dan catatan kaki, serta perenderan rumus matematika dan diagram Mermaid.
+
+• Penyuntingan yang praktis
+Tersedia nomor baris, pencarian dan penggantian, urungkan dan ulangi, pintasan papan ketik, serta bilah alat sintaks. Aktifkan penyorotan sintaks editor di pengaturan dan pilih dari berbagai tema penyorotan.
+
+• Pengelolaan dokumen dan gambar
+Kelola dokumen melalui bilah samping dan pratinjau gambar lokal maupun daring untuk menata konten teks dan gambar.
+
+• Penyimpanan otomatis
+Perubahan disimpan otomatis ke berkas dokumen sehingga mengurangi langkah penyimpanan manual. Anda juga dapat membuka dokumen Markdown yang sudah ada dan melanjutkan penyuntingannya.
+
+• Berbagai format ekspor
+Ekspor dokumen ke PDF, PNG, atau HTML untuk dibaca, dipresentasikan, dan dibagikan.
+
+• Tampilan yang bersih
+Tema terang dan gelap, aksen hijau kebiruan, serta tata letak ringkas mendukung sesi menulis dan membaca yang panjang.
+
+• Antarmuka multibahasa
+Tersedia dalam bahasa Mandarin sederhana, Mandarin tradisional, Inggris, Jepang, Korea, Jerman, Prancis, Spanyol, Portugis Brasil, Italia, Rusia, Turki, Polandia, dan Indonesia. Ikuti bahasa sistem atau pilih bahasa secara manual.
+
+Persyaratan sistem
+
+Mendukung sistem x64 dengan Windows 10 versi 2004 (19041) atau yang lebih baru, termasuk Windows 11. Diagram Mermaid dan ekspor yang memerlukan perenderan membutuhkan Microsoft Edge WebView2 Runtime. Pemuatan gambar daring dan akses tautan eksternal memerlukan koneksi internet.

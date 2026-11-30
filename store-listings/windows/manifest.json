@@ -1,0 +1,135 @@
+{
+  "product_name": "Marker Document",
+  "store": "Microsoft Store",
+  "source_locale": "zh-CN",
+  "generated_date": "2026-11-30",
+  "translation_method": "Assistant translation draft; structural validation; no claim of full native-language review",
+  "languages": [
+    {
+      "locale": "zh-CN",
+      "language": "简体中文",
+      "app_language": "zh-Hans",
+      "description": "microsoft-store/zh-CN/description.txt",
+      "short_description": "microsoft-store/zh-CN/short-description.txt",
+      "description_characters": 724,
+      "short_description_characters": 38
+    },
+    {
+      "locale": "zh-TW",
+      "language": "繁體中文",
+      "app_language": "zh-Hant",
+      "description": "microsoft-store/zh-TW/description.txt",
+      "short_description": "microsoft-store/zh-TW/short-description.txt",
+      "description_characters": 752,
+      "short_description_characters": 38
+    },
+    {
+      "locale": "en-US",
+      "language": "English",
+      "app_language": "en",
+      "description": "microsoft-store/en-US/description.txt",
+      "short_description": "microsoft-store/en-US/short-description.txt",
+      "description_characters": 2057,
+      "short_description_characters": 74
+    },
+    {
+      "locale": "ja-JP",
+      "language": "日本語",
+      "app_language": "ja",
+      "description": "microsoft-store/ja-JP/description.txt",
+      "short_description": "microsoft-store/ja-JP/short-description.txt",
+      "description_characters": 1023,
+      "short_description_characters": 46
+    },
+    {
+      "locale": "ko-KR",
+      "language": "한국어",
+      "app_language": "ko",
+      "description": "microsoft-store/ko-KR/description.txt",
+      "short_description": "microsoft-store/ko-KR/short-description.txt",
+      "description_characters": 1130,
+      "short_description_characters": 49
+    },
+    {
+      "locale": "de-DE",
+      "language": "Deutsch",
+      "app_language": "de",
+      "description": "microsoft-store/de-DE/description.txt",
+      "short_description": "microsoft-store/de-DE/short-description.txt",
+      "description_characters": 2431,
+      "short_description_characters": 72
+    },
+    {
+      "locale": "fr-FR",
+      "language": "Français",
+      "app_language": "fr",
+      "description": "microsoft-store/fr-FR/description.txt",
+      "short_description": "microsoft-store/fr-FR/short-description.txt",
+      "description_characters": 2480,
+      "short_description_characters": 73
+    },
+    {
+      "locale": "es-ES",
+      "language": "Español",
+      "app_language": "es",
+      "description": "microsoft-store/es-ES/description.txt",
+      "short_description": "microsoft-store/es-ES/short-description.txt",
+      "description_characters": 2309,
+      "short_description_characters": 78
+    },
+    {
+      "locale": "pt-BR",
+      "language": "Português (Brasil)",
+      "app_language": "pt-BR",
+      "description": "microsoft-store/pt-BR/description.txt",
+      "short_description": "microsoft-store/pt-BR/short-description.txt",
+      "description_characters": 2253,
+      "short_description_characters": 74
+    },
+    {
+      "locale": "it-IT",
+      "language": "Italiano",
+      "app_language": "it",
+      "description": "microsoft-store/it-IT/description.txt",
+      "short_description": "microsoft-store/it-IT/short-description.txt",
+      "description_characters": 2406,
+      "short_description_characters": 78
+    },
+    {
+      "locale": "ru-RU",
+      "language": "Русский",
+      "app_language": "ru",
+      "description": "microsoft-store/ru-RU/description.txt",
+      "short_description": "microsoft-store/ru-RU/short-description.txt",
+      "description_characters": 2268,
+      "short_description_characters": 71
+    },
+    {
+      "locale": "tr-TR",
+      "language": "Türkçe",
+      "app_language": "tr",
+      "description": "microsoft-store/tr-TR/description.txt",
+      "short_description": "microsoft-store/tr-TR/short-description.txt",
+      "description_characters": 2252,
+      "short_description_characters": 79
+    },
+    {
+      "locale": "pl-PL",
+      "language": "Polski",
+      "app_language": "pl",
+      "description": "microsoft-store/pl-PL/description.txt",
+      "short_description": "microsoft-store/pl-PL/short-description.txt",
+      "description_characters": 2204,
+      "short_description_characters": 69
+    },
+    {
+      "locale": "id-ID",
+      "language": "Bahasa Indonesia",
+      "app_language": "id",
+      "description": "microsoft-store/id-ID/description.txt",
+      "short_description": "microsoft-store/id-ID/short-description.txt",
+      "description_characters": 2254,
+      "short_description_characters": 77
+    }
+  ]
+}

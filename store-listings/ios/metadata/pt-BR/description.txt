@@ -1,0 +1,25 @@
+Marker Document é uma ferramenta simples para editar e visualizar Markdown. Reúna texto, código, fórmulas e diagramas em documentos claros, mantendo o foco na escrita e na leitura.
+
+Alterne entre edição, tela dividida e prévia para acompanhar a formatação enquanto escreve. De apresentações de projetos e anotações de estudo a documentação técnica e textos do dia a dia, trabalhe com seus arquivos locais de costume.
+
+Principais recursos
+
+• Prévia em tempo real
+Use o modo de edição, a tela dividida ou a prévia independente. A rolagem sincronizada na tela dividida facilita comparar o texto-fonte com o resultado formatado.
+
+• Markdown e sintaxe estendida
+Oferece suporte a títulos, listas, listas de tarefas, citações, blocos de código, tabelas, links, imagens e notas de rodapé, além da renderização de fórmulas matemáticas e diagramas Mermaid.
+
+• Gerenciamento de documentos e imagens
+Organize documentos na barra lateral e visualize imagens locais e da internet para gerenciar conteúdo com texto e imagens.
+
+• Vários formatos de exportação
+Exporte documentos como PDF, PNG ou HTML para leitura, apresentação e compartilhamento.
+
+• Visual limpo
+Temas claro e escuro, detalhes em verde-azulado e um layout compacto acompanham sessões prolongadas de escrita e leitura.
+
+• Interface multilíngue
+Disponível em chinês simplificado, chinês tradicional, inglês, japonês, coreano, alemão, francês, espanhol, português do Brasil, italiano, russo, turco, polonês e indonésio. Use o idioma do sistema ou escolha um manualmente.
+
+Escreva na horizontal no iPhone e no iPad. Adicione imagens da câmera ou fototeca, mantenha os documentos no app e exporte arquivos pela folha de compartilhamento do sistema.

@@ -1,0 +1,421 @@
+﻿Locale,Field,Text
+zh-Hans,name,Marker Document
+zh-Hans,subtitle,Markdown 编辑与预览
+zh-Hans,promotional_text,落笔，即成文。 编辑与实时预览，让思路自然流动。 导出 PDF、PNG 或 HTML，让文档走得更远。
+zh-Hans,description,"Marker Document 是一款简洁的 Markdown 编辑与预览工具。将文字、代码、公式和图表整理成清晰的文档，让写作与阅读保持专注。
+
+在编辑、分屏和预览模式之间自由切换，边写边查看排版效果。无论是项目说明、学习笔记、技术文档，还是日常写作，都能在熟悉的本地文件中完成。
+
+主要功能
+
+• 实时预览
+支持编辑、分屏与独立预览模式，分屏滚动联动，方便对照内容与排版。
+
+• Markdown 与扩展语法
+支持标题、列表、任务清单、引用、代码块、表格、链接、图片和脚注，并提供数学公式与 Mermaid 图表渲染。
+
+• 文档与图片管理
+通过侧栏管理文档，支持本地图片和网络图片预览，方便整理图文内容。
+
+• 多种导出格式
+将文档导出为 PDF、PNG 或 HTML，便于阅读、展示和分享。
+
+• 简洁外观
+提供浅色与深色主题，搭配青色点缀和紧凑布局，兼顾长时间写作与阅读体验。
+
+• 多语言界面
+支持简体中文、繁体中文、英语、日语、韩语、德语、法语、西班牙语、巴西葡萄牙语、意大利语、俄语、土耳其语、波兰语和印尼语，可跟随系统语言或手动选择。
+
+在 iPhone 和 iPad 上横屏写作。从相册或相机添加图片，将文档保存到应用内，并通过系统分享面板导出文件。"
+zh-Hans,keywords,"笔记,写作,文档,公式,图表,Mermaid,文本,PDF,排版"
+zh-Hans,release_notes,首个版本：支持 Markdown 编辑、分屏预览、公式、Mermaid、图片管理，以及 PDF、PNG 和 HTML 导出。
+en-US,name,Marker Document
+en-US,subtitle,Markdown editor & preview
+en-US,promotional_text,"Clarity, as you write. Bring your words and their preview together. Export your document to PDF, PNG or HTML."
+en-US,description,"Marker Document is a streamlined Markdown editor and preview tool. Bring text, code, equations and diagrams together in clear documents, with a workspace that keeps writing and reading in focus.
+
+Switch freely between editing, split view and preview to see your formatting as you write. From project guides and study notes to technical documentation and everyday writing, work with familiar local files.
+
+Key features
+
+• Live preview
+Choose editing, split view or standalone preview. Linked scrolling in split view makes it easier to compare your source with the formatted document.
+
+• Markdown and extended syntax
+Use headings, lists, task lists, blockquotes, code blocks, tables, links, images and footnotes, with rendering for mathematical equations and Mermaid diagrams.
+
+• Document and image management
+Manage documents in the sidebar and preview both local and online images to organise illustrated content.
+
+• Multiple export formats
+Export documents to PDF, PNG or HTML for reading, presenting and sharing.
+
+• A clean appearance
+Light and dark themes, teal accents and a compact layout create a comfortable space for extended writing and reading.
+
+• A multilingual interface
+Choose Simplified Chinese, Traditional Chinese, English, Japanese, Korean, German, French, Spanish, Brazilian Portuguese, Italian, Russian, Turkish, Polish or Indonesian. Follow your system language or select one manually.
+
+Write in landscape on iPhone and iPad. Add pictures from your camera or photo library, keep documents in the app, and export files through the system share sheet."
+en-US,keywords,"notes,writing,documents,equations,diagrams,Mermaid,text,PDF,formatting"
+en-US,release_notes,"First release: Markdown editing, split preview, equations, Mermaid diagrams, image management, and PDF, PNG and HTML export."
+zh-Hant,name,Marker Document
+zh-Hant,subtitle,Markdown 編輯與預覽
+zh-Hant,promotional_text,落筆，即成文。 編輯與即時預覽，讓思路自然流動。 匯出 PDF、PNG 或 HTML，讓文件走得更遠。
+zh-Hant,description,"Marker Document 是一款簡潔的 Markdown 編輯與預覽工具。將文字、程式碼、公式與圖表整理成清晰的文件，讓寫作與閱讀保持專注。
+
+在編輯、分割檢視與預覽模式之間自由切換，邊寫邊查看排版效果。不論是專案說明、學習筆記、技術文件，還是日常寫作，都能在熟悉的本機檔案中完成。
+
+主要功能
+
+• 即時預覽
+支援編輯、分割檢視與獨立預覽模式。分割檢視可連動捲動，方便對照原始內容與排版結果。
+
+• Markdown 與擴充語法
+支援標題、清單、工作清單、引文、程式碼區塊、表格、連結、圖片與註腳，並提供數學公式及 Mermaid 圖表繪製。
+
+• 文件與圖片管理
+透過側邊欄管理文件，支援本機圖片與網路圖片預覽，方便整理圖文內容。
+
+• 多種匯出格式
+將文件匯出為 PDF、PNG 或 HTML，方便閱讀、展示與分享。
+
+• 簡潔外觀
+提供明亮與深色主題，搭配青綠色點綴和精簡版面，兼顧長時間寫作與閱讀的體驗。
+
+• 多語言介面
+支援簡體中文、繁體中文、英文、日文、韓文、德文、法文、西班牙文、巴西葡萄牙文、義大利文、俄文、土耳其文、波蘭文及印尼文，可跟隨系統語言或手動選擇。
+
+在 iPhone 和 iPad 上以橫向畫面寫作。從相簿或相機加入圖片，將文件儲存在 App 內，並透過系統分享面板匯出檔案。"
+zh-Hant,keywords,"筆記,寫作,文件,公式,圖表,Mermaid,文字,PDF,排版"
+zh-Hant,release_notes,首個版本：支援 Markdown 編輯、分割預覽、公式、Mermaid、圖片管理，以及 PDF、PNG 和 HTML 匯出。
+ja,name,Marker Document
+ja,subtitle,Markdown編集とプレビュー
+ja,promotional_text,書くほど、明確に。 編集とプレビューを、ひとつの空間に。 文書を PDF、PNG、HTML に書き出し。
+ja,description,"Marker Document は、シンプルな Markdown 編集・プレビューツールです。文章、コード、数式、図表をわかりやすいドキュメントにまとめ、書くことと読むことに集中できます。
+
+編集、分割表示、プレビューを自由に切り替え、書きながら仕上がりを確認できます。プロジェクトの説明、学習ノート、技術文書、日々の文章まで、使い慣れたローカルファイルで作成できます。
+
+主な機能
+
+• リアルタイムプレビュー
+編集、分割表示、独立したプレビューに対応。分割表示ではスクロールが連動し、ソースと表示結果を見比べやすくなります。
+
+• Markdown と拡張構文
+見出し、リスト、タスクリスト、引用、コードブロック、表、リンク、画像、脚注に対応し、数式や Mermaid 図表も描画できます。
+
+• ドキュメントと画像の管理
+サイドバーでドキュメントを管理し、ローカル画像とオンライン画像をプレビューできます。文章と画像をまとめて整理できます。
+
+• 多彩な書き出し形式
+ドキュメントを PDF、PNG、HTML に書き出して、閲覧、発表、共有に活用できます。
+
+• すっきりした外観
+ライト・ダークテーマ、青緑のアクセント、コンパクトなレイアウトで、長時間の執筆や閲覧にも配慮しています。
+
+• 多言語インターフェース
+簡体字中国語、繁体字中国語、英語、日本語、韓国語、ドイツ語、フランス語、スペイン語、ブラジルポルトガル語、イタリア語、ロシア語、トルコ語、ポーランド語、インドネシア語に対応。システム言語に合わせるか、手動で選択できます。
+
+iPhoneとiPadの横向き画面で執筆。カメラや写真ライブラリから画像を追加し、文書をアプリ内に保存。システムの共有シートから書き出せます。"
+ja,keywords,"ノート,執筆,文書,数式,図表,Mermaid,テキスト,PDF"
+ja,release_notes,初回リリース：Markdown編集、分割プレビュー、数式、Mermaid図、画像管理、PDF・PNG・HTML書き出しに対応。
+ko,name,Marker Document
+ko,subtitle,Markdown 편집 및 미리보기
+ko,promotional_text,"쓰는 순간, 명확하게. 편집과 미리보기를 한곳에서 만나세요. 문서를 PDF, PNG 또는 HTML로 내보내세요."
+ko,description,"Marker Document는 간결한 Markdown 편집 및 미리보기 도구입니다. 글, 코드, 수식과 다이어그램을 명확한 문서로 정리하고 쓰기와 읽기에 집중할 수 있습니다.
+
+편집, 분할 보기, 미리보기 모드를 자유롭게 전환하며 작성 중인 문서의 서식을 확인하세요. 프로젝트 안내, 학습 노트, 기술 문서부터 일상적인 글쓰기까지 익숙한 로컬 파일로 작업할 수 있습니다.
+
+주요 기능
+
+• 실시간 미리보기
+편집, 분할 보기, 독립된 미리보기 모드를 지원합니다. 분할 보기에서는 양쪽 스크롤이 연동되어 원문과 서식을 쉽게 비교할 수 있습니다.
+
+• Markdown 및 확장 문법
+제목, 목록, 작업 목록, 인용, 코드 블록, 표, 링크, 이미지와 각주를 지원하며 수식 및 Mermaid 다이어그램을 표시할 수 있습니다.
+
+• 문서 및 이미지 관리
+사이드바에서 문서를 관리하고 로컬 이미지와 온라인 이미지를 미리 볼 수 있어 글과 이미지를 함께 정리하기 편리합니다.
+
+• 다양한 내보내기 형식
+문서를 PDF, PNG 또는 HTML로 내보내 읽기, 발표와 공유에 활용하세요.
+
+• 간결한 디자인
+밝은 테마와 어두운 테마, 청록색 포인트와 간결한 레이아웃으로 오랜 시간 글을 쓰고 읽는 환경을 고려했습니다.
+
+• 다국어 인터페이스
+중국어 간체, 중국어 번체, 영어, 일본어, 한국어, 독일어, 프랑스어, 스페인어, 브라질 포르투갈어, 이탈리아어, 러시아어, 튀르키예어, 폴란드어와 인도네시아어를 지원합니다. 시스템 언어를 따르거나 직접 선택할 수 있습니다.
+
+iPhone과 iPad에서 가로 화면으로 글을 쓰세요. 카메라나 사진 보관함에서 이미지를 추가하고 앱에 문서를 보관하며 시스템 공유 시트로 파일을 내보내세요."
+ko,keywords,"노트,글쓰기,문서,수식,도표,Mermaid,텍스트,PDF"
+ko,release_notes,"첫 출시: Markdown 편집, 분할 미리보기, 수식, Mermaid 도표, 이미지 관리 및 PDF, PNG, HTML 내보내기를 지원합니다."
+de-DE,name,Marker Document
+de-DE,subtitle,Markdown bearbeiten & ansehen
+de-DE,promotional_text,"Klarheit beim Schreiben. Text und Vorschau an einem Ort. Dokumente als PDF, PNG oder HTML exportieren."
+de-DE,description,"Marker Document ist ein übersichtlicher Markdown-Editor mit Vorschau. Verbinden Sie Text, Code, Formeln und Diagramme zu klaren Dokumenten und konzentrieren Sie sich auf das Schreiben und Lesen.
+
+Wechseln Sie zwischen Bearbeitung, geteilter Ansicht und Vorschau, um die Formatierung schon beim Schreiben zu sehen. Ob Projektbeschreibung, Lernnotizen, technische Dokumentation oder Alltagstexte: Sie arbeiten mit vertrauten lokalen Dateien.
+
+Wichtige Funktionen
+
+• Live-Vorschau
+Nutzen Sie die Bearbeitungsansicht, die geteilte Ansicht oder eine eigenständige Vorschau. Synchronisiertes Scrollen erleichtert in der geteilten Ansicht den Vergleich von Quelltext und Darstellung.
+
+• Markdown und erweiterte Syntax
+Unterstützt Überschriften, Listen, Aufgabenlisten, Zitate, Codeblöcke, Tabellen, Links, Bilder und Fußnoten sowie die Darstellung mathematischer Formeln und von Mermaid-Diagrammen.
+
+• Dokumente und Bilder verwalten
+Verwalten Sie Dokumente in der Seitenleiste und zeigen Sie lokale Bilder sowie Onlinebilder in der Vorschau an, um Text und Bild übersichtlich zu organisieren.
+
+• Mehrere Exportformate
+Exportieren Sie Dokumente als PDF, PNG oder HTML zum Lesen, Präsentieren und Teilen.
+
+• Eine klare Oberfläche
+Helle und dunkle Designs, türkise Akzente und ein kompaktes Layout schaffen Platz für längeres Schreiben und Lesen.
+
+• Mehrsprachige Oberfläche
+Verfügbar in vereinfachtem Chinesisch, traditionellem Chinesisch, Englisch, Japanisch, Koreanisch, Deutsch, Französisch, Spanisch, brasilianischem Portugiesisch, Italienisch, Russisch, Türkisch, Polnisch und Indonesisch. Übernehmen Sie die Systemsprache oder wählen Sie eine Sprache manuell.
+
+Schreibe auf iPhone und iPad im Querformat. Füge Bilder aus Kamera oder Fotomediathek hinzu, speichere Dokumente in der App und exportiere sie über das Teilen-Menü."
+de-DE,keywords,"Notizen,Schreiben,Dokumente,Formeln,Diagramme,Mermaid,Text,PDF"
+de-DE,release_notes,"Erste Version: Markdown-Editor, geteilte Vorschau, Formeln, Mermaid-Diagramme, Bildverwaltung und Export als PDF, PNG und HTML."
+fr-FR,name,Marker Document
+fr-FR,subtitle,Éditeur et aperçu Markdown
+fr-FR,promotional_text,"Écrire en toute clarté. Le texte et son aperçu, réunis. Exportez vos documents en PDF, PNG ou HTML."
+fr-FR,description,"Marker Document est un éditeur Markdown avec aperçu, conçu pour rester simple. Réunissez texte, code, formules et diagrammes dans des documents clairs, tout en restant concentré sur l’écriture et la lecture.
+
+Passez librement de l’édition à la vue partagée ou à l’aperçu pour voir la mise en forme pendant la rédaction. Présentations de projets, notes de cours, documentation technique ou écrits du quotidien : travaillez avec vos fichiers locaux habituels.
+
+Fonctionnalités principales
+
+• Aperçu en direct
+Choisissez l’édition, la vue partagée ou l’aperçu seul. Le défilement synchronisé en vue partagée facilite la comparaison entre le texte source et sa mise en forme.
+
+• Markdown et syntaxe étendue
+Utilisez titres, listes, listes de tâches, citations, blocs de code, tableaux, liens, images et notes de bas de page, avec le rendu des formules mathématiques et des diagrammes Mermaid.
+
+• Gestion des documents et des images
+Gérez vos documents dans la barre latérale et prévisualisez les images locales ou en ligne pour organiser vos contenus illustrés.
+
+• Plusieurs formats d’export
+Exportez vos documents en PDF, PNG ou HTML pour les lire, les présenter et les partager.
+
+• Une interface épurée
+Les thèmes clair et sombre, les touches de bleu-vert et la disposition compacte accompagnent les longues séances d’écriture et de lecture.
+
+• Une interface multilingue
+Choisissez le chinois simplifié, le chinois traditionnel, l’anglais, le japonais, le coréen, l’allemand, le français, l’espagnol, le portugais du Brésil, l’italien, le russe, le turc, le polonais ou l’indonésien. Suivez la langue du système ou sélectionnez-la manuellement.
+
+Écrivez en paysage sur iPhone et iPad. Ajoutez des images depuis l’appareil photo ou la photothèque, conservez vos documents dans l’app et exportez-les avec la feuille de partage du système."
+fr-FR,keywords,"notes,écriture,documents,équations,diagrammes,Mermaid,texte,PDF"
+fr-FR,release_notes,"Première version : édition Markdown, aperçu partagé, équations, diagrammes Mermaid, gestion des images et export PDF, PNG et HTML."
+es-ES,name,Marker Document
+es-ES,subtitle,Editor y vista previa Markdown
+es-ES,promotional_text,"Claridad al escribir. Tu texto y su vista previa, juntos. Exporta tus documentos a PDF, PNG o HTML."
+es-ES,description,"Marker Document es una herramienta sencilla de edición y vista previa de Markdown. Combina texto, código, fórmulas y diagramas en documentos claros, sin perder la concentración al escribir y leer.
+
+Cambia libremente entre edición, vista dividida y vista previa para ver el formato mientras escribes. Desde guías de proyectos y apuntes hasta documentación técnica y textos cotidianos, trabaja con tus archivos locales habituales.
+
+Funciones principales
+
+• Vista previa en directo
+Elige entre edición, vista dividida y vista previa independiente. El desplazamiento sincronizado de la vista dividida facilita comparar el texto fuente con su presentación.
+
+• Markdown y sintaxis ampliada
+Admite títulos, listas, listas de tareas, citas, bloques de código, tablas, enlaces, imágenes y notas al pie, además del renderizado de fórmulas matemáticas y diagramas Mermaid.
+
+• Gestión de documentos e imágenes
+Organiza documentos desde la barra lateral y previsualiza imágenes locales y en línea para gestionar contenido con texto e imágenes.
+
+• Varios formatos de exportación
+Exporta tus documentos como PDF, PNG o HTML para leerlos, presentarlos y compartirlos.
+
+• Una interfaz despejada
+Los temas claro y oscuro, los detalles en verde azulado y el diseño compacto acompañan las sesiones largas de escritura y lectura.
+
+• Interfaz multilingüe
+Disponible en chino simplificado, chino tradicional, inglés, japonés, coreano, alemán, francés, español, portugués de Brasil, italiano, ruso, turco, polaco e indonesio. Sigue el idioma del sistema o selecciona uno manualmente.
+
+Escribe en horizontal en iPhone y iPad. Añade imágenes desde la cámara o la fototeca, guarda documentos en la app y expórtalos con la hoja de compartir del sistema."
+es-ES,keywords,"notas,escritura,documentos,ecuaciones,diagramas,Mermaid,texto,PDF"
+es-ES,release_notes,"Primera versión: edición Markdown, vista dividida, ecuaciones, diagramas Mermaid, gestión de imágenes y exportación a PDF, PNG y HTML."
+pt-BR,name,Marker Document
+pt-BR,subtitle,Editor e prévia Markdown
+pt-BR,promotional_text,"Clareza ao escrever. Texto e prévia, lado a lado. Exporte seus documentos em PDF, PNG ou HTML."
+pt-BR,description,"Marker Document é uma ferramenta simples para editar e visualizar Markdown. Reúna texto, código, fórmulas e diagramas em documentos claros, mantendo o foco na escrita e na leitura.
+
+Alterne entre edição, tela dividida e prévia para acompanhar a formatação enquanto escreve. De apresentações de projetos e anotações de estudo a documentação técnica e textos do dia a dia, trabalhe com seus arquivos locais de costume.
+
+Principais recursos
+
+• Prévia em tempo real
+Use o modo de edição, a tela dividida ou a prévia independente. A rolagem sincronizada na tela dividida facilita comparar o texto-fonte com o resultado formatado.
+
+• Markdown e sintaxe estendida
+Oferece suporte a títulos, listas, listas de tarefas, citações, blocos de código, tabelas, links, imagens e notas de rodapé, além da renderização de fórmulas matemáticas e diagramas Mermaid.
+
+• Gerenciamento de documentos e imagens
+Organize documentos na barra lateral e visualize imagens locais e da internet para gerenciar conteúdo com texto e imagens.
+
+• Vários formatos de exportação
+Exporte documentos como PDF, PNG ou HTML para leitura, apresentação e compartilhamento.
+
+• Visual limpo
+Temas claro e escuro, detalhes em verde-azulado e um layout compacto acompanham sessões prolongadas de escrita e leitura.
+
+• Interface multilíngue
+Disponível em chinês simplificado, chinês tradicional, inglês, japonês, coreano, alemão, francês, espanhol, português do Brasil, italiano, russo, turco, polonês e indonésio. Use o idioma do sistema ou escolha um manualmente.
+
+Escreva na horizontal no iPhone e no iPad. Adicione imagens da câmera ou fototeca, mantenha os documentos no app e exporte arquivos pela folha de compartilhamento do sistema."
+pt-BR,keywords,"notas,escrita,documentos,equações,diagramas,Mermaid,texto,PDF"
+pt-BR,release_notes,"Primeira versão: edição Markdown, prévia dividida, equações, diagramas Mermaid, gerenciamento de imagens e exportação em PDF, PNG e HTML."
+it,name,Marker Document
+it,subtitle,Editor e anteprima Markdown
+it,promotional_text,"Chiarezza, mentre scrivi. Testo e anteprima, insieme. Esporta i documenti in PDF, PNG o HTML."
+it,description,"Marker Document è uno strumento essenziale per modificare e visualizzare documenti Markdown. Riunisci testo, codice, formule e diagrammi in documenti chiari, mantenendo la concentrazione sulla scrittura e sulla lettura.
+
+Passa liberamente dalla modifica alla vista divisa o all’anteprima per vedere la formattazione mentre scrivi. Guide di progetto, appunti di studio, documentazione tecnica o testi quotidiani: lavora con i tuoi consueti file locali.
+
+Funzionalità principali
+
+• Anteprima dal vivo
+Scegli la modalità di modifica, la vista divisa o l’anteprima indipendente. Lo scorrimento sincronizzato nella vista divisa facilita il confronto tra il testo sorgente e il risultato formattato.
+
+• Markdown e sintassi estesa
+Supporta titoli, elenchi, liste di attività, citazioni, blocchi di codice, tabelle, collegamenti, immagini e note a piè di pagina, oltre al rendering di formule matematiche e diagrammi Mermaid.
+
+• Gestione di documenti e immagini
+Organizza i documenti nella barra laterale e visualizza in anteprima immagini locali e online per gestire contenuti con testo e immagini.
+
+• Diversi formati di esportazione
+Esporta i documenti in PDF, PNG o HTML per leggerli, presentarli e condividerli.
+
+• Un’interfaccia pulita
+Temi chiaro e scuro, accenti verde acqua e un layout compatto accompagnano le lunghe sessioni di scrittura e lettura.
+
+• Interfaccia multilingue
+Disponibile in cinese semplificato, cinese tradizionale, inglese, giapponese, coreano, tedesco, francese, spagnolo, portoghese brasiliano, italiano, russo, turco, polacco e indonesiano. Segui la lingua del sistema o scegline una manualmente.
+
+Scrivi in orizzontale su iPhone e iPad. Aggiungi immagini dalla fotocamera o dalla libreria foto, conserva i documenti nell’app ed esportali dal pannello di condivisione di sistema."
+it,keywords,"note,scrittura,documenti,formule,diagrammi,Mermaid,testo,PDF"
+it,release_notes,"Prima versione: editor Markdown, anteprima affiancata, formule, diagrammi Mermaid, gestione delle immagini ed esportazione PDF, PNG e HTML."
+ru,name,Marker Document
+ru,subtitle,Редактор и просмотр Markdown
+ru,promotional_text,"Ясность в каждой строке. Текст и предпросмотр рядом. Экспортируйте документы в PDF, PNG или HTML."
+ru,description,"Marker Document — лаконичный редактор Markdown с предварительным просмотром. Объединяйте текст, код, формулы и диаграммы в понятные документы и сосредоточьтесь на письме и чтении.
+
+Свободно переключайтесь между редактированием, разделённым видом и предпросмотром, чтобы видеть оформление во время работы. Описания проектов, учебные заметки, техническая документация и повседневные тексты — работайте с привычными локальными файлами.
+
+Основные возможности
+
+• Предпросмотр в реальном времени
+Режим редактирования, разделённый вид и отдельный предпросмотр. Синхронная прокрутка в разделённом виде помогает сопоставлять исходный текст и оформленный документ.
+
+• Markdown и расширенный синтаксис
+Поддерживаются заголовки, списки, списки задач, цитаты, блоки кода, таблицы, ссылки, изображения и сноски, а также отображение математических формул и диаграмм Mermaid.
+
+• Управление документами и изображениями
+Организуйте документы на боковой панели и просматривайте локальные изображения и изображения из интернета, чтобы упорядочивать текст и иллюстрации.
+
+• Несколько форматов экспорта
+Экспортируйте документы в PDF, PNG или HTML для чтения, презентаций и обмена.
+
+• Лаконичный интерфейс
+Светлая и тёмная темы, бирюзовые акценты и компактная компоновка делают длительную работу с текстом удобнее.
+
+• Многоязычный интерфейс
+Доступны упрощённый и традиционный китайский, английский, японский, корейский, немецкий, французский, испанский, бразильский португальский, итальянский, русский, турецкий, польский и индонезийский языки. Используйте язык системы или выберите его вручную.
+
+Пишите на iPhone и iPad в альбомной ориентации. Добавляйте изображения из камеры или медиатеки, храните документы в приложении и экспортируйте файлы через системное меню «Поделиться»."
+ru,keywords,"заметки,тексты,документы,формулы,схемы,Mermaid,PDF"
+ru,release_notes,"Первый выпуск: редактор Markdown, разделённый просмотр, формулы, схемы Mermaid, работа с изображениями и экспорт в PDF, PNG и HTML."
+tr,name,Marker Document
+tr,subtitle,Markdown editörü ve önizleme
+tr,promotional_text,"Yazarken netleşen fikirler. Metin ve önizleme bir arada. Belgelerinizi PDF, PNG veya HTML olarak dışa aktarın."
+tr,description,"Marker Document, sade bir Markdown düzenleme ve önizleme aracıdır. Metinleri, kodları, formülleri ve diyagramları anlaşılır belgelerde bir araya getirerek yazmaya ve okumaya odaklanın.
+
+Düzenleme, bölünmüş görünüm ve önizleme arasında serbestçe geçiş yaparak yazarken biçimlendirme sonucunu görün. Proje açıklamaları, ders notları, teknik belgeler veya günlük yazılar üzerinde alıştığınız yerel dosyalarla çalışın.
+
+Temel özellikler
+
+• Canlı önizleme
+Düzenleme, bölünmüş görünüm veya bağımsız önizleme modunu seçin. Bölünmüş görünümde eş zamanlı kaydırma, kaynak metni biçimlendirilmiş belgeyle karşılaştırmayı kolaylaştırır.
+
+• Markdown ve genişletilmiş söz dizimi
+Başlıklar, listeler, görev listeleri, alıntılar, kod blokları, tablolar, bağlantılar, görseller ve dipnotların yanı sıra matematiksel formülleri ve Mermaid diyagramlarını görüntülemeyi destekler.
+
+• Belge ve görsel yönetimi
+Belgeleri kenar çubuğundan yönetin, yerel ve çevrimiçi görselleri önizleyerek metin ve görsel içeren belgeleri düzenleyin.
+
+• Birden fazla dışa aktarma biçimi
+Belgeleri okumak, sunmak ve paylaşmak için PDF, PNG veya HTML biçiminde dışa aktarın.
+
+• Sade görünüm
+Açık ve koyu temalar, turkuaz vurgular ve kompakt düzen, uzun yazma ve okuma oturumlarına eşlik eder.
+
+• Çok dilli arayüz
+Basitleştirilmiş Çince, Geleneksel Çince, İngilizce, Japonca, Korece, Almanca, Fransızca, İspanyolca, Brezilya Portekizcesi, İtalyanca, Rusça, Türkçe, Lehçe ve Endonezce desteği sunar. Sistem dilini izleyin veya dili elle seçin.
+
+iPhone ve iPad’de yatay ekranda yazın. Kameradan veya fotoğraf arşivinden resim ekleyin, belgeleri uygulamada saklayın ve sistem paylaşım sayfasından dışa aktarın."
+tr,keywords,"notlar,yazma,belgeler,denklemler,diyagramlar,Mermaid,metin,PDF"
+tr,release_notes,"İlk sürüm: Markdown düzenleme, bölünmüş önizleme, denklemler, Mermaid diyagramları, resim yönetimi ve PDF, PNG, HTML dışa aktarımı."
+pl,name,Marker Document
+pl,subtitle,Edytor i podgląd Markdown
+pl,promotional_text,"Pisz jasno i swobodnie. Tekst i podgląd w jednym miejscu. Eksportuj dokumenty do PDF, PNG lub HTML."
+pl,description,"Marker Document to przejrzyste narzędzie do edycji i podglądu plików Markdown. Łącz tekst, kod, wzory i diagramy w czytelne dokumenty, skupiając się na pisaniu i czytaniu.
+
+Swobodnie przełączaj się między edycją, widokiem podzielonym i podglądem, aby na bieżąco oglądać formatowanie. Opisy projektów, notatki do nauki, dokumentacja techniczna i codzienne teksty — pracuj ze znanymi plikami lokalnymi.
+
+Główne funkcje
+
+• Podgląd na żywo
+Wybierz edycję, widok podzielony lub samodzielny podgląd. Zsynchronizowane przewijanie w widoku podzielonym ułatwia porównywanie tekstu źródłowego z gotowym układem.
+
+• Markdown i rozszerzona składnia
+Obsługa nagłówków, list, list zadań, cytatów, bloków kodu, tabel, odnośników, obrazów i przypisów, a także wyświetlania wzorów matematycznych i diagramów Mermaid.
+
+• Zarządzanie dokumentami i obrazami
+Porządkuj dokumenty na pasku bocznym i korzystaj z podglądu obrazów lokalnych oraz internetowych, aby organizować treści z ilustracjami.
+
+• Różne formaty eksportu
+Eksportuj dokumenty do PDF, PNG lub HTML, aby je czytać, prezentować i udostępniać.
+
+• Przejrzysty wygląd
+Jasny i ciemny motyw, turkusowe akcenty oraz zwarty układ towarzyszą dłuższym sesjom pisania i czytania.
+
+• Wielojęzyczny interfejs
+Dostępne języki: chiński uproszczony, chiński tradycyjny, angielski, japoński, koreański, niemiecki, francuski, hiszpański, portugalski brazylijski, włoski, rosyjski, turecki, polski i indonezyjski. Użyj języka systemowego lub wybierz język ręcznie.
+
+Pisz poziomo na iPhonie i iPadzie. Dodawaj obrazy z aparatu lub biblioteki zdjęć, przechowuj dokumenty w aplikacji i eksportuj je przez systemowy arkusz udostępniania."
+pl,keywords,"notatki,pisanie,dokumenty,równania,diagramy,Mermaid,tekst,PDF"
+pl,release_notes,"Pierwsza wersja: edytor Markdown, podzielony podgląd, równania, diagramy Mermaid, zarządzanie obrazami oraz eksport PDF, PNG i HTML."
+id,name,Marker Document
+id,subtitle,Editor dan pratinjau Markdown
+id,promotional_text,"Kejelasan saat menulis. Teks dan pratinjau dalam satu ruang. Ekspor dokumen ke PDF, PNG, atau HTML."
+id,description,"Marker Document adalah alat penyuntingan dan pratinjau Markdown yang ringkas. Susun teks, kode, rumus, dan diagram menjadi dokumen yang jelas, agar Anda tetap fokus saat menulis dan membaca.
+
+Beralih dengan mudah antara mode penyuntingan, tampilan terbagi, dan pratinjau untuk melihat format sambil menulis. Mulai dari panduan proyek, catatan belajar, dokumentasi teknis hingga tulisan sehari-hari, kerjakan semuanya dengan berkas lokal yang sudah Anda kenal.
+
+Fitur utama
+
+• Pratinjau langsung
+Pilih mode penyuntingan, tampilan terbagi, atau pratinjau mandiri. Pengguliran tersinkron di tampilan terbagi memudahkan perbandingan teks sumber dengan hasil formatnya.
+
+• Markdown dan sintaks tambahan
+Mendukung judul, daftar, daftar tugas, kutipan, blok kode, tabel, tautan, gambar, dan catatan kaki, serta perenderan rumus matematika dan diagram Mermaid.
+
+• Pengelolaan dokumen dan gambar
+Kelola dokumen melalui bilah samping dan pratinjau gambar lokal maupun daring untuk menata konten teks dan gambar.
+
+• Berbagai format ekspor
+Ekspor dokumen ke PDF, PNG, atau HTML untuk dibaca, dipresentasikan, dan dibagikan.
+
+• Tampilan yang bersih
+Tema terang dan gelap, aksen hijau kebiruan, serta tata letak ringkas mendukung sesi menulis dan membaca yang panjang.
+
+• Antarmuka multibahasa
+Tersedia dalam bahasa Mandarin sederhana, Mandarin tradisional, Inggris, Jepang, Korea, Jerman, Prancis, Spanyol, Portugis Brasil, Italia, Rusia, Turki, Polandia, dan Indonesia. Ikuti bahasa sistem atau pilih bahasa secara manual.
+
+Tulis dalam orientasi lanskap di iPhone dan iPad. Tambahkan gambar dari kamera atau perpustakaan foto, simpan dokumen dalam app, dan ekspor melalui lembar berbagi sistem."
+id,keywords,"catatan,menulis,dokumen,persamaan,diagram,Mermaid,teks,PDF"
+id,release_notes,"Rilis pertama: penyuntingan Markdown, pratinjau terbagi, persamaan, diagram Mermaid, pengelolaan gambar, serta ekspor PDF, PNG, dan HTML."

@@ -1,0 +1,1 @@
+İlk sürüm: Markdown düzenleme, bölünmüş önizleme, denklemler, Mermaid diyagramları, resim yönetimi ve PDF, PNG, HTML dışa aktarımı.

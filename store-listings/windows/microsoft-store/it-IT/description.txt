@@ -1,0 +1,33 @@
+Marker Document è uno strumento essenziale per modificare e visualizzare documenti Markdown. Riunisci testo, codice, formule e diagrammi in documenti chiari, mantenendo la concentrazione sulla scrittura e sulla lettura.
+
+Passa liberamente dalla modifica alla vista divisa o all’anteprima per vedere la formattazione mentre scrivi. Guide di progetto, appunti di studio, documentazione tecnica o testi quotidiani: lavora con i tuoi consueti file locali.
+
+Funzionalità principali
+
+• Anteprima dal vivo
+Scegli la modalità di modifica, la vista divisa o l’anteprima indipendente. Lo scorrimento sincronizzato nella vista divisa facilita il confronto tra il testo sorgente e il risultato formattato.
+
+• Markdown e sintassi estesa
+Supporta titoli, elenchi, liste di attività, citazioni, blocchi di codice, tabelle, collegamenti, immagini e note a piè di pagina, oltre al rendering di formule matematiche e diagrammi Mermaid.
+
+• Modifica pratica
+Include numeri di riga, ricerca e sostituzione, annullamento e ripristino, scorciatoie da tastiera e una barra degli strumenti per la sintassi. Attiva l’evidenziazione della sintassi nelle impostazioni e scegli tra diversi temi.
+
+• Gestione di documenti e immagini
+Organizza i documenti nella barra laterale e visualizza in anteprima immagini locali e online per gestire contenuti con testo e immagini.
+
+• Salvataggio automatico
+Le modifiche vengono salvate automaticamente nel file del documento, riducendo i passaggi di salvataggio manuale. Puoi anche aprire documenti Markdown esistenti e continuare a modificarli.
+
+• Diversi formati di esportazione
+Esporta i documenti in PDF, PNG o HTML per leggerli, presentarli e condividerli.
+
+• Un’interfaccia pulita
+Temi chiaro e scuro, accenti verde acqua e un layout compatto accompagnano le lunghe sessioni di scrittura e lettura.
+
+• Interfaccia multilingue
+Disponibile in cinese semplificato, cinese tradizionale, inglese, giapponese, coreano, tedesco, francese, spagnolo, portoghese brasiliano, italiano, russo, turco, polacco e indonesiano. Segui la lingua del sistema o scegline una manualmente.
+
+Requisiti di sistema
+
+Supporta sistemi x64 con Windows 10 versione 2004 (19041) o successiva, incluso Windows 11. I diagrammi Mermaid e le esportazioni con rendering richiedono Microsoft Edge WebView2 Runtime. Il caricamento delle immagini online e l’apertura dei collegamenti esterni richiedono una connessione Internet.

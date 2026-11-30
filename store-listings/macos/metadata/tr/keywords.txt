@@ -1,0 +1,1 @@
+notlar,yazma,belgeler,denklemler,diyagramlar,Mermaid,metin,PDF

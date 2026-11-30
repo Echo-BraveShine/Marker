@@ -1,0 +1,33 @@
+Marker Document, sade bir Markdown düzenleme ve önizleme aracıdır. Metinleri, kodları, formülleri ve diyagramları anlaşılır belgelerde bir araya getirerek yazmaya ve okumaya odaklanın.
+
+Düzenleme, bölünmüş görünüm ve önizleme arasında serbestçe geçiş yaparak yazarken biçimlendirme sonucunu görün. Proje açıklamaları, ders notları, teknik belgeler veya günlük yazılar üzerinde alıştığınız yerel dosyalarla çalışın.
+
+Temel özellikler
+
+• Canlı önizleme
+Düzenleme, bölünmüş görünüm veya bağımsız önizleme modunu seçin. Bölünmüş görünümde eş zamanlı kaydırma, kaynak metni biçimlendirilmiş belgeyle karşılaştırmayı kolaylaştırır.
+
+• Markdown ve genişletilmiş söz dizimi
+Başlıklar, listeler, görev listeleri, alıntılar, kod blokları, tablolar, bağlantılar, görseller ve dipnotların yanı sıra matematiksel formülleri ve Mermaid diyagramlarını görüntülemeyi destekler.
+
+• Pratik düzenleme
+Satır numaraları, bul ve değiştir, geri al ve yinele, klavye kısayolları ve söz dizimi araç çubuğu sunar. Ayarlardan düzenleyicinin söz dizimi vurgulamasını etkinleştirin ve farklı vurgulama temaları arasından seçim yapın.
+
+• Belge ve görsel yönetimi
+Belgeleri kenar çubuğundan yönetin, yerel ve çevrimiçi görselleri önizleyerek metin ve görsel içeren belgeleri düzenleyin.
+
+• Otomatik kaydetme
+Değişiklikler belge dosyasına otomatik olarak kaydedilir; böylece elle kaydetme adımları azalır. Mevcut Markdown belgelerini açıp düzenlemeye devam edebilirsiniz.
+
+• Birden fazla dışa aktarma biçimi
+Belgeleri okumak, sunmak ve paylaşmak için PDF, PNG veya HTML biçiminde dışa aktarın.
+
+• Sade görünüm
+Açık ve koyu temalar, turkuaz vurgular ve kompakt düzen, uzun yazma ve okuma oturumlarına eşlik eder.
+
+• Çok dilli arayüz
+Basitleştirilmiş Çince, Geleneksel Çince, İngilizce, Japonca, Korece, Almanca, Fransızca, İspanyolca, Brezilya Portekizcesi, İtalyanca, Rusça, Türkçe, Lehçe ve Endonezce desteği sunar. Sistem dilini izleyin veya dili elle seçin.
+
+Sistem gereksinimleri
+
+Windows 11 dâhil, Windows 10 sürüm 2004 (19041) veya üzeri x64 sistemleri desteklenir. Mermaid diyagramları ve görüntü oluşturma kullanan dışa aktarma işlemleri için Microsoft Edge WebView2 Runtime gerekir. Çevrimiçi görselleri yüklemek ve dış bağlantıları açmak için internet bağlantısı gereklidir.

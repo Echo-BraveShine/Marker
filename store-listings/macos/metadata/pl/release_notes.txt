@@ -1,0 +1,1 @@
+Pierwsza wersja: edytor Markdown, podzielony podgląd, równania, diagramy Mermaid, zarządzanie obrazami oraz eksport PDF, PNG i HTML.

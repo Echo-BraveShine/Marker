@@ -378,6 +378,8 @@ extension _HomeView on _MarkerHomeState {
                                 DefaultTextStyle(
                                   style: TextStyle(
                                     fontSize: 11,
+                                    fontFamily: MarkerFonts.ui,
+                                    fontFamilyFallback: MarkerFonts.fallback,
                                     color: c.textTertiary,
                                   ),
                                   child: Container(

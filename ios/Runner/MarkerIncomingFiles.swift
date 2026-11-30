@@ -8,7 +8,7 @@ final class MarkerIncomingFiles {
   private var listening = false
   private var pending: [String: [String: String]] = [:]
   private var sources = Set<String>()
-  private let io = DispatchQueue(label: "dev.ekko.marker.incoming-files", qos: .userInitiated)
+  private let io = DispatchQueue(label: "com.ekko.marker.incoming-files", qos: .userInitiated)
   private let folder = FileManager.default.temporaryDirectory.appendingPathComponent("incoming-documents", isDirectory: true)
 
   private init() {

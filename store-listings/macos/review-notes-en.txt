@@ -1,0 +1,11 @@
+Marker is a local Markdown editor and preview app for Mac. No account sign-in is required for the editing workflow.
+
+Suggested review flow:
+1. Open Settings and open the bundled example document, or create a document and select its save location.
+2. Open an existing .md file from the file controls. The sandboxed app may request user-selected file/folder access.
+3. Switch between Edit, Split and Preview. Edit text and inspect headings, lists, tables, equations and Mermaid diagrams.
+4. Add a local image and test the image resource panel. Online image references require a network connection.
+5. Open Export and export PDF, PNG or HTML to a user-selected location.
+6. In Settings, test light/dark appearance, interface languages and the keyboard-shortcut reference.
+
+Changes to saved local documents are written back automatically. Local image resources accompany the document. A network connection is needed for remote images and external links.

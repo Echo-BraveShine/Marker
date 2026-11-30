@@ -1,0 +1,1 @@
+First release: Markdown editing, split preview, equations, Mermaid diagrams, image management, and PDF, PNG and HTML export.

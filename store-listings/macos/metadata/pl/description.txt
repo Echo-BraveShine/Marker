@@ -1,0 +1,31 @@
+Marker Document to przejrzyste narzędzie do edycji i podglądu plików Markdown. Łącz tekst, kod, wzory i diagramy w czytelne dokumenty, skupiając się na pisaniu i czytaniu.
+
+Swobodnie przełączaj się między edycją, widokiem podzielonym i podglądem, aby na bieżąco oglądać formatowanie. Opisy projektów, notatki do nauki, dokumentacja techniczna i codzienne teksty — pracuj ze znanymi plikami lokalnymi.
+
+Główne funkcje
+
+• Podgląd na żywo
+Wybierz edycję, widok podzielony lub samodzielny podgląd. Zsynchronizowane przewijanie w widoku podzielonym ułatwia porównywanie tekstu źródłowego z gotowym układem.
+
+• Markdown i rozszerzona składnia
+Obsługa nagłówków, list, list zadań, cytatów, bloków kodu, tabel, odnośników, obrazów i przypisów, a także wyświetlania wzorów matematycznych i diagramów Mermaid.
+
+• Wygodna edycja
+Numery wierszy, wyszukiwanie i zamiana, cofanie i ponawianie, skróty klawiaturowe oraz pasek narzędzi składni. Włącz podświetlanie składni w ustawieniach edytora i wybierz jeden z dostępnych motywów.
+
+• Zarządzanie dokumentami i obrazami
+Porządkuj dokumenty na pasku bocznym i korzystaj z podglądu obrazów lokalnych oraz internetowych, aby organizować treści z ilustracjami.
+
+• Automatyczne zapisywanie
+Zmiany są automatycznie zapisywane w pliku dokumentu, co ogranicza ręczne zapisywanie. Możesz też otwierać istniejące dokumenty Markdown i kontynuować ich edycję.
+
+• Różne formaty eksportu
+Eksportuj dokumenty do PDF, PNG lub HTML, aby je czytać, prezentować i udostępniać.
+
+• Przejrzysty wygląd
+Jasny i ciemny motyw, turkusowe akcenty oraz zwarty układ towarzyszą dłuższym sesjom pisania i czytania.
+
+• Wielojęzyczny interfejs
+Dostępne języki: chiński uproszczony, chiński tradycyjny, angielski, japoński, koreański, niemiecki, francuski, hiszpański, portugalski brazylijski, włoski, rosyjski, turecki, polski i indonezyjski. Użyj języka systemowego lub wybierz język ręcznie.
+
+Otwieraj lokalne dokumenty Markdown na Macu. Korzystaj ze skrótów klawiaturowych i podzielonego podglądu. Zmiany w zapisanych dokumentach trafiają automatycznie do oryginalnego pliku.

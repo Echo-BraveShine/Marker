@@ -1,0 +1,1 @@
+Rilis pertama: penyuntingan Markdown, pratinjau terbagi, persamaan, diagram Mermaid, pengelolaan gambar, serta ekspor PDF, PNG, dan HTML.

@@ -1,0 +1,1 @@
+首個版本：支援 Markdown 編輯、分割預覽、公式、Mermaid、圖片管理，以及 PDF、PNG 和 HTML 匯出。

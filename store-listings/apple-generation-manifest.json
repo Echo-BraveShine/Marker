@@ -1,0 +1,401 @@
+{
+  "bundle_id": "com.ekko.marker",
+  "name": "Marker Document",
+  "translation_review": "Assistant drafts; native-language review recommended",
+  "capture_source": "Real Flutter offscreen target-platform layouts, not native-device captures",
+  "metadata": [
+    {
+      "platform": "ios",
+      "locale": "zh-Hans",
+      "metadata": "ios/metadata/zh-Hans",
+      "lengths": {
+        "name": 15,
+        "subtitle": 14,
+        "promotional_text": 51,
+        "description": 535,
+        "keywords": 32,
+        "release_notes": 62
+      },
+      "keywords_utf8_bytes": 60
+    },
+    {
+      "platform": "ios",
+      "locale": "en-US",
+      "metadata": "ios/metadata/en-US",
+      "lengths": {
+        "name": 15,
+        "subtitle": 25,
+        "promotional_text": 109,
+        "description": 1569,
+        "keywords": 70,
+        "release_notes": 124
+      },
+      "keywords_utf8_bytes": 70
+    },
+    {
+      "platform": "ios",
+      "locale": "zh-Hant",
+      "metadata": "ios/metadata/zh-Hant",
+      "lengths": {
+        "name": 15,
+        "subtitle": 14,
+        "promotional_text": 51,
+        "description": 558,
+        "keywords": 32,
+        "release_notes": 62
+      },
+      "keywords_utf8_bytes": 60
+    },
+    {
+      "platform": "ios",
+      "locale": "ja",
+      "metadata": "ios/metadata/ja",
+      "lengths": {
+        "name": 15,
+        "subtitle": 16,
+        "promotional_text": 52,
+        "description": 745,
+        "keywords": 32,
+        "release_notes": 63
+      },
+      "keywords_utf8_bytes": 62
+    },
+    {
+      "platform": "ios",
+      "locale": "ko",
+      "metadata": "ios/metadata/ko",
+      "lengths": {
+        "name": 15,
+        "subtitle": 18,
+        "promotional_text": 62,
+        "description": 845,
+        "keywords": 31,
+        "release_notes": 80
+      },
+      "keywords_utf8_bytes": 59
+    },
+    {
+      "platform": "ios",
+      "locale": "de-DE",
+      "metadata": "ios/metadata/de-DE",
+      "lengths": {
+        "name": 15,
+        "subtitle": 29,
+        "promotional_text": 102,
+        "description": 1822,
+        "keywords": 62,
+        "release_notes": 127
+      },
+      "keywords_utf8_bytes": 62
+    },
+    {
+      "platform": "ios",
+      "locale": "fr-FR",
+      "metadata": "ios/metadata/fr-FR",
+      "lengths": {
+        "name": 15,
+        "subtitle": 26,
+        "promotional_text": 99,
+        "description": 1834,
+        "keywords": 63,
+        "release_notes": 130
+      },
+      "keywords_utf8_bytes": 65
+    },
+    {
+      "platform": "ios",
+      "locale": "es-ES",
+      "metadata": "ios/metadata/es-ES",
+      "lengths": {
+        "name": 15,
+        "subtitle": 30,
+        "promotional_text": 99,
+        "description": 1725,
+        "keywords": 65,
+        "release_notes": 134
+      },
+      "keywords_utf8_bytes": 65
+    },
+    {
+      "platform": "ios",
+      "locale": "pt-BR",
+      "metadata": "ios/metadata/pt-BR",
+      "lengths": {
+        "name": 15,
+        "subtitle": 24,
+        "promotional_text": 94,
+        "description": 1696,
+        "keywords": 61,
+        "release_notes": 137
+      },
+      "keywords_utf8_bytes": 63
+    },
+    {
+      "platform": "ios",
+      "locale": "it",
+      "metadata": "ios/metadata/it",
+      "lengths": {
+        "name": 15,
+        "subtitle": 27,
+        "promotional_text": 93,
+        "description": 1802,
+        "keywords": 60,
+        "release_notes": 139
+      },
+      "keywords_utf8_bytes": 60
+    },
+    {
+      "platform": "ios",
+      "locale": "ru",
+      "metadata": "ios/metadata/ru",
+      "lengths": {
+        "name": 15,
+        "subtitle": 28,
+        "promotional_text": 97,
+        "description": 1757,
+        "keywords": 50,
+        "release_notes": 131
+      },
+      "keywords_utf8_bytes": 84
+    },
+    {
+      "platform": "ios",
+      "locale": "tr",
+      "metadata": "ios/metadata/tr",
+      "lengths": {
+        "name": 15,
+        "subtitle": 28,
+        "promotional_text": 110,
+        "description": 1666,
+        "keywords": 62,
+        "release_notes": 131
+      },
+      "keywords_utf8_bytes": 62
+    },
+    {
+      "platform": "ios",
+      "locale": "pl",
+      "metadata": "ios/metadata/pl",
+      "lengths": {
+        "name": 15,
+        "subtitle": 25,
+        "promotional_text": 99,
+        "description": 1657,
+        "keywords": 61,
+        "release_notes": 132
+      },
+      "keywords_utf8_bytes": 62
+    },
+    {
+      "platform": "ios",
+      "locale": "id",
+      "metadata": "ios/metadata/id",
+      "lengths": {
+        "name": 15,
+        "subtitle": 29,
+        "promotional_text": 99,
+        "description": 1682,
+        "keywords": 58,
+        "release_notes": 137
+      },
+      "keywords_utf8_bytes": 58
+    },
+    {
+      "platform": "macos",
+      "locale": "zh-Hans",
+      "metadata": "macos/metadata/zh-Hans",
+      "lengths": {
+        "name": 15,
+        "subtitle": 14,
+        "promotional_text": 51,
+        "description": 651,
+        "keywords": 32,
+        "release_notes": 62
+      },
+      "keywords_utf8_bytes": 60
+    },
+    {
+      "platform": "macos",
+      "locale": "en-US",
+      "metadata": "macos/metadata/en-US",
+      "lengths": {
+        "name": 15,
+        "subtitle": 25,
+        "promotional_text": 109,
+        "description": 1949,
+        "keywords": 70,
+        "release_notes": 124
+      },
+      "keywords_utf8_bytes": 70
+    },
+    {
+      "platform": "macos",
+      "locale": "zh-Hant",
+      "metadata": "macos/metadata/zh-Hant",
+      "lengths": {
+        "name": 15,
+        "subtitle": 14,
+        "promotional_text": 51,
+        "description": 678,
+        "keywords": 32,
+        "release_notes": 62
+      },
+      "keywords_utf8_bytes": 60
+    },
+    {
+      "platform": "macos",
+      "locale": "ja",
+      "metadata": "macos/metadata/ja",
+      "lengths": {
+        "name": 15,
+        "subtitle": 16,
+        "promotional_text": 52,
+        "description": 926,
+        "keywords": 32,
+        "release_notes": 63
+      },
+      "keywords_utf8_bytes": 62
+    },
+    {
+      "platform": "macos",
+      "locale": "ko",
+      "metadata": "macos/metadata/ko",
+      "lengths": {
+        "name": 15,
+        "subtitle": 18,
+        "promotional_text": 62,
+        "description": 1037,
+        "keywords": 31,
+        "release_notes": 80
+      },
+      "keywords_utf8_bytes": 59
+    },
+    {
+      "platform": "macos",
+      "locale": "de-DE",
+      "metadata": "macos/metadata/de-DE",
+      "lengths": {
+        "name": 15,
+        "subtitle": 29,
+        "promotional_text": 102,
+        "description": 2314,
+        "keywords": 62,
+        "release_notes": 127
+      },
+      "keywords_utf8_bytes": 62
+    },
+    {
+      "platform": "macos",
+      "locale": "fr-FR",
+      "metadata": "macos/metadata/fr-FR",
+      "lengths": {
+        "name": 15,
+        "subtitle": 26,
+        "promotional_text": 99,
+        "description": 2351,
+        "keywords": 63,
+        "release_notes": 130
+      },
+      "keywords_utf8_bytes": 65
+    },
+    {
+      "platform": "macos",
+      "locale": "es-ES",
+      "metadata": "macos/metadata/es-ES",
+      "lengths": {
+        "name": 15,
+        "subtitle": 30,
+        "promotional_text": 99,
+        "description": 2177,
+        "keywords": 65,
+        "release_notes": 134
+      },
+      "keywords_utf8_bytes": 65
+    },
+    {
+      "platform": "macos",
+      "locale": "pt-BR",
+      "metadata": "macos/metadata/pt-BR",
+      "lengths": {
+        "name": 15,
+        "subtitle": 24,
+        "promotional_text": 94,
+        "description": 2109,
+        "keywords": 61,
+        "release_notes": 137
+      },
+      "keywords_utf8_bytes": 63
+    },
+    {
+      "platform": "macos",
+      "locale": "it",
+      "metadata": "macos/metadata/it",
+      "lengths": {
+        "name": 15,
+        "subtitle": 27,
+        "promotional_text": 93,
+        "description": 2267,
+        "keywords": 60,
+        "release_notes": 139
+      },
+      "keywords_utf8_bytes": 60
+    },
+    {
+      "platform": "macos",
+      "locale": "ru",
+      "metadata": "macos/metadata/ru",
+      "lengths": {
+        "name": 15,
+        "subtitle": 28,
+        "promotional_text": 97,
+        "description": 2142,
+        "keywords": 50,
+        "release_notes": 131
+      },
+      "keywords_utf8_bytes": 84
+    },
+    {
+      "platform": "macos",
+      "locale": "tr",
+      "metadata": "macos/metadata/tr",
+      "lengths": {
+        "name": 15,
+        "subtitle": 28,
+        "promotional_text": 110,
+        "description": 2105,
+        "keywords": 62,
+        "release_notes": 131
+      },
+      "keywords_utf8_bytes": 62
+    },
+    {
+      "platform": "macos",
+      "locale": "pl",
+      "metadata": "macos/metadata/pl",
+      "lengths": {
+        "name": 15,
+        "subtitle": 25,
+        "promotional_text": 99,
+        "description": 2082,
+        "keywords": 61,
+        "release_notes": 132
+      },
+      "keywords_utf8_bytes": 62
+    },
+    {
+      "platform": "macos",
+      "locale": "id",
+      "metadata": "macos/metadata/id",
+      "lengths": {
+        "name": 15,
+        "subtitle": 29,
+        "promotional_text": 99,
+        "description": 2117,
+        "keywords": 58,
+        "release_notes": 137
+      },
+      "keywords_utf8_bytes": 58
+    }
+  ],
+  "png_count": 336
+}
