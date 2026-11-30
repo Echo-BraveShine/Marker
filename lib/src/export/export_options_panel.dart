@@ -163,6 +163,7 @@ class ExportOptionsPanel extends ConsumerWidget {
                     ),
                   ),
                   CupertinoSwitch(
+                    key: const Key('export-split-png'),
                     value: options.splitPng,
                     onChanged: (value) =>
                         update((s) => s.copyWith(splitPng: value)),

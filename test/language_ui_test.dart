@@ -117,9 +117,11 @@ void main() {
         tester.element(find.byKey(const Key('document-sidebar'))),
       ).languageTag;
       expect(language(), 'ja');
+      expect(tester.takeException(), isNull);
       dispatcher.localesTestValue = const [Locale('zh', 'TW')];
       await tester.pumpAndSettle();
       expect(language(), 'zh-Hant');
+      expect(tester.takeException(), isNull);
       await container
           .read(themeProvider.notifier)
           .setLocale(AppLocalizations.localeForLanguage('fr'));
@@ -127,9 +129,11 @@ void main() {
       dispatcher.localesTestValue = const [Locale('ko', 'KR')];
       await tester.pumpAndSettle();
       expect(language(), 'fr');
+      expect(tester.takeException(), isNull);
       await container.read(themeProvider.notifier).setLocale(null);
       await tester.pumpAndSettle();
       expect(language(), 'ko');
+      expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );

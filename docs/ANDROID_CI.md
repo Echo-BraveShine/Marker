@@ -35,3 +35,7 @@ Android 平台、build-tools、platform-tools、Java 与 Flutter。清理后记�
 
 本机与 self-hosted Runner 会跳过清理；不要在自托管机器上删除其他任务依赖的软件。
 该检查不改变 Flutter 规定的 NDK 版本。实际托管环境的可用容量仍以重新运行 Actions 为准。
+
+`test_android_disk.py` 只在有 Bash 的 POSIX 主机执行模拟测试，Windows 会跳过。
+不能仅检查是否存在 `bash.exe`：Windows 上该名称可能指向未安装发行版的 WSL 启动器。
+无需为 Windows 构建安装 WSL；实际 Android 清理和空间检查仍由 Linux 构建任务执行。

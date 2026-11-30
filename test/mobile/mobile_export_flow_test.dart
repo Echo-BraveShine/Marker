@@ -214,7 +214,12 @@ void main() {
         await tester.tap(find.text(format.name.toUpperCase()));
         await tester.pumpAndSettle();
         if (format == DocumentExportFormat.png) {
-          await tester.tap(find.byType(CupertinoSwitch).last);
+          final splitSwitch = find.byKey(const Key('export-split-png'));
+          await tester.ensureVisible(splitSwitch);
+          await tester.pumpAndSettle();
+          await tester.tap(splitSwitch);
+          await tester.pumpAndSettle();
+          expect(tester.widget<CupertinoSwitch>(splitSwitch).value, isTrue);
           await tester.pumpAndSettle();
         }
         await tester.tap(find.text('保存到文件'));

@@ -256,7 +256,8 @@ extension _HomeToolbar on _MarkerHomeState {
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                maxWidth: (toolbarSize.maxWidth - 331).clamp(140.0, 320.0),
+                // Nine 34px buttons, an 11px divider and 16px padding.
+                maxWidth: (toolbarSize.maxWidth - 333).clamp(140.0, 320.0),
               ),
               child: CupertinoSlidingSegmentedControl<int>(
                 groupValue: _mode,
