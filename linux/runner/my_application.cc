@@ -9,6 +9,7 @@
 #endif
 
 #include "flutter/generated_plugin_registrant.h"
+#include "window_corners.h"
 
 struct _MyApplication {
   GtkApplication parent_instance;
@@ -190,6 +191,7 @@ static void my_application_activate(GApplication* application) {
     gtk_window_set_title(window, "Marker");
   }
 
+  install_window_corners(window);
   gtk_window_set_default_size(window, 1200, 800);
   gtk_window_set_icon_name(window, "marker");
   // Resolve the bundled icon as well as installed desktop theme icons.

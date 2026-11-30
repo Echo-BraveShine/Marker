@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Marker Document
+Comment=Markdown editor with live preview
+Comment[zh_CN]=Markdown 编辑与实时预览
+Exec=marker-document %F
+Icon=${SNAP}/meta/gui/marker.png
+Terminal=false
+Categories=Office;TextEditor;
+MimeType=text/markdown;text/x-markdown;
+StartupWMClass=dev.ekko.marker
+StartupNotify=true

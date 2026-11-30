@@ -1,0 +1,33 @@
+name: marker-document
+base: core24
+version: '0'
+summary: A focused Markdown editor with live preview
+icon: linux/packaging/icons/hicolor/256x256/apps/marker.png
+description: |
+  Write and preview Markdown with document outlines, local and online images,
+  mathematics and Mermaid diagrams. Export your work as PDF, PNG or HTML.
+grade: stable
+confinement: strict
+compression: lzo
+apps:
+  marker-document:
+    command: marker
+    extensions: [gnome]
+    desktop: snap/gui/marker-document.desktop
+    plugs: [home, network, removable-media]
+parts:
+  marker:
+    plugin: dump
+    source: snap/local/bundle
+    stage-packages:
+      - libwebkit2gtk-4.1-0
+      - libsecret-1-0
+      - libjsoncpp25
+      - libcurl4t64
+    override-build: |
+      craftctl default
+      install -Dm644 "$CRAFT_PROJECT_DIR/snap/gui/marker-document.desktop" "$CRAFT_PART_INSTALL/snap/gui/marker-document.desktop"
+layout:
+  /usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/webkit2gtk-4.1:
+    bind: $SNAP/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/webkit2gtk-4.1
+

@@ -65,3 +65,10 @@ windows/installer/Output/
 /.bundle/
 /store-listings/*/deliver/
 /store-listings/*/.deliver-staging/
+
+# Generated Snap staging
+/snap/local/
+/*.snap
+
+# Snap Store credentials
+*.credentials
