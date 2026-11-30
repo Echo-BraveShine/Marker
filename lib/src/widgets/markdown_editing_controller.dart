@@ -8,6 +8,7 @@ import 'editor_search.dart';
 class MarkdownEditingController extends TextEditingController {
   MarkdownEditingController({super.text});
   bool highlightEnabled = false;
+  bool paragraphFocus = false;
   MarkerColors colors = MarkerColors.light;
   EditorHighlightStyle highlightStyle = EditorHighlightStyle.classic;
   String searchQuery = '';
@@ -26,7 +27,7 @@ class MarkdownEditingController extends TextEditingController {
     TextStyle? style,
     required bool withComposing,
   }) {
-    if (!highlightEnabled && searchQuery.isEmpty) {
+    if (!highlightEnabled && searchQuery.isEmpty && !paragraphFocus) {
       return super.buildTextSpan(
         context: context,
         style: style,
@@ -59,7 +60,10 @@ class MarkdownEditingController extends TextEditingController {
     final composing = withComposing && value.isComposingRangeValid
         ? value.composing
         : TextRange.empty;
-    if (highlightEnabled && _matches.isEmpty && composing.isCollapsed) {
+    if (highlightEnabled &&
+        _matches.isEmpty &&
+        composing.isCollapsed &&
+        !paragraphFocus) {
       return TextSpan(style: style, children: _spans);
     }
     final dark = colors.bgEditor.computeLuminance() < .5;
@@ -68,6 +72,19 @@ class MarkdownEditingController extends TextEditingController {
         ? const Color(0xFF986720)
         : const Color(0xFFFFD275);
     final source = highlightEnabled ? _spans : [TextSpan(text: text)];
+    final caret = selection.isValid ? selection.extentOffset : 0;
+    final separators = RegExp(r'\n[ \t]*\n');
+    var paragraphStart = 0, paragraphEnd = text.length;
+    if (paragraphFocus) {
+      for (final gap in separators.allMatches(text)) {
+        if (gap.end <= caret) {
+          paragraphStart = gap.end;
+        } else {
+          paragraphEnd = gap.start < caret ? gap.end : gap.start;
+          break;
+        }
+      }
+    }
     final spans = <TextSpan>[];
     var offset = 0;
     var matchIndex = 0;
@@ -98,7 +115,20 @@ class MarkdownEditingController extends TextEditingController {
             next = composing.end;
           }
         }
+        if (paragraphFocus) {
+          if (paragraphStart > cursor && paragraphStart < next) {
+            next = paragraphStart;
+          }
+          if (paragraphEnd > cursor && paragraphEnd < next) next = paragraphEnd;
+        }
         var tokenStyle = span.style ?? const TextStyle();
+        if (paragraphFocus &&
+            (cursor < paragraphStart || cursor >= paragraphEnd)) {
+          tokenStyle = tokenStyle.copyWith(
+            color: (tokenStyle.color ?? style?.color ?? colors.textPrimary)
+                .withValues(alpha: .38),
+          );
+        }
         if (inside) {
           final current =
               selection.isValid &&

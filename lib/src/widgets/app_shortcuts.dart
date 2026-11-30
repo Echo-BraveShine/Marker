@@ -156,4 +156,10 @@ const appShortcuts = [
     LogicalKeyboardKey.keyA,
     native: true,
   ),
+  AppShortcut(
+    'writing',
+    AppMessage.writingMode,
+    LogicalKeyboardKey.f9,
+    primary: false,
+  ),
 ];

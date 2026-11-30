@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'export_network_images.dart';
+import 'export_style.dart';
+import '../resources/image_presentation.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:markdown/markdown.dart' as md;
@@ -48,7 +50,8 @@ ExportMarkup parseExportMarkup(String source) {
       final source = node.attributes['src'] ?? '';
       final id = images.length;
       images.add(source);
-      return '<img src="marker-image:$id" alt="${_attribute.convert(node.attributes['alt'] ?? '')}">';
+      final width = imageDisplayWidth(node.attributes['title']);
+      return '<img ${width == null ? '' : 'width="$width" style="width:${width}px;max-width:100%;height:auto" '}src="marker-image:$id" alt="${_attribute.convert(node.attributes['alt'] ?? '')}">';
     }
     if (!const {
       'h1',
@@ -140,6 +143,7 @@ class ExportHtmlBuilder {
     String? documentPath,
     bool dark = false,
     bool freezeAnimations = true,
+    ExportStyle style = ExportStyle.standard,
   }) async {
     final markup = await compute(parseExportMarkup, source);
     var body = markup.body;
@@ -222,6 +226,7 @@ class ExportHtmlBuilder {
     );
     final css =
         '''$faces
+:root{--marker-export-points:${style.points}pt;--marker-export-leading:${style.lineHeight}}
 ${freezeAnimations ? '*{animation:none!important;transition:none!important}' : ''}
 html,body{margin:0;background:${dark ? '#1c1c1e' : '#fff'};color:${dark ? '#f5f5f7' : '#1d1d1f'}}
 body{font:16px/1.7 MarkerExportFont,-apple-system,sans-serif;font-variant-ligatures:none}article{display:flow-root;overflow-wrap:anywhere;box-sizing:border-box;max-width:1100px;margin:auto;padding:clamp(24px,4vw,48px)}article>:first-child{margin-top:0}article>:last-child{margin-bottom:0}
@@ -230,6 +235,7 @@ p{margin:.7em 0}a{color:${dark ? '#64b5ff' : '#06c'};text-decoration:none}img,sv
 pre,code{font-family:MarkerExportMono,MarkerExportFont,monospace;font-size:.88em}code{background:${dark ? '#2c2c2e' : '#f5f5f7'};padding:2px 4px;border-radius:4px}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:${dark ? '#2c2c2e' : '#f5f5f7'};border-radius:10px}pre code{padding:0;background:none}
 blockquote{margin:16px 0;padding:2px 16px;border-left:3px solid #b0b0b8;color:${dark ? '#c5c5cb' : '#6e6e73'}}table{table-layout:fixed;border-collapse:collapse;width:100%;font-size:.9em}th,td{box-sizing:border-box;overflow-wrap:anywhere;word-break:normal;min-width:0;border:1px solid ${dark ? '#48484a' : '#d1d1d6'};padding:8px 12px;text-align:left}th{background:${dark ? '#2c2c2e' : '#f5f5f7'}}tr{break-inside:avoid}td[align=right],th[align=right]{text-align:right}td[align=center],th[align=center]{text-align:center}hr{border:0;border-top:1px solid #aaa;margin:24px 0}.mermaid,.math-block{margin:16px 0;break-inside:avoid}.math-block{text-align:center;max-width:100%;overflow:hidden}.math-block>.katex-display{max-width:100%;margin:0}.mermaid{max-width:100%;box-sizing:border-box;overflow:hidden}pre,table,blockquote{max-width:100%;box-sizing:border-box}.math-inline{display:inline}input{accent-color:#06c}li{margin:3px 0}sup{line-height:0}.footnotes{font-size:.9em;border-top:1px solid #aaa;margin-top:24px;padding-top:8px}.footnotes p{margin:.4em 0}.footnote-ref{font-size:.75em;vertical-align:super}.footnote-backref{margin-left:4px}
 @page{size:A4;margin:18mm}@media print{html,body{background:#fff;color:#1d1d1f}body{font-size:11.5pt}article{padding:0;max-width:none}p{orphans:3;widows:3}pre{break-inside:avoid;page-break-inside:avoid}table,blockquote,li,.footnotes{break-inside:auto;page-break-inside:auto}thead{display:table-header-group}img{max-height:240mm;object-fit:contain}pre{border:1px solid #ddd}.mermaid svg{max-height:240mm}a{color:#06c}}
+${style.css}
 ''';
     String script(String value) => value.replaceAll(
       RegExp('</script', caseSensitive: false),

@@ -165,7 +165,9 @@ extension _HomePreview on _MarkerHomeState {
                     Image.file(
                       File.fromUri(resolved),
                       key: ValueKey((resolved.toString(), _imageEpoch, config)),
-                      width: config.width,
+                      width:
+                          imageDisplayWidth(config.title)?.toDouble() ??
+                          config.width,
                       height: config.height,
                       errorBuilder: (context, error, stack) => Column(
                         mainAxisSize: MainAxisSize.min,
@@ -198,6 +200,9 @@ extension _HomePreview on _MarkerHomeState {
                 if (['http', 'https'].contains(resolved.scheme)) {
                   return _resourcePreviewTarget(
                     ResourceNetworkImage(
+                      width:
+                          imageDisplayWidth(config.title)?.toDouble() ??
+                          config.width,
                       imageUrl: resolved.toString(),
                       key: ValueKey((resolved.toString(), _imageEpoch, config)),
                       retryBuilder: (context, url, error, retry) => Column(

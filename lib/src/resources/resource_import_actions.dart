@@ -222,11 +222,14 @@ extension _ResourceImportActions on _MarkerHomeState {
             );
           } else {
             readingSource = false;
+            await ref.read(workflowPreferencesProvider.notifier).ready;
+            final preferences = ref.read(workflowPreferencesProvider);
+            final prepared = preferences.compressImports
+                ? await _optimizedInput(input, bytes, preferences)
+                : ResourceInput(name: input.name, bytes: bytes);
+            token.check();
             final image = await _withResourceAccess(
-              () => _resources.importImage(
-                path,
-                ResourceInput(name: input.name, bytes: bytes),
-              ),
+              () => _resources.importImage(path, prepared),
             );
             markdown.add(
               imageMarkdown(

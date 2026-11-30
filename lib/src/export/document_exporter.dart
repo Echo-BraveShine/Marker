@@ -8,6 +8,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../widgets/offline_html_renderer.dart';
 import 'document_html.dart';
+import 'export_style.dart';
+import '../providers/workflow_preferences.dart';
 import 'export_destination.dart';
 
 part 'document_exporter.freezed.dart';
@@ -21,6 +23,7 @@ abstract class DocumentExportOptions with _$DocumentExportOptions {
     @Default(false) bool followTheme,
     @Default(false) bool splitPng,
     @Default(1280) int width,
+    @Default(ExportStyle.standard) ExportStyle style,
   }) = _DocumentExportOptions;
 }
 
@@ -78,7 +81,14 @@ class ExportOptionsController extends Notifier<DocumentExportOptions> {
     ref.listen(exportAppearanceProvider, (_, followTheme) {
       state = state.copyWith(followTheme: followTheme);
     });
-    return DocumentExportOptions(followTheme: appearance);
+    final style = ref.read(workflowPreferencesProvider).exportStyle;
+    ref.listen(workflowPreferencesProvider.select((s) => s.exportStyle), (
+      _,
+      value,
+    ) {
+      state = state.copyWith(style: value);
+    });
+    return DocumentExportOptions(followTheme: appearance, style: style);
   }
 
   Future<void> update(
@@ -86,6 +96,11 @@ class ExportOptionsController extends Notifier<DocumentExportOptions> {
   ) async {
     final previous = state;
     state = change(state);
+    if (previous.style != state.style) {
+      await ref
+          .read(workflowPreferencesProvider.notifier)
+          .update((s) => s.copyWith(exportStyle: state.style));
+    }
     if (previous.followTheme != state.followTheme) {
       await ref
           .read(exportAppearanceProvider.notifier)
@@ -146,6 +161,7 @@ class DocumentExporter {
       title: title,
       documentPath: documentPath,
       freezeAnimations: options.format != DocumentExportFormat.html,
+      style: options.style,
       dark:
           options.format != DocumentExportFormat.pdf &&
           options.followTheme &&

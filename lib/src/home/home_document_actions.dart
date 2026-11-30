@@ -280,3 +280,25 @@ extension _HomeDocumentActions on _MarkerHomeState {
     return answer == 1 || (answer == 2 && await _save());
   }
 }
+
+extension _HomeWelcomeUpgrade on _MarkerHomeState {
+  Future<void> _upgradeWelcomeExamples() async {
+    final store = ref.read(sampleDocumentStoreProvider);
+    if (store == null) return;
+    for (final doc in ref.read(workspaceProvider).documents.toList()) {
+      if (doc.path == null ||
+          doc.dirty ||
+          !SampleDocumentStore.isOlderBundledSample(doc.saved)) {
+        continue;
+      }
+      final upgraded = await store.upgradeIfUnmodified(
+        doc.path!,
+        defaultMarkdown,
+      );
+      if (!mounted) return;
+      if (upgraded) {
+        _workspace.refreshSaved(doc.id, doc.path!, doc.saved, defaultMarkdown);
+      }
+    }
+  }
+}

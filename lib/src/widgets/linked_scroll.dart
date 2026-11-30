@@ -37,6 +37,7 @@ class LinkedScroll {
   final bool Function() enabled;
   final double? Function(bool fromEditor, double offset)? mapOffset;
   bool _updating = false, _disposed = false;
+  bool get synchronizing => _updating;
   int? _frame;
   Timer? _idleTimer;
   ScrollController? _leader, _source, _target;

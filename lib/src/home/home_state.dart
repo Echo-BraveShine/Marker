@@ -27,7 +27,9 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
       .read(editorProvider.notifier)
       .update((s) => s.copyWith(restoring: value));
 
-  bool get _sidebar => ref.read(themeProvider).sidebarExpanded;
+  bool get _sidebar =>
+      !ref.read(workflowPreferencesProvider).writing &&
+      ref.read(themeProvider).sidebarExpanded;
 
   set _sidebar(bool value) =>
       unawaited(ref.read(themeProvider.notifier).setSidebarExpanded(value));
@@ -48,6 +50,7 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
   final _controller = MarkdownEditingController(text: defaultMarkdown);
 
   final _focus = FocusNode();
+  final _workbenchFocus = FocusNode(debugLabel: 'Marker workbench');
 
   final _lineIndex = LineNumberIndex();
 
@@ -75,6 +78,9 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
   final _editorMountKey = GlobalKey();
 
   final _previewAnchors = MarkdownScrollAnchors();
+  bool _outlineTrackingScheduled = false, _outlineFromPreview = false;
+  bool _outlineNavigating = false;
+  int _outlineNavigationSerial = 0;
   late final LinkedScroll _linkedScroll;
 
   String? get _path => ref.read(editorProvider).path;
@@ -98,7 +104,9 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
   set _serif(bool value) =>
       ref.read(editorProvider.notifier).update((s) => s.copyWith(serif: value));
 
-  int get _mode => ref.read(editorProvider).mode;
+  int get _mode => ref.read(workflowPreferencesProvider).writing
+      ? 0
+      : ref.read(editorProvider).mode;
 
   set _mode(int value) {
     if (_mode != value) {
@@ -134,8 +142,12 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     ref.read(autosaveProvider);
+    ref.read(workflowPreferencesProvider);
     ref.listenManual(workspaceProvider, (previous, next) {
       if (!mounted) return;
+      if (previous?.activeId != next.activeId) {
+        ref.read(outlineViewportOffsetProvider.notifier).set(null);
+      }
       final active = next.documents
           .where((d) => d.id == next.activeId)
           .firstOrNull;
@@ -151,6 +163,17 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
       _previewScroll,
       enabled: () => mounted && _mode == 1,
       mapOffset: _mapContentScroll,
+    );
+    _editorScroll.addListener(() => _trackOutline(false));
+    _previewScroll.addListener(() => _trackOutline(true));
+    ref.listenManual(editorProvider.select((s) => s.mode), (_, mode) {
+      _trackOutline(_mode == 2);
+    });
+    ref.listenManual(
+      editorProvider.select((s) => (s.markdown, s.path, s.cursorLine)),
+      (_, _) {
+        ref.read(outlineViewportOffsetProvider.notifier).set(null);
+      },
     );
     if (!desktopWindow && !mobileWindow) {
       Future.microtask(() => ref.read(themeProvider.notifier).init());
@@ -229,6 +252,8 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
     try {
       final restored = await _workspace.restore();
       if (!mounted) return;
+      if (restored) await _upgradeWelcomeExamples();
+      if (!mounted) return;
       if (!restored) {
         final draft = await _drafts.read();
         if (!mounted) return;
@@ -271,7 +296,7 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
           store != null &&
           legacy?.path == null &&
           (legacy?.text == defaultMarkdown ||
-              legacy?.text == legacyDefaultMarkdown) &&
+              SampleDocumentStore.isOlderBundledSample(legacy?.text ?? '')) &&
           legacy?.saved == legacy?.text) {
         final path = await store.initialize(defaultMarkdown);
         if (!mounted) return;
@@ -394,6 +419,7 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
     final text = _controller.text;
     final textChanged = previous.markdown != text;
     if (textChanged) _linkedScroll.takeEditorControl();
+    _centerWritingCaret();
     final offset = _controller.selection.isValid
         ? _controller.selection.extentOffset
         : 0;
@@ -452,6 +478,7 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
     _toastEntry?.dispose();
     _controller.dispose();
     _focus.dispose();
+    _workbenchFocus.dispose();
     _searchFocus.dispose();
     _linkedScroll.dispose();
     _editorScroll.dispose();

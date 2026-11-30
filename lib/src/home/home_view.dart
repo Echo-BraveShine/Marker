@@ -3,6 +3,7 @@ part of '../../main.dart';
 extension _HomeView on _MarkerHomeState {
   Widget _buildHome(BuildContext context) {
     ref.watch(autosaveProvider);
+    final writing = ref.watch(workflowPreferencesProvider);
     final editorState = ref.watch(editorProvider);
     final workspace = ref.watch(workspaceProvider);
     final resourceState = ref.watch(resourceUiProvider);
@@ -33,6 +34,7 @@ extension _HomeView on _MarkerHomeState {
         : '';
     _controller.searchCaseSensitive = editorState.searchCaseSensitive;
     _controller.colors = c;
+    _controller.paragraphFocus = writing.writing && writing.paragraphFocus;
     _controller.highlightStyle = ref.watch(themeProvider).highlightStyle;
     _controller.highlightEnabled = ref.watch(themeProvider).highlightEnabled;
     MarkdownCommand commandByLabel(String label) => markdownCommandGroups.values
@@ -136,14 +138,7 @@ extension _HomeView on _MarkerHomeState {
             },
           ),
         },
-        child: Padding(
-          padding: EdgeInsets.only(
-            right: _isMobile && _mode != 1
-                ? MobileCutoutArea.insetsOf(context).right
-                : 0,
-          ),
-          child: rawEditor,
-        ),
+        child: _editorSurface(rawEditor, c, writing: writing.writing),
       ),
     );
     final previewSignature = (
@@ -174,6 +169,7 @@ extension _HomeView on _MarkerHomeState {
     return CallbackShortcuts(
       bindings: _shortcutBindings(),
       child: Focus(
+        focusNode: _workbenchFocus,
         autofocus: true,
         child: _resourceDropZone(
           MobileWorkbenchSurface(
@@ -213,12 +209,13 @@ extension _HomeView on _MarkerHomeState {
                     Expanded(
                       child: Row(
                         children: [
-                          _buildSidebar(
-                            c: c,
-                            button: button,
-                            resourceState: resourceState,
-                            workspace: workspace,
-                          ),
+                          if (!writing.writing)
+                            _buildSidebar(
+                              c: c,
+                              button: button,
+                              resourceState: resourceState,
+                              workspace: workspace,
+                            ),
                           if (_sidebar && !_isMobile)
                             MouseRegion(
                               cursor: SystemMouseCursors.resizeColumn,
@@ -248,12 +245,15 @@ extension _HomeView on _MarkerHomeState {
                           Expanded(
                             child: Column(
                               children: [
-                                _buildToolbar(
-                                  c: c,
-                                  button: button,
-                                  syntaxControl: syntaxControl,
-                                  commandByLabel: commandByLabel,
-                                ),
+                                if (writing.writing)
+                                  _writingBar(c)
+                                else
+                                  _buildToolbar(
+                                    c: c,
+                                    button: button,
+                                    syntaxControl: syntaxControl,
+                                    commandByLabel: commandByLabel,
+                                  ),
                                 if (ref.watch(editorProvider).searchVisible)
                                   EditorSearchBar(
                                     editor: _controller,
@@ -266,6 +266,7 @@ extension _HomeView on _MarkerHomeState {
                                     onReplaceAll: _replaceAllMatches,
                                     onClose: _closeSearch,
                                   ),
+                                _conflictNotice(c),
                                 Expanded(
                                   child: LayoutBuilder(
                                     builder: (context, size) {
@@ -387,7 +388,12 @@ extension _HomeView on _MarkerHomeState {
                                     height: 24,
                                     color: c.bgToolbar,
                                     padding: EdgeInsets.fromLTRB(
-                                      16,
+                                      16 +
+                                          (_isMobile && writing.writing
+                                              ? MobileCutoutArea.controlsOf(
+                                                  context,
+                                                ).left
+                                              : 0),
                                       0,
                                       16 +
                                           (_isMobile

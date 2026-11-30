@@ -31,9 +31,14 @@ class ResourceReferences {
   final List<ImageReference> images;
   final List<String> unsupported;
   final List<String> links;
-  String rewrite(String source, Map<String, String> replacements) {
+  String rewrite(
+    String source,
+    Map<String, String> replacements, {
+    int? referenceStart,
+  }) {
     var result = source;
     for (final image in images.reversed) {
+      if (referenceStart != null && image.start != referenceStart) continue;
       final replacement = replacements[image.source];
       if (replacement != null) {
         result = result.replaceRange(

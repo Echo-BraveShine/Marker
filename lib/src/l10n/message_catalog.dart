@@ -62,8 +62,12 @@ part 'messages/id_1.dart';
 part 'messages/id_2.dart';
 part 'messages/id_3.dart';
 part 'messages/id_4.dart';
+part 'messages/document_tools.dart';
+part 'messages/workflow_tools.dart';
 
 const zhMessages = <AppMessage, String>{
+  ..._zhWorkflowTools,
+  ..._zhDocumentTools,
   ..._zh1,
   ..._zh2,
   ..._zh3,
@@ -72,6 +76,8 @@ const zhMessages = <AppMessage, String>{
   ..._zh6,
 };
 const enMessages = <AppMessage, String>{
+  ..._enWorkflowTools,
+  ..._enDocumentTools,
   ..._en1,
   ..._en2,
   ..._en3,
@@ -139,24 +145,98 @@ class LocalizedMessageError extends StateError {
 }
 
 const zhHantMessages = <AppMessage, String>{
+  ..._zhHantWorkflowTools,
+  ..._zhHantDocumentTools,
   ..._zhHant1,
   ..._zhHant2,
   ..._zhHant3,
   ..._zhHant4,
 };
-const jaMessages = <AppMessage, String>{..._ja1, ..._ja2, ..._ja3, ..._ja4};
-const koMessages = <AppMessage, String>{..._ko1, ..._ko2, ..._ko3, ..._ko4};
-const deMessages = <AppMessage, String>{..._de1, ..._de2, ..._de3, ..._de4};
-const frMessages = <AppMessage, String>{..._fr1, ..._fr2, ..._fr3, ..._fr4};
-const esMessages = <AppMessage, String>{..._es1, ..._es2, ..._es3, ..._es4};
+const jaMessages = <AppMessage, String>{
+  ..._jaWorkflowTools,
+  ..._jaDocumentTools,
+  ..._ja1,
+  ..._ja2,
+  ..._ja3,
+  ..._ja4,
+};
+const koMessages = <AppMessage, String>{
+  ..._koWorkflowTools,
+  ..._koDocumentTools,
+  ..._ko1,
+  ..._ko2,
+  ..._ko3,
+  ..._ko4,
+};
+const deMessages = <AppMessage, String>{
+  ..._deWorkflowTools,
+  ..._deDocumentTools,
+  ..._de1,
+  ..._de2,
+  ..._de3,
+  ..._de4,
+};
+const frMessages = <AppMessage, String>{
+  ..._frWorkflowTools,
+  ..._frDocumentTools,
+  ..._fr1,
+  ..._fr2,
+  ..._fr3,
+  ..._fr4,
+};
+const esMessages = <AppMessage, String>{
+  ..._esWorkflowTools,
+  ..._esDocumentTools,
+  ..._es1,
+  ..._es2,
+  ..._es3,
+  ..._es4,
+};
 const ptBRMessages = <AppMessage, String>{
+  ..._ptBRWorkflowTools,
+  ..._ptBRDocumentTools,
   ..._ptBR1,
   ..._ptBR2,
   ..._ptBR3,
   ..._ptBR4,
 };
-const itMessages = <AppMessage, String>{..._it1, ..._it2, ..._it3, ..._it4};
-const ruMessages = <AppMessage, String>{..._ru1, ..._ru2, ..._ru3, ..._ru4};
-const trMessages = <AppMessage, String>{..._tr1, ..._tr2, ..._tr3, ..._tr4};
-const plMessages = <AppMessage, String>{..._pl1, ..._pl2, ..._pl3, ..._pl4};
-const idMessages = <AppMessage, String>{..._id1, ..._id2, ..._id3, ..._id4};
+const itMessages = <AppMessage, String>{
+  ..._itWorkflowTools,
+  ..._itDocumentTools,
+  ..._it1,
+  ..._it2,
+  ..._it3,
+  ..._it4,
+};
+const ruMessages = <AppMessage, String>{
+  ..._ruWorkflowTools,
+  ..._ruDocumentTools,
+  ..._ru1,
+  ..._ru2,
+  ..._ru3,
+  ..._ru4,
+};
+const trMessages = <AppMessage, String>{
+  ..._trWorkflowTools,
+  ..._trDocumentTools,
+  ..._tr1,
+  ..._tr2,
+  ..._tr3,
+  ..._tr4,
+};
+const plMessages = <AppMessage, String>{
+  ..._plWorkflowTools,
+  ..._plDocumentTools,
+  ..._pl1,
+  ..._pl2,
+  ..._pl3,
+  ..._pl4,
+};
+const idMessages = <AppMessage, String>{
+  ..._idWorkflowTools,
+  ..._idDocumentTools,
+  ..._id1,
+  ..._id2,
+  ..._id3,
+  ..._id4,
+};

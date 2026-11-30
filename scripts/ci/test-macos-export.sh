@@ -23,3 +23,8 @@ xcrun swiftc "$staging/main.swift" -o "$staging/export-test"
 "$staging/export-test" "$staging/document-dark.html" "$staging/dark.png" png
 
 "$staging/export-test" "$staging/document-complex.html" "$staging/complex.pdf" pdf
+
+# All presets must reach the actual native PDF renderer, not just HTML.
+"$staging/export-test" "$staging/preset-standard.html" "$staging/preset-standard.pdf" pdf 11.5
+"$staging/export-test" "$staging/preset-compact.html" "$staging/preset-compact.pdf" pdf 10
+"$staging/export-test" "$staging/preset-reading.html" "$staging/preset-reading.pdf" pdf 13

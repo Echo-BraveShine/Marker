@@ -52,9 +52,15 @@ extension _HomeSidebar on _MarkerHomeState {
                               if (expanded)
                                 Expanded(
                                   child: Text(
-                                    resourceState.showResources
+                                    ref.watch(outlineVisibleProvider)
+                                        ? _l10n.message(
+                                            AppMessage.documentOutline,
+                                          )
+                                        : resourceState.showResources
                                         ? _l10n.resources
                                         : _l10n.files,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: c.textSecondary,
@@ -69,13 +75,35 @@ extension _HomeSidebar on _MarkerHomeState {
                   ),
                   if (expanded)
                     button(
-                      resourceState.showResources
+                      ref.watch(outlineVisibleProvider) ||
+                              resourceState.showResources
                           ? CupertinoIcons.doc_text
                           : CupertinoIcons.photo_on_rectangle,
-                      resourceState.showResources
+                      ref.watch(outlineVisibleProvider) ||
+                              resourceState.showResources
                           ? _l10n.documents
                           : _l10n.documentResources,
-                      _resourceWork.toggle,
+                      () {
+                        if (ref.read(outlineVisibleProvider)) {
+                          ref.read(outlineVisibleProvider.notifier).set(false);
+                          if (resourceState.showResources) {
+                            _resourceWork.toggle();
+                          }
+                        } else {
+                          _resourceWork.toggle();
+                        }
+                      },
+                    ),
+                  if (expanded)
+                    button(
+                      CupertinoIcons.list_bullet,
+                      _l10n.message(AppMessage.documentOutline),
+                      () {
+                        ref
+                            .read(outlineVisibleProvider.notifier)
+                            .set(!ref.read(outlineVisibleProvider));
+                        _trackOutline(_outlineFromPreview);
+                      },
                     ),
                 ],
               ),
@@ -85,7 +113,21 @@ extension _HomeSidebar on _MarkerHomeState {
                 padding: EdgeInsets.only(
                   left: _isMobile ? MobileCutoutArea.insetsOf(context).left : 0,
                 ),
-                child: resourceState.showResources && expanded
+                child: ref.watch(outlineVisibleProvider) && expanded
+                    ? Consumer(
+                        builder: (context, outlineRef, _) => OutlineSidebar(
+                          headings: outlineRef.watch(documentOutlineProvider),
+                          offset:
+                              outlineRef.watch(outlineViewportOffsetProvider) ??
+                              (_controller.selection.isValid
+                                  ? _controller.selection.extentOffset
+                                  : 0),
+                          colors: c,
+                          mobile: _isMobile,
+                          onSelect: _selectHeading,
+                        ),
+                      )
+                    : resourceState.showResources && expanded
                     ? ResourceSidebar(
                         mobile: _isMobile,
                         text: _controller.text,

@@ -10,6 +10,18 @@ var finished = false
 private let job = DocumentExportJob(path: input, width: pdf ? 794 : 1280, pdf: pdf) { data, error in
   guard let data = data else { fputs("FAILED: \(error ?? "unknown")\n", stderr); exit(1) }
   do { try data.write(to: URL(fileURLWithPath: output)) } catch { fputs("WRITE FAILED\n", stderr); exit(1) }
+  if pdf, args.count > 4, let expected = Double(args[4]) {
+    guard let document = PDFDocument(data: data),
+          let selection = document.findString("Font probe 12345", withOptions: []).first,
+          let attributed = selection.attributedString,
+          let font = attributed.attribute(.font, at: 0, effectiveRange: nil) as? NSFont,
+          abs(Double(font.pointSize) - expected) < 0.2 else {
+      fputs("Preset PDF did not preserve its expected font size\n", stderr); exit(13)
+    }
+    print("PASS: preset PDF font \(font.pointSize)pt matches \(expected)pt")
+    finished = true
+    return
+  }
   if pdf {
     guard let document = PDFDocument(data: data), document.pageCount > 1, let text = document.string,
           text.contains("Marker export 12345"), text.contains("END-OF-DOCUMENT-98765"), text.contains("中文"), text.contains("FOOTNOTE-END-45678") else {

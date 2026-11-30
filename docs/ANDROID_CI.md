@@ -24,3 +24,14 @@ python3 -m unittest discover -s scripts/tests -p test_android_ci_repositories.py
 本地验证可使用独立临时 Gradle 用户目录并复用已有依赖缓存，避免把 CI 策略长期安装到开发机。此次修复未使用本机虚拟机。
 
 如果调整策略后仍出现 429，保留具体下载地址判断是 Central、Plugin Portal 还是 Google Maven 返回限流；不要仅凭插件加载器错误更换 Kotlin 版本。[Sonatype 对 429 的说明](https://central.sonatype.org/faq/429-error/)。
+
+## NDK 安装时磁盘不足
+
+Android debug 和 release 任务在配置 Java / Gradle 缓存前运行
+`scripts/ci/prepare-android-disk.sh`。仅在 GitHub 托管 Linux Runner 上清理
+本任务不使用的 .NET、Haskell、Boost 和默认 SDK 的模拟器镜像，保留所有 NDK、
+Android 平台、build-tools、platform-tools、Java 与 Flutter。清理后记录磁盘容量，
+少于 12 GiB 时提前报错，避免 NDK 下载解压到一半才失败。
+
+本机与 self-hosted Runner 会跳过清理；不要在自托管机器上删除其他任务依赖的软件。
+该检查不改变 Flutter 规定的 NDK 版本。实际托管环境的可用容量仍以重新运行 Actions 为准。

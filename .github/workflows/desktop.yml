@@ -130,6 +130,9 @@ jobs:
         with:
           flutter-version-file: .fvmrc
           cache: true
+      - name: Free disk space for Android NDK and Gradle
+        if: matrix.target == 'android'
+        run: bash scripts/ci/prepare-android-disk.sh
       - name: Set up Java for Android
         if: matrix.target == 'android'
         uses: actions/setup-java@v5

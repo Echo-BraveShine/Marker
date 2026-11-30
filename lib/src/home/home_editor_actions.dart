@@ -128,6 +128,7 @@ extension _HomeEditorActions on _MarkerHomeState {
           .read(editorProvider.notifier)
           .update((s) => s.copyWith(toolbarExpanded: !s.toolbarExpanded)),
       'settings': _settings,
+      'writing': _toggleWriting,
       'quit': () {
         if (desktopWindow) onWindowClose();
       },
@@ -136,7 +137,9 @@ extension _HomeEditorActions on _MarkerHomeState {
       for (final shortcut in appShortcuts.where((s) => !s.native))
         shortcut.activator(defaultTargetPlatform): actions[shortcut.id]!,
       const SingleActivator(LogicalKeyboardKey.escape): () {
-        if (ref.read(editorProvider).searchVisible) {
+        if (ref.read(workflowPreferencesProvider).writing) {
+          _toggleWriting();
+        } else if (ref.read(editorProvider).searchVisible) {
           _closeSearch();
         } else {
           ref

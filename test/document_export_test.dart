@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:marker/src/export/document_html.dart';
+import 'package:marker/src/export/export_style.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -126,6 +127,15 @@ A --> B
     final target = Platform.environment['MARKER_EXPORT_FIXTURES'];
     if (target == null) return;
     Directory(target).createSync(recursive: true);
+    for (final preset in ExportStyle.values) {
+      final html = await ExportHtmlBuilder().build(
+        source: '# Preset\n\nFont probe 12345.\n\n中文样式测试。',
+        title: 'Preset',
+        style: preset,
+      );
+      await File('$target/preset-${preset.name}.html').writeAsString(html);
+    }
+
     final recorder = ui.PictureRecorder();
     final canvas = ui.Canvas(recorder);
     canvas.drawRect(

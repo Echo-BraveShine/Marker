@@ -8,6 +8,8 @@ import '../theme/marker_colors.dart';
 import '../l10n/app_localizations.dart';
 import 'resource_provider.dart';
 import 'resource_service.dart';
+import 'resource_occurrences.dart';
+import 'image_presentation.dart';
 
 class ResourceSidebar extends ConsumerWidget {
   const ResourceSidebar({
@@ -108,6 +110,7 @@ class ResourceSidebar extends ConsumerWidget {
               ),
             ),
             data: (inventory) {
+              final occurrences = resourceOccurrences(inventory, text);
               if (inventory.items.isEmpty) {
                 return Center(
                   child: Padding(
@@ -159,13 +162,13 @@ class ResourceSidebar extends ConsumerWidget {
                           ),
                         ),
                       ),
-                      for (final item in inventory.items.where(
+                      for (final item in occurrences.where(
                         (i) => i.availability == status,
                       ))
                         GestureDetector(
                           onSecondaryTap: work.busy ? null : () => onItem(item),
                           child: CupertinoButton(
-                            key: ValueKey('resource-${item.source}'),
+                            key: ValueKey('resource-${item.occurrenceKey}'),
                             onLongPress: mobile && !work.busy
                                 ? () => onItem(item)
                                 : null,
@@ -243,6 +246,14 @@ class ResourceSidebar extends ConsumerWidget {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
+                                      if (item.occurrences > 1)
+                                        Text(
+                                          '${item.occurrence}/${item.occurrences}${imageDisplayWidth(item.referenceTitle) == null ? '' : ' · ${imageDisplayWidth(item.referenceTitle)} px'}',
+                                          style: TextStyle(
+                                            fontSize: 10,
+                                            color: c.textAccent,
+                                          ),
+                                        ),
                                       Text(
                                         item.alt.isEmpty
                                             ? Uri.tryParse(
@@ -274,7 +285,9 @@ class ResourceSidebar extends ConsumerWidget {
                                   ),
                                 ),
                                 CupertinoButton(
-                                  key: ValueKey('resource-more-${item.source}'),
+                                  key: ValueKey(
+                                    'resource-more-${item.occurrenceKey}',
+                                  ),
                                   padding: const EdgeInsets.only(left: 6),
                                   minimumSize: const Size(28, 34),
                                   onPressed: work.busy

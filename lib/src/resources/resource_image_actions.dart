@@ -16,6 +16,9 @@ extension _ResourceImageActions on _MarkerHomeState {
     }
     final current = _controller.selection;
     final reference =
+        references
+            .where((image) => image.start == item.referenceStart)
+            .firstOrNull ??
         references.where((image) => image.start > current.start).firstOrNull ??
         references.first;
     if (_mode == 2) _mode = 1;

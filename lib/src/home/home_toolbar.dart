@@ -39,6 +39,11 @@ extension _HomeToolbar on _MarkerHomeState {
               _l10n.exportButton,
               _exportDocument,
             ),
+          button(
+            CupertinoIcons.pencil,
+            _l10n.message(AppMessage.writingMode),
+            _toggleWriting,
+          ),
           button(CupertinoIcons.arrow_uturn_left, _l10n.undo, _undo.undo),
           button(CupertinoIcons.arrow_uturn_right, _l10n.redo, _undo.redo),
           button(

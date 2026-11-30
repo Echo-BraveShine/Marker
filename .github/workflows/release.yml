@@ -146,6 +146,9 @@ jobs:
           fi
           "$sdk/bin/dart" --version 2>&1 | grep -F 'linux_arm64'
           echo "$sdk/bin" >> "$GITHUB_PATH"
+      - name: Free disk space for Android NDK and Gradle
+        if: matrix.platform == 'android'
+        run: bash release-tools/scripts/ci/prepare-android-disk.sh
       - name: Set up Java for Android
         if: matrix.platform == 'android'
         uses: actions/setup-java@v5

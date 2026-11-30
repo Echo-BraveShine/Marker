@@ -10,6 +10,9 @@ extension _HomeAutosave on _MarkerHomeState {
 
   void _handleAutosaveLifecycle(AppLifecycleState state) {
     if (!mounted || _restoring) return;
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_syncDeletedDocuments());
+    }
     if (state == AppLifecycleState.inactive ||
         state == AppLifecycleState.paused) {
       unawaited(
@@ -40,31 +43,18 @@ extension _HomeAutosave on _MarkerHomeState {
   }
 
   Future<bool> _resolveSaveConflict(String id) async {
-    final choice = await _resourceChoice(
-      _l10n.message(AppMessage.fileChangedOnDisk),
-      [
-        (
-          'load',
-          _l10n.message(AppMessage.loadDiskVersion),
-          CupertinoIcons.arrow_clockwise,
-        ),
-        (
-          'mine',
-          _l10n.message(AppMessage.overwriteWithMyVersion),
-          CupertinoIcons.square_arrow_down,
-        ),
-        ('copy', _l10n.saveAs, CupertinoIcons.doc_on_doc),
-      ],
-      description: _l10n.message(
-        AppMessage.autosavePausedYourEditsArePreservedAsADraft,
-      ),
-    );
+    _focus.unfocus();
+    final doc = _workspace.active;
+    if (doc == null || doc.id != id || doc.path == null) return false;
+    final disk = await File(doc.path!).readAsString();
+    if (!mounted || _workspace.active?.id != id) return false;
+    final choice = await _compareDiskVersions(_controller.text, disk);
     if (!mounted || _workspace.active?.id != id) return false;
     if (choice == 'copy') return _save(as: true);
     if (choice == 'mine') {
       final ok = await ref
           .read(autosaveProvider.notifier)
-          .saveDocument(id, overwrite: true);
+          .saveDocument(id, overwrite: true, expectedDisk: disk);
       if (ok) await _persist();
       return ok;
     }

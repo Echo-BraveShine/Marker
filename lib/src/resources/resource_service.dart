@@ -96,7 +96,17 @@ class ResourceItem {
     this.path,
     this.size = 0,
     this.managed = false,
+    this.referenceStart,
+    this.referenceEnd,
+    this.referenceTitle,
+    this.occurrence = 1,
+    this.occurrences = 1,
   });
+  final int? referenceStart, referenceEnd;
+  final String? referenceTitle;
+  final int occurrence, occurrences;
+  String get occurrenceKey =>
+      occurrence == 1 ? source : '$source@reference-$referenceStart';
   final String source, alt;
   final ResourceAvailability availability;
   final String? path;
@@ -105,7 +115,8 @@ class ResourceItem {
 }
 
 class ResourceInventory {
-  const ResourceInventory(this.items, this.unsupported);
+  const ResourceInventory(this.items, this.unsupported, {this.references});
+  final List<ImageReference>? references;
   final List<ResourceItem> items;
   final List<String> unsupported;
   int get totalBytes => items.fold(0, (sum, item) => sum + item.size);

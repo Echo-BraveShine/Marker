@@ -6,6 +6,7 @@ import '../theme/marker_style.dart';
 import '../widgets/marker_dialog.dart';
 import '../l10n/app_localizations.dart';
 import 'document_exporter.dart';
+import 'export_style.dart';
 
 final exportSourceFormatProvider =
     NotifierProvider<ExportSourceFormat, String?>(ExportSourceFormat.new);
@@ -89,6 +90,35 @@ class ExportOptionsPanel extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 16),
+          if (sourceFormat == null) ...[
+            Text(
+              l10n.message(AppMessage.exportStyle),
+              style: TextStyle(fontSize: 12, color: c.textSecondary),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: CupertinoSlidingSegmentedControl<ExportStyle>(
+                key: const Key('export-style-preset'),
+                groupValue: options.style,
+                children: {
+                  ExportStyle.standard: Text(
+                    l10n.message(AppMessage.standardStyle),
+                  ),
+                  ExportStyle.compact: Text(
+                    l10n.message(AppMessage.compactStyle),
+                  ),
+                  ExportStyle.reading: Text(
+                    l10n.message(AppMessage.readingStyle),
+                  ),
+                },
+                onValueChanged: (style) {
+                  if (style != null) update((s) => s.copyWith(style: style));
+                },
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
           if (sourceFormat != null)
             Text(
               sourceFormat == 'md'

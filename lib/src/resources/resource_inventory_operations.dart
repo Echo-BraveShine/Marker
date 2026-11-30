@@ -63,7 +63,11 @@ extension _ResourceInventoryOperations on DocumentResourceService {
         );
       }
     }
-    return ResourceInventory(items, references.unsupported);
+    return ResourceInventory(
+      items,
+      references.unsupported,
+      references: references.images,
+    );
   }
 
   Future<List<UnusedResource>> _serviceUnused(

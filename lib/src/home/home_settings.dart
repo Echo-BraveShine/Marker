@@ -400,6 +400,11 @@ extension _HomeSettings on _MarkerHomeState {
                                         defaultMarkdown,
                                       );
                                       if (mounted) await _openPath(path);
+                                      if (mounted) {
+                                        await _syncDeletedDocuments(
+                                          duringSave: true,
+                                        );
+                                      }
                                     });
                                   },
                                 ),

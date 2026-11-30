@@ -181,4 +181,71 @@ void main() {
       expect(workspace.active!.text, 'mine');
     },
   );
+  test(
+    'dirty external edits are detected and writes pause until resolution',
+    () async {
+      workspace.snapshot('mine', 'original', file.path);
+      await file.writeAsString('theirs');
+      await autosave.refreshExternal();
+      final id = workspace.active!.id;
+      expect(container.read(autosaveProvider)[id], SaveStatus.conflict);
+      expect(autosave.conflictFor(id)?.disk, 'theirs');
+      await autosave.flush(force: true);
+      expect(await file.readAsString(), 'theirs');
+      expect(workspace.active!.text, 'mine');
+      expect(
+        await autosave.saveDocument(
+          id,
+          overwrite: true,
+          expectedDisk: 'theirs',
+        ),
+        isTrue,
+      );
+      expect(await file.readAsString(), 'mine');
+    },
+  );
+  test(
+    'external edits after comparison cannot be silently overwritten',
+    () async {
+      workspace.snapshot('mine', 'original', file.path);
+      await file.writeAsString('third version');
+      expect(
+        await autosave.saveDocument(
+          workspace.active!.id,
+          overwrite: true,
+          expectedDisk: 'reviewed version',
+        ),
+        isFalse,
+      );
+      expect(await file.readAsString(), 'third version');
+    },
+  );
+  test(
+    'equal disk content acknowledges local edits instead of reporting conflict',
+    () async {
+      workspace.snapshot('same', 'original', file.path);
+      await file.writeAsString('same');
+      await autosave.refreshExternal();
+      expect(workspace.active!.dirty, isFalse);
+      expect(
+        container.read(autosaveProvider)[workspace.active!.id],
+        SaveStatus.saved,
+      );
+    },
+  );
+  test(
+    'save-as path changes and closed documents clear stale conflict state',
+    () async {
+      workspace.snapshot('mine', 'original', file.path);
+      await file.writeAsString('theirs');
+      await autosave.refreshExternal();
+      final id = workspace.active!.id;
+      expect(container.read(autosaveProvider)[id], SaveStatus.conflict);
+      workspace.snapshot('mine', 'mine', '${root.path}/copy.md');
+      expect(autosave.conflictFor(id), isNull);
+      expect(container.read(autosaveProvider)[id], SaveStatus.saved);
+      workspace.remove(id);
+      expect(container.read(autosaveProvider).containsKey(id), isFalse);
+    },
+  );
 }
