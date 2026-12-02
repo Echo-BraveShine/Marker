@@ -72,7 +72,7 @@ void main() {
     ),
   );
   tearDown(() async => root.delete(recursive: true));
-  String at(String relative) => p.join(root.path, relative);
+  String at(String relative) => p.joinAll([root.path, ...relative.split('/')]);
   String map(String path) => p.isWithin(at('notes'), path)
       ? p.join(at('archive/notes'), p.relative(path, from: at('notes')))
       : path;

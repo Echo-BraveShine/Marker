@@ -138,6 +138,35 @@ void main() {
     expect(identical(container.read(workspaceProvider), before), isTrue);
   });
   test(
+    'rapid additions preserve distinct documents and independent edits',
+    () async {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(workspaceProvider.notifier);
+      final ids = <String>[];
+      for (var i = 0; i < 200; i++) {
+        notifier.add(text: 'document $i', saved: '');
+        ids.add(notifier.active!.id);
+      }
+      expect(ids.toSet(), hasLength(ids.length));
+      notifier.select(ids.first);
+      notifier.snapshot('edited first', '', null);
+      await notifier.persist();
+      final restored = ProviderContainer();
+      addTearDown(restored.dispose);
+      await restored.read(workspaceProvider.notifier).restore();
+      final documents = restored.read(workspaceProvider).documents;
+      expect(documents, hasLength(ids.length));
+      expect(
+        documents.firstWhere((d) => d.id == ids.first).text,
+        'edited first',
+      );
+      for (var i = 1; i < ids.length; i++) {
+        expect(documents.firstWhere((d) => d.id == ids[i]).text, 'document $i');
+      }
+    },
+  );
+  test(
     'large background persistence keeps text and latest selection',
     () async {
       final container = ProviderContainer();

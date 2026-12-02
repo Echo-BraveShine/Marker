@@ -27,7 +27,7 @@ class _WriteFailure extends DocumentResourceService {
 void main() {
   late Directory root;
   final resources = DocumentResourceService();
-  String path(String name) => p.join(root.path, name);
+  String path(String name) => p.joinAll([root.path, ...name.split('/')]);
   Future<void> write(String name, String text) async {
     final file = File(path(name));
     await file.parent.create(recursive: true);

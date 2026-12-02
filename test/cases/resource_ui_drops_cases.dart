@@ -5,7 +5,7 @@ void _registerResourceUiDropsCases() {
     'native delayed image drops work over preview and resource sidebar',
     (tester) async {
       final root = await launch(tester, enableDesktop: true);
-      final source = '${root.path}/拖入 图片.png';
+      final source = p.join(root.path, '拖入 图片.png');
       await tester.runAsync(
         () => File(source).writeAsBytes(base64Decode(imageData)),
       );
@@ -109,7 +109,7 @@ void _registerResourceUiDropsCases() {
       tester.view.devicePixelRatio = windows ? 2 : 1;
       addTearDown(tester.view.resetDevicePixelRatio);
       final root = await launch(tester, enableDesktop: true);
-      final source = '${root.path}/中文 空格 #%.png';
+      final source = p.join(root.path, '中文 空格 #%.png');
       await tester.runAsync(
         () => File(source).writeAsBytes(base64Decode(imageData)),
       );
@@ -222,7 +222,7 @@ void _registerResourceUiDropsCases() {
     'cancelling first-save after a drop releases file access and preserves text',
     (tester) async {
       final root = await launch(tester, saved: false, enableDesktop: true);
-      final source = '${root.path}/拖入.png';
+      final source = p.join(root.path, '拖入.png');
       await tester.runAsync(
         () => File(source).writeAsBytes(base64Decode(imageData)),
       );
@@ -271,7 +271,9 @@ void _registerResourceUiDropsCases() {
         'stopAccessingSecurityScopedResource',
       ]);
       expect(
-        await tester.runAsync(() => Directory('${root.path}/assets').exists()),
+        await tester.runAsync(
+          () => Directory(p.join(root.path, 'assets')).exists(),
+        ),
         isFalse,
       );
       expect(find.text('处理结果'), findsNothing);
@@ -289,9 +291,9 @@ void _registerResourceUiDropsCases() {
         enableDesktop: true,
         resources: service,
       );
-      final sourceFolder = Directory('${root.path}/外部图片');
+      final sourceFolder = Directory(p.join(root.path, '外部图片'));
       await tester.runAsync(() => sourceFolder.create());
-      final source = '${sourceFolder.path}/图片.png';
+      final source = p.join(sourceFolder.path, '图片.png');
       await tester.runAsync(
         () => File(source).writeAsBytes(base64Decode(imageData)),
       );

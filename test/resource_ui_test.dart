@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'package:path/path.dart' as p;
 import 'dart:ui' as ui;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
@@ -93,12 +94,12 @@ Future<Directory> launch(
       );
     }
   });
-  final doc = '${root.path}/文档.md';
+  final doc = p.join(root.path, '文档.md');
   await tester.runAsync(() async {
     await File(doc).writeAsString('原始内容');
     if (saved && workspace) {
       await File(
-        '${root.path}/${DocumentWorkspace.markerName}',
+        p.join(root.path, DocumentWorkspace.markerName),
       ).writeAsString(DocumentWorkspace.marker(doc));
     }
   });

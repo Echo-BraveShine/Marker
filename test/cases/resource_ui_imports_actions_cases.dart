@@ -5,7 +5,7 @@ void _registerResourceUiImportsActionsCases() {
     'standalone image import asks for workspace creation and resumes after confirmation',
     (tester) async {
       final root = await launch(tester, workspace: false);
-      final source = '${root.path}/photo.png';
+      final source = p.join(root.path, 'photo.png');
       await tester.runAsync(
         () => File(source).writeAsBytes(base64Decode(imageData)),
       );
@@ -24,14 +24,16 @@ void _registerResourceUiImportsActionsCases() {
             .isNotEmpty,
       );
       expect(
-        await tester.runAsync(() => File('${root.path}/文档.md').exists()),
+        await tester.runAsync(() => File(p.join(root.path, '文档.md')).exists()),
         isTrue,
       );
       await tester.tap(find.byKey(const Key('dialog-close')));
       await ioFrames(tester);
       expect(editor(tester).controller!.text, '原始内容');
       expect(
-        await tester.runAsync(() => Directory('${root.path}/文档').exists()),
+        await tester.runAsync(
+          () => Directory(p.join(root.path, '文档')).exists(),
+        ),
         isFalse,
       );
       await tester.tap(find.byKey(const Key('resource-import')));
@@ -63,10 +65,10 @@ void _registerResourceUiImportsActionsCases() {
       );
       expect(
         container.read(workspaceProvider).documents.single.path,
-        '${root.path}/文档/文档.md',
+        p.join(root.path, '文档', '文档.md'),
       );
       expect(
-        await tester.runAsync(() => File('${root.path}/文档.md').exists()),
+        await tester.runAsync(() => File(p.join(root.path, '文档.md')).exists()),
         isFalse,
       );
       expect(await tester.runAsync(() => File(source).exists()), isTrue);
@@ -83,7 +85,7 @@ void _registerResourceUiImportsActionsCases() {
         enableDesktop: true,
         resources: service,
       );
-      final source = '${root.path}/原图.png';
+      final source = p.join(root.path, '原图.png');
       await tester.runAsync(
         () => File(source).writeAsBytes(base64Decode(imageData)),
       );
@@ -114,7 +116,9 @@ void _registerResourceUiImportsActionsCases() {
       expect((calls.single.arguments as Map)['path'], root.path);
       expect(editor(tester).controller!.text, '原始内容');
       expect(
-        await tester.runAsync(() => Directory('${root.path}/assets').exists()),
+        await tester.runAsync(
+          () => Directory(p.join(root.path, 'assets')).exists(),
+        ),
         isFalse,
       );
       expect(find.text('处理结果'), findsNothing);
@@ -128,7 +132,7 @@ void _registerResourceUiImportsActionsCases() {
     tester,
   ) async {
     final root = await launch(tester);
-    final missing = '${root.path}/不存在.png';
+    final missing = p.join(root.path, '不存在.png');
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       picker,
       (call) async => call.method == 'openFile' ? [missing] : null,
@@ -149,7 +153,7 @@ void _registerResourceUiImportsActionsCases() {
     'resource sidebar imports images and editor paste accepts screenshots',
     (tester) async {
       final root = await launch(tester);
-      final source = '${root.path}/原图 #1.png';
+      final source = p.join(root.path, '原图 #1.png');
       await tester.runAsync(
         () => File(source).writeAsBytes(base64Decode(imageData)),
       );
@@ -176,7 +180,9 @@ void _registerResourceUiImportsActionsCases() {
       expect(first, contains('%23'));
       expect(await tester.runAsync(() => File(source).exists()), isTrue);
       expect(
-        await tester.runAsync(() => Directory('${root.path}/assets').exists()),
+        await tester.runAsync(
+          () => Directory(p.join(root.path, 'assets')).exists(),
+        ),
         isTrue,
       );
       await ioFrames(tester);
@@ -194,7 +200,7 @@ void _registerResourceUiImportsActionsCases() {
           if (call.method == 'files') return <String>[];
           if (call.method == 'image') {
             if (Platform.isWindows) {
-              final temporary = '${root.path}/clipboard-image.png';
+              final temporary = p.join(root.path, 'clipboard-image.png');
               await File(temporary).writeAsBytes(base64Decode(imageData));
               return temporary;
             }
@@ -224,14 +230,14 @@ void _registerResourceUiImportsActionsCases() {
       // Duplicate content is reused even when it arrived through the clipboard.
       final images = await tester.runAsync(
         () async => await Directory(
-          '${root.path}/assets',
+          p.join(root.path, 'assets'),
         ).list().where((f) => f.path.endsWith('.png')).length,
       );
       expect(images, 1);
       final originalSavedText = editor(tester).controller!.text;
-      final copyRoot = Directory('${root.path}/副本');
+      final copyRoot = Directory(p.join(root.path, '副本'));
       await tester.runAsync(() => copyRoot.create());
-      final copyPath = '${copyRoot.path}/副本.md';
+      final copyPath = p.join(copyRoot.path, '副本.md');
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         picker,
         (call) async => call.method == 'getSavePath' ? copyPath : null,
@@ -251,7 +257,9 @@ void _registerResourceUiImportsActionsCases() {
             '${ProviderScope.containerOf(tester.element(find.byType(MarkerApp)), listen: false).read(resourceUiProvider)} ${tester.widgetList<Text>(find.byType(Text)).map((w) => w.data).whereType<String>().where((s) => s.contains('失败') || s.contains('failed')).join(' | ')}',
       );
       expect(
-        await tester.runAsync(() => File('${root.path}/文档.md').readAsString()),
+        await tester.runAsync(
+          () => File(p.join(root.path, '文档.md')).readAsString(),
+        ),
         originalSavedText,
       );
       expect(editor(tester).controller!.text, contains('assets/'));
@@ -276,7 +284,7 @@ void _registerResourceUiImportsActionsCases() {
     'cancelling first save keeps editor and creates no image directory',
     (tester) async {
       final root = await launch(tester, saved: false);
-      final source = '${root.path}/image.png';
+      final source = p.join(root.path, 'image.png');
       await tester.runAsync(
         () => File(source).writeAsBytes(base64Decode(imageData)),
       );
@@ -293,7 +301,9 @@ void _registerResourceUiImportsActionsCases() {
       await tester.pumpAndSettle();
       expect(editor(tester).controller!.text, '原始内容');
       expect(
-        await tester.runAsync(() => Directory('${root.path}/assets').exists()),
+        await tester.runAsync(
+          () => Directory(p.join(root.path, 'assets')).exists(),
+        ),
         isFalse,
       );
       expect(tester.takeException(), isNull);
@@ -321,7 +331,7 @@ void _registerResourceUiImportsActionsCases() {
       );
       await tester.tap(find.text('确定'));
       await tester.pump(const Duration(milliseconds: 250));
-      final path = '${root.path}/新项目/新项目.md';
+      final path = p.join(root.path, '新项目', '新项目.md');
       await ioFrames(
         tester,
         () => ProviderScope.containerOf(
@@ -332,12 +342,14 @@ void _registerResourceUiImportsActionsCases() {
       expect(await tester.runAsync(() => File(path).exists()), isTrue);
       expect(
         await tester.runAsync(
-          () => Directory('${root.path}/新项目/assets').exists(),
+          () => Directory(p.join(root.path, '新项目', 'assets')).exists(),
         ),
         isFalse,
       );
       expect(
-        await tester.runAsync(() => File('${root.path}/文档.md').readAsString()),
+        await tester.runAsync(
+          () => File(p.join(root.path, '文档.md')).readAsString(),
+        ),
         '原始内容',
       );
       expect(editor(tester).controller!.text, '');
@@ -367,7 +379,7 @@ void _registerResourceUiImportsActionsCases() {
         return true;
       });
       expect(font, isTrue);
-      final input = '${root.path}/示意图.png';
+      final input = p.join(root.path, '示意图.png');
       await tester.runAsync(
         () => File(input).writeAsBytes(base64Decode(imageData)),
       );

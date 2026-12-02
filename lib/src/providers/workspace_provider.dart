@@ -167,12 +167,15 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
   }
 
   void add({required String text, required String saved, String? path}) {
+    // Clock precision can be coarse on Windows; rapid additions still need
+    // distinct IDs so selection, snapshots and restore never alias documents.
+    final timestamp = _timestamp();
     final document = OpenDocument(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      id: timestamp.toString(),
       path: path,
       text: text,
       saved: saved,
-      lastEdited: _timestamp(),
+      lastEdited: timestamp,
     );
     state = state.copyWith(
       documents: [document, ...state.documents],

@@ -1,8 +1,6 @@
 name: Ubuntu Snap Store
 
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
     inputs:
       publish:
@@ -92,7 +90,7 @@ jobs:
 
   publish:
     needs: package
-    if: github.event_name == 'push' || inputs.publish
+    if: inputs.publish
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
