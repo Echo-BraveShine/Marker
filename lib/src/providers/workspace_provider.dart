@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:isolate';
 import 'dart:io';
 import 'package:path/path.dart' as p;
 import '../mobile/mobile_path_restore.dart';
@@ -180,12 +181,19 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
   }
 
   void select(String id) {
-    if (state.documents.any((d) => d.id == id)) {
+    if (state.activeId != id && state.documents.any((d) => d.id == id)) {
       state = state.copyWith(activeId: id);
     }
   }
 
   void snapshot(String text, String saved, String? path) {
+    final current = active;
+    if (current == null ||
+        current.text == text &&
+            current.saved == saved &&
+            current.path == path) {
+      return;
+    }
     state = state.copyWith(
       documents: _ordered([
         for (final d in state.documents)
@@ -231,6 +239,31 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
     );
   }
 
+  /// Called while editing/autosave are paused after a filesystem transaction.
+  void applyFolderChange(
+    Map<String, ({String path, String text})> updates,
+    Set<String> removed,
+  ) {
+    final documents = [
+      for (final document in state.documents)
+        if (!removed.contains(document.id))
+          if (updates[document.id] case final update?)
+            document.copyWith(
+              path: update.path,
+              text: update.text,
+              saved: update.text,
+            )
+          else
+            document,
+    ];
+    state = state.copyWith(
+      documents: documents,
+      activeId: removed.contains(state.activeId)
+          ? documents.firstOrNull?.id
+          : state.activeId,
+    );
+  }
+
   void remove(String id) {
     final index = state.documents.indexWhere((d) => d.id == id);
     final documents = state.documents.where((d) => d.id != id).toList();
@@ -245,36 +278,41 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
   }
 
   Future<void> persist() {
-    final raw = jsonEncode({
-      'activeId': state.activeId,
-      'documents': [
-        for (final d in state.documents)
-          {
-            'id': d.id,
-            'path': d.path,
-            'text': d.text,
-            'saved': d.saved,
-            'lastEdited': d.lastEdited,
-          },
-      ],
-    });
+    final snapshot = state;
     final rootFuture = ref.read(mobileDocumentsRootProvider);
     return _pending = _pending.catchError((Object _) {}).then((_) async {
       final root = await rootFuture;
-      final data = jsonDecode(raw) as Map<String, dynamic>;
-      if (root != null) {
-        data['mobileDocumentsRoot'] = root;
-        for (final item in data['documents'] as List) {
-          final path = item['path'] as String?;
-          if (path != null && p.isWithin(root, path)) {
-            item['mobileRelativePath'] = p.relative(path, from: root);
-          }
-        }
-      }
+      final data = <String, dynamic>{
+        'activeId': snapshot.activeId,
+        'mobileDocumentsRoot': ?root,
+        'documents': [
+          for (final d in snapshot.documents)
+            {
+              'id': d.id,
+              'path': d.path,
+              'text': d.text,
+              'saved': d.saved,
+              'lastEdited': d.lastEdited,
+              if (root != null && d.path != null && p.isWithin(root, d.path!))
+                'mobileRelativePath': p.relative(d.path!, from: root),
+            },
+        ],
+      };
+      final large =
+          snapshot.documents.fold<int>(
+            0,
+            (size, d) => size + d.text.length + d.saved.length,
+          ) >=
+          128 * 1024;
+      final raw = large ? await _encodeWorkspace(data) : jsonEncode(data);
       final prefs = await SharedPreferences.getInstance();
-      if (!await prefs.setString('workspaceV1', jsonEncode(data))) {
+      if (!await prefs.setString('workspaceV1', raw)) {
         throw StateError('无法保存文档列表');
       }
     });
   }
 }
+
+// Keep the worker closure separate from notifier futures and platform state.
+Future<String> _encodeWorkspace(Map<String, dynamic> data) =>
+    Isolate.run(() => jsonEncode(data));

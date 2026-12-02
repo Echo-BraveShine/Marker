@@ -2,7 +2,7 @@ part of '../message_catalog.dart';
 
 const _ko3 = <AppMessage, String>{
   AppMessage.renameDocumentResourcesDescription:
-      "현재 내용이 저장됩니다. 이 문서의 자산 폴더와 이미지 참조도 이름이 바뀝니다. 다른 문서의 참조는 별도로 업데이트해야 합니다.",
+      "현재 내용을 저장하고 문서 이름을 변경합니다. assets 이름은 유지하며 관련 문서 참조를 갱신합니다.",
   AppMessage.rename2: "이름 바꾸기",
   AppMessage.renamingDocument: "문서 이름 바꾸는 중",
   AppMessage.packageDocumentAndImages2: "문서와 이미지 패키징",

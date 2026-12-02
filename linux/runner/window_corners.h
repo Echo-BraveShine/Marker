@@ -10,6 +10,8 @@
 inline void update_window_corners(GtkWidget* widget) {
   GdkWindow* surface = gtk_widget_get_window(widget);
   if (!surface) return;
+  // Let the compositor blend Flutter's transparent corner pixels on Wayland too.
+  gdk_window_set_opaque_region(surface, nullptr);
 #ifdef GDK_WINDOWING_X11
   if (!GDK_IS_X11_WINDOW(surface)) return;
 #else
@@ -36,18 +38,43 @@ inline void update_window_corners(GtkWidget* widget) {
   cairo_region_destroy(region);
 }
 
+// GTK may replace the CSD shape during allocation; reapply after it finishes.
+inline void schedule_window_corners(GtkWidget* widget) {
+  if (g_object_get_data(G_OBJECT(widget), "marker-corners-pending")) return;
+  g_object_set_data(G_OBJECT(widget), "marker-corners-pending", GINT_TO_POINTER(1));
+  g_idle_add_full(G_PRIORITY_DEFAULT_IDLE, +[](gpointer data) -> gboolean {
+    auto* widget = GTK_WIDGET(data);
+    g_object_set_data(G_OBJECT(widget), "marker-corners-pending", nullptr);
+    if (!gtk_widget_in_destruction(widget)) update_window_corners(widget);
+    return G_SOURCE_REMOVE;
+  }, g_object_ref(widget), g_object_unref);
+}
+
 inline void install_window_corners(GtkWindow* window) {
-  g_signal_connect(window, "size-allocate", G_CALLBACK(+[](
+  auto* widget = GTK_WIDGET(window);
+  auto* screen = gtk_widget_get_screen(widget);
+  if (auto* visual = gdk_screen_get_rgba_visual(screen)) gtk_widget_set_visual(widget, visual);
+  gtk_widget_set_app_paintable(widget, TRUE);
+  auto* style = gtk_widget_get_style_context(widget);
+  gtk_style_context_add_class(style, "marker-rounded");
+  auto* provider = gtk_css_provider_new();
+  gtk_css_provider_load_from_data(provider,
+      "window.marker-rounded { background-color:transparent; }"
+      "window.marker-rounded decoration { background-color:transparent; border-radius:10px; }"
+      "window.marker-rounded.maximized decoration, window.marker-rounded.fullscreen decoration { border-radius:0; }", -1, nullptr);
+  gtk_style_context_add_provider(style, GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+  g_object_unref(provider);
+  g_signal_connect_after(window, "size-allocate", G_CALLBACK(+[](
       GtkWidget* widget, GtkAllocation*, gpointer) {
-    update_window_corners(widget);
+    schedule_window_corners(widget);
   }), nullptr);
-  g_signal_connect(window, "window-state-event", G_CALLBACK(+[](
+  g_signal_connect_after(window, "window-state-event", G_CALLBACK(+[](
       GtkWidget* widget, GdkEventWindowState*, gpointer) -> gboolean {
-    update_window_corners(widget);
+    schedule_window_corners(widget);
     return FALSE;
   }), nullptr);
-  g_signal_connect(window, "realize", G_CALLBACK(+[](GtkWidget* widget, gpointer) {
-    update_window_corners(widget);
+  g_signal_connect_after(window, "realize", G_CALLBACK(+[](GtkWidget* widget, gpointer) {
+    schedule_window_corners(widget);
   }), nullptr);
 }
 

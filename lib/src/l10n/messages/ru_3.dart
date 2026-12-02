@@ -20,8 +20,8 @@ const _ru3 = <AppMessage, String>{
   AppMessage.nestedList: "Вложенный список",
   AppMessage.newDocument: "Создать",
   AppMessage.newDocument2: "Новый документ",
-  AppMessage.newDocumentFolder: "Новая папка документа…",
-  AppMessage.newDocumentFolder2: "Новая папка документа",
+  AppMessage.newDocumentFolder: "Новая рабочая область документа…",
+  AppMessage.newDocumentFolder2: "Новая рабочая область документа",
   AppMessage.next: "Далее",
   AppMessage.nextMatch: "Следующее совпадение",
   AppMessage.noAvailableResourceDirectoryName:
@@ -95,7 +95,7 @@ const _ru3 = <AppMessage, String>{
   AppMessage.renameDocument: "Переименовать документ…",
   AppMessage.renameDocument2: "Переименовать документ",
   AppMessage.renameDocumentResourcesDescription:
-      "Текущее содержимое будет сохранено. Папка ресурсов и ссылки на изображения в этом документе также будут переименованы. Ссылки из других документов нужно обновить отдельно.",
+      "Сохранить содержимое и переименовать документ. Имя каталога assets сохраняется; связанные ссылки обновляются.",
   AppMessage.renamingDocument: "Переименование документа",
   AppMessage.replace: "Заменить",
   AppMessage.replaceAll: "Заменить всё",

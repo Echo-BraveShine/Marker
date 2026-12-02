@@ -4,6 +4,7 @@ import 'marker_floating_surface.dart';
 import '../theme/marker_style.dart';
 import 'dart:math' as math;
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart' show Theme;
 import '../theme/marker_colors.dart';
 
@@ -21,7 +22,16 @@ Future<T?> showMarkerDialog<T>({
     ),
     barrierColor: CupertinoColors.black.withValues(alpha: .18),
     transitionDuration: const Duration(milliseconds: 180),
-    pageBuilder: (context, animation, secondary) => builder(context),
+    pageBuilder: (context, animation, secondary) => CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.escape): () {
+          if (ModalRoute.of(context)?.isCurrent ?? false) {
+            Navigator.of(context).maybePop();
+          }
+        },
+      },
+      child: Focus(autofocus: true, child: builder(context)),
+    ),
     transitionBuilder: (context, animation, secondary, child) => FadeTransition(
       opacity: animation,
       child: ScaleTransition(

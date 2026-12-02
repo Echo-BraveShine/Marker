@@ -127,4 +127,42 @@ void main() {
       expect(restored.read(workspaceProvider).activeId, second);
     },
   );
+  test('unchanged snapshots and repeated selection do not replace state', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final notifier = container.read(workspaceProvider.notifier);
+    notifier.add(text: 'same', saved: 'same');
+    final before = container.read(workspaceProvider);
+    notifier.snapshot('same', 'same', null);
+    notifier.select(before.activeId!);
+    expect(identical(container.read(workspaceProvider), before), isTrue);
+  });
+  test(
+    'large background persistence keeps text and latest selection',
+    () async {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(workspaceProvider.notifier);
+      final large = '长文档🌿' * 40000;
+      notifier.add(text: large, saved: '');
+      final first = notifier.active!.id;
+      final earlier = notifier.persist();
+      notifier.add(text: 'second', saved: '');
+      final second = notifier.active!.id;
+      await notifier.persist();
+      await earlier;
+      final restored = ProviderContainer();
+      addTearDown(restored.dispose);
+      await restored.read(workspaceProvider.notifier).restore();
+      expect(restored.read(workspaceProvider).activeId, second);
+      expect(
+        restored
+            .read(workspaceProvider)
+            .documents
+            .firstWhere((d) => d.id == first)
+            .text,
+        large,
+      );
+    },
+  );
 }

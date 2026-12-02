@@ -64,9 +64,13 @@ part 'messages/id_3.dart';
 part 'messages/id_4.dart';
 part 'messages/document_tools.dart';
 part 'messages/workflow_tools.dart';
+part 'messages/folder_tools.dart';
+part 'messages/workspace_tools.dart';
 
 const zhMessages = <AppMessage, String>{
   ..._zhWorkflowTools,
+  ..._zhFolderTools,
+  ..._zhWorkspaceTools,
   ..._zhDocumentTools,
   ..._zh1,
   ..._zh2,
@@ -77,6 +81,8 @@ const zhMessages = <AppMessage, String>{
 };
 const enMessages = <AppMessage, String>{
   ..._enWorkflowTools,
+  ..._enFolderTools,
+  ..._enWorkspaceTools,
   ..._enDocumentTools,
   ..._en1,
   ..._en2,
@@ -146,6 +152,8 @@ class LocalizedMessageError extends StateError {
 
 const zhHantMessages = <AppMessage, String>{
   ..._zhHantWorkflowTools,
+  ..._zhHantFolderTools,
+  ..._zhHantWorkspaceTools,
   ..._zhHantDocumentTools,
   ..._zhHant1,
   ..._zhHant2,
@@ -154,6 +162,8 @@ const zhHantMessages = <AppMessage, String>{
 };
 const jaMessages = <AppMessage, String>{
   ..._jaWorkflowTools,
+  ..._jaFolderTools,
+  ..._jaWorkspaceTools,
   ..._jaDocumentTools,
   ..._ja1,
   ..._ja2,
@@ -162,6 +172,8 @@ const jaMessages = <AppMessage, String>{
 };
 const koMessages = <AppMessage, String>{
   ..._koWorkflowTools,
+  ..._koFolderTools,
+  ..._koWorkspaceTools,
   ..._koDocumentTools,
   ..._ko1,
   ..._ko2,
@@ -170,6 +182,8 @@ const koMessages = <AppMessage, String>{
 };
 const deMessages = <AppMessage, String>{
   ..._deWorkflowTools,
+  ..._deFolderTools,
+  ..._deWorkspaceTools,
   ..._deDocumentTools,
   ..._de1,
   ..._de2,
@@ -178,6 +192,8 @@ const deMessages = <AppMessage, String>{
 };
 const frMessages = <AppMessage, String>{
   ..._frWorkflowTools,
+  ..._frFolderTools,
+  ..._frWorkspaceTools,
   ..._frDocumentTools,
   ..._fr1,
   ..._fr2,
@@ -186,6 +202,8 @@ const frMessages = <AppMessage, String>{
 };
 const esMessages = <AppMessage, String>{
   ..._esWorkflowTools,
+  ..._esFolderTools,
+  ..._esWorkspaceTools,
   ..._esDocumentTools,
   ..._es1,
   ..._es2,
@@ -194,6 +212,8 @@ const esMessages = <AppMessage, String>{
 };
 const ptBRMessages = <AppMessage, String>{
   ..._ptBRWorkflowTools,
+  ..._ptBRFolderTools,
+  ..._ptBRWorkspaceTools,
   ..._ptBRDocumentTools,
   ..._ptBR1,
   ..._ptBR2,
@@ -202,6 +222,8 @@ const ptBRMessages = <AppMessage, String>{
 };
 const itMessages = <AppMessage, String>{
   ..._itWorkflowTools,
+  ..._itFolderTools,
+  ..._itWorkspaceTools,
   ..._itDocumentTools,
   ..._it1,
   ..._it2,
@@ -210,6 +232,8 @@ const itMessages = <AppMessage, String>{
 };
 const ruMessages = <AppMessage, String>{
   ..._ruWorkflowTools,
+  ..._ruFolderTools,
+  ..._ruWorkspaceTools,
   ..._ruDocumentTools,
   ..._ru1,
   ..._ru2,
@@ -218,6 +242,8 @@ const ruMessages = <AppMessage, String>{
 };
 const trMessages = <AppMessage, String>{
   ..._trWorkflowTools,
+  ..._trFolderTools,
+  ..._trWorkspaceTools,
   ..._trDocumentTools,
   ..._tr1,
   ..._tr2,
@@ -226,6 +252,8 @@ const trMessages = <AppMessage, String>{
 };
 const plMessages = <AppMessage, String>{
   ..._plWorkflowTools,
+  ..._plFolderTools,
+  ..._plWorkspaceTools,
   ..._plDocumentTools,
   ..._pl1,
   ..._pl2,
@@ -234,6 +262,8 @@ const plMessages = <AppMessage, String>{
 };
 const idMessages = <AppMessage, String>{
   ..._idWorkflowTools,
+  ..._idFolderTools,
+  ..._idWorkspaceTools,
   ..._idDocumentTools,
   ..._id1,
   ..._id2,

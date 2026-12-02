@@ -2,7 +2,7 @@ part of '../message_catalog.dart';
 
 const _de3 = <AppMessage, String>{
   AppMessage.renameDocumentResourcesDescription:
-      "Der aktuelle Inhalt wird gespeichert. Der Ressourcenordner und die Bildverweise in diesem Dokument werden ebenfalls umbenannt. Verweise aus anderen Dokumenten müssen separat aktualisiert werden.",
+      "Inhalt speichern und Dokument umbenennen. Der Ordner assets behält seinen Namen; zugehörige Dokumentverweise werden aktualisiert.",
   AppMessage.rename2: "Umbenennen",
   AppMessage.renamingDocument: "Dokument wird umbenannt",
   AppMessage.packageDocumentAndImages2: "Dokument und Bilder paketieren",

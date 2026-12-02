@@ -210,12 +210,7 @@ extension _HomeView on _MarkerHomeState {
                       child: Row(
                         children: [
                           if (!writing.writing)
-                            _buildSidebar(
-                              c: c,
-                              button: button,
-                              resourceState: resourceState,
-                              workspace: workspace,
-                            ),
+                            _buildSidebar(c: c, workspace: workspace),
                           if (_sidebar && !_isMobile)
                             MouseRegion(
                               cursor: SystemMouseCursors.resizeColumn,

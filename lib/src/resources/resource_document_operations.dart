@@ -148,7 +148,7 @@ extension _ResourceDocumentOperations on DocumentResourceService {
       );
     }
     final parent = p.dirname(p.absolute(sourcePath));
-    final conventional = p.join(parent, '${_stem(sourcePath)}.assets');
+    final conventional = p.join(parent, 'assets');
     final owned = <({Directory directory, Map<String, dynamic>? manifest})>[];
     await for (final entity in Directory(parent).list(followLinks: false)) {
       if (entity is! Directory) continue;
@@ -169,13 +169,13 @@ extension _ResourceDocumentOperations on DocumentResourceService {
         <
           ({Directory source, Directory target, Map<String, dynamic>? manifest})
         >[];
-    for (var i = 0; i < owned.length; i++) {
-      final destination = Directory(
-        p.join(
-          parent,
-          '${_stem(targetPath)}.assets${i == 0 ? '' : '-${i + 1}'}',
-        ),
+    if (owned.length > 1) {
+      throw const ResourceFailure.localized(
+        AppMessage.theResourceDirectoryIsNotARegularDirectory,
       );
+    }
+    for (var i = 0; i < owned.length; i++) {
+      final destination = Directory(p.join(parent, 'assets'));
       if (!p.equals(owned[i].directory.path, destination.path) &&
           await FileSystemEntity.type(destination.path, followLinks: false) !=
               FileSystemEntityType.notFound) {
@@ -298,21 +298,21 @@ extension _ResourceDocumentOperations on DocumentResourceService {
       token.check();
       var newText = collected.text;
       final stagedAssets = await resourceDirectory(stagedPath);
-      Directory? publishedAssets;
+      final publishedImages = <ManagedImage>[];
       if (await stagedAssets.exists()) {
         // Never merge/overwrite an unrelated destination resource directory.
-        var n = 1;
-        var destination = Directory(
-          p.join(p.dirname(targetPath), '${_stem(targetPath)}.assets'),
-        );
-        while (await FileSystemEntity.type(
-              destination.path,
-              followLinks: false,
-            ) !=
-            FileSystemEntityType.notFound) {
-          destination = Directory(
-            p.join(p.dirname(targetPath), '${_stem(targetPath)}.assets-${++n}'),
-          );
+        final destination = Directory(p.join(p.dirname(targetPath), 'assets'));
+        final exists =
+            await FileSystemEntity.type(destination.path, followLinks: false) !=
+            FileSystemEntityType.notFound;
+        if (exists) {
+          await _plainDirectory(destination);
+          final record = await _readManifest(destination);
+          if (record?['owner'] != p.basename(targetPath)) {
+            throw const ResourceFailure.localized(
+              AppMessage.theResourceDirectoryIsNotARegularDirectory,
+            );
+          }
         }
         final map = <String, String>{};
         for (final image in (await parseResourceReferencesAsync(
@@ -321,47 +321,57 @@ extension _ResourceDocumentOperations on DocumentResourceService {
           final uri = resolveResourceUri(image.source, stagedPath);
           if (uri.scheme == 'file' &&
               p.isWithin(stagedAssets.path, File.fromUri(uri).path)) {
-            map[image.source] = resourceReference(
-              p.join(destination.path, p.basename(File.fromUri(uri).path)),
-              targetPath,
-            );
+            final stagedFile = File.fromUri(uri);
+            if (exists) {
+              try {
+                final imported = await importImage(
+                  targetPath,
+                  ResourceInput(
+                    name: p.basename(stagedFile.path),
+                    path: stagedFile.path,
+                  ),
+                );
+                publishedImages.add(imported);
+                map[image.source] = imported.reference;
+              } catch (_) {
+                await rollbackImports(targetPath, publishedImages);
+                rethrow;
+              }
+            } else {
+              map[image.source] = resourceReference(
+                p.join(destination.path, p.basename(stagedFile.path)),
+                targetPath,
+              );
+            }
           }
         }
         newText = (await parseResourceReferencesAsync(
           newText,
         )).rewrite(newText, map);
-        publishedAssets = await stagedAssets.rename(destination.path);
-      }
-      try {
-        token.check();
-        await atomicWrite(File(targetPath), newText);
-      } catch (_) {
-        if (publishedAssets != null) {
-          await rollbackImports(targetPath, [
+        if (!exists) {
+          await stagedAssets.rename(destination.path);
+          publishedImages.addAll([
             for (final image in collected.images)
               ManagedImage(
-                p.join(publishedAssets.path, image.name),
-                image.reference,
+                p.join(destination.path, image.name),
+                resourceReference(
+                  p.join(destination.path, image.name),
+                  targetPath,
+                ),
                 image.name,
                 image.created,
               ),
           ]);
         }
+      }
+      try {
+        token.check();
+        await atomicWrite(File(targetPath), newText);
+      } catch (_) {
+        await rollbackImports(targetPath, publishedImages);
         rethrow;
       }
-      return ResourceResult(newText, [
-        if (publishedAssets != null)
-          for (final image in collected.images)
-            ManagedImage(
-              p.join(publishedAssets.path, image.name),
-              resourceReference(
-                p.join(publishedAssets.path, image.name),
-                targetPath,
-              ),
-              image.name,
-              image.created,
-            ),
-      ], collected.issues);
+      return ResourceResult(newText, publishedImages, collected.issues);
     } finally {
       if (await stage.exists()) await stage.delete(recursive: true);
     }

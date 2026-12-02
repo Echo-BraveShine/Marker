@@ -154,7 +154,18 @@ class _TrackedImages extends md.ImageSyntax {
   }
 }
 
-String _maskBlocks(String source, {bool maskHtml = true}) {
+/// Keeps offsets intact while excluding code/comments from path edits.
+String maskResourceMarkdown(
+  String source, {
+  bool maskHtml = true,
+  bool maskDefinitions = true,
+}) => _maskBlocks(source, maskHtml: maskHtml, maskDefinitions: maskDefinitions);
+
+String _maskBlocks(
+  String source, {
+  bool maskHtml = true,
+  bool maskDefinitions = true,
+}) {
   String? fence;
   var fenceLength = 0;
   var html = false;
@@ -208,7 +219,8 @@ String _maskBlocks(String source, {bool maskHtml = true}) {
         html = false;
       }
     }
-    if (RegExp(r'^(?: {4}|\t)|^ {0,3}\[[^\]]+\]:').hasMatch(plain)) {
+    if (RegExp(r'^(?: {4}|\t)').hasMatch(plain) ||
+        maskDefinitions && RegExp(r'^ {0,3}\[[^\]]+\]:').hasMatch(plain)) {
       masked = true;
     }
     // Inline HTML extensions are conservatively reported rather than rewritten.

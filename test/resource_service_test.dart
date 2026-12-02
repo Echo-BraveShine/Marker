@@ -43,7 +43,7 @@ class _FailingWriter extends DocumentResourceService {
   Future<void> atomicWrite(File target, String text) async {
     if (target.path == destination) {
       await File(
-        p.join(p.dirname(destination), 'copy.assets', 'user.txt'),
+        p.join(p.dirname(destination), 'assets', 'user.txt'),
       ).writeAsString('keep');
       throw FileSystemException('Simulated publication failure', target.path);
     }

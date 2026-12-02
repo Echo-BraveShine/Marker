@@ -131,10 +131,11 @@ const _de2 = <AppMessage, String>{
       "{p0} Bilder in den Papierkorb verschoben. Referenzierte oder geänderte Ressourcen bleiben erhalten.",
   AppMessage.chooseLocation: "Ort auswählen",
   AppMessage.newDocumentFolder2: "Neuer Dokumentordner",
-  AppMessage.folderName: "Ordnername",
-  AppMessage.enterAValidFolderName: "Gib einen gültigen Ordnernamen ein.",
+  AppMessage.folderName: "Arbeitsbereichname",
+  AppMessage.enterAValidFolderName:
+      "Gib einen gültigen Arbeitsbereichnamen ein.",
   AppMessage.theFolderAlreadyExistsChooseAnotherName:
-      "Der Ordner existiert bereits. Wähle einen anderen Namen.",
+      "Der Arbeitsbereich existiert bereits. Wähle einen anderen Namen.",
   AppMessage.renameDocument2: "Dokument umbenennen",
   AppMessage.documentName: "Dokumentname",
   AppMessage.invalidDocumentName: "Ungültiger Dokumentname.",

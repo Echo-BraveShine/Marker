@@ -53,12 +53,13 @@ bool FlutterWindow::OnCreate() {
   resource_channel_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
       flutter_controller_->engine()->messenger(), "marker/resources", &flutter::StandardMethodCodec::GetInstance());
   resource_channel_->SetMethodCallHandler([this](const auto& call, auto result) {
-    if (call.method_name() != "trash" && call.method_name() != "reveal") { result->NotImplemented(); return; }
+    if (call.method_name() != "trash" && call.method_name() != "reveal" && call.method_name() != "openDirectory") { result->NotImplemented(); return; }
     const auto* path = call.arguments() ? std::get_if<std::string>(call.arguments()) : nullptr;
     if (!path) { result->Error("invalid-path", "Expected a file path"); return; }
     const auto wide = ResourceWidePath(*path);
     if (wide.empty()) { result->Error("invalid-path", "Invalid UTF-8 path"); return; }
-    const HRESULT status = call.method_name() == "trash" ? RecycleResource(wide, GetHandle()) : RevealResource(wide);
+    const HRESULT status = call.method_name() == "trash" ? RecycleResource(wide, GetHandle())
+        : call.method_name() == "openDirectory" ? OpenResourceDirectory(wide, GetHandle()) : RevealResource(wide);
     if (FAILED(status)) result->Error("resource-operation", "The file was kept because the requested operation failed");
     else result->Success();
   });

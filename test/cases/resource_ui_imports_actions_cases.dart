@@ -2,6 +2,79 @@ part of '../resource_ui_test.dart';
 
 void _registerResourceUiImportsActionsCases() {
   testWidgets(
+    'standalone image import asks for workspace creation and resumes after confirmation',
+    (tester) async {
+      final root = await launch(tester, workspace: false);
+      final source = '${root.path}/photo.png';
+      await tester.runAsync(
+        () => File(source).writeAsBytes(base64Decode(imageData)),
+      );
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        picker,
+        (call) async => call.method == 'openFile' ? [source] : null,
+      );
+      await tester.tap(find.byIcon(CupertinoIcons.photo_on_rectangle));
+      await ioFrames(tester);
+      await tester.tap(find.byKey(const Key('resource-import')));
+      await ioFrames(
+        tester,
+        () => find
+            .byKey(const Key('workspace-review-panel'))
+            .evaluate()
+            .isNotEmpty,
+      );
+      expect(
+        await tester.runAsync(() => File('${root.path}/文档.md').exists()),
+        isTrue,
+      );
+      await tester.tap(find.byKey(const Key('dialog-close')));
+      await ioFrames(tester);
+      expect(editor(tester).controller!.text, '原始内容');
+      expect(
+        await tester.runAsync(() => Directory('${root.path}/文档').exists()),
+        isFalse,
+      );
+      await tester.tap(find.byKey(const Key('resource-import')));
+      await ioFrames(
+        tester,
+        () => find
+            .byKey(const Key('workspace-review-panel'))
+            .evaluate()
+            .isNotEmpty,
+      );
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byKey(const Key('workspace-review-panel')),
+              matching: find.byType(CupertinoButton),
+            )
+            .last,
+      );
+      await ioFrames(
+        tester,
+        () =>
+            editor(tester).controller!.text.contains('assets/') &&
+            !editor(tester).readOnly,
+      );
+      expect(editor(tester).controller!.text, contains('assets/'));
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MarkerApp)),
+        listen: false,
+      );
+      expect(
+        container.read(workspaceProvider).documents.single.path,
+        '${root.path}/文档/文档.md',
+      );
+      expect(
+        await tester.runAsync(() => File('${root.path}/文档.md').exists()),
+        isFalse,
+      );
+      expect(await tester.runAsync(() => File(source).exists()), isTrue);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+  testWidgets(
     'cancelling folder access stops import without retry or error dialog',
     (tester) async {
       final service = _PermissionResourceService()..denySource = false;
@@ -41,9 +114,7 @@ void _registerResourceUiImportsActionsCases() {
       expect((calls.single.arguments as Map)['path'], root.path);
       expect(editor(tester).controller!.text, '原始内容');
       expect(
-        await tester.runAsync(
-          () => Directory('${root.path}/文档.assets').exists(),
-        ),
+        await tester.runAsync(() => Directory('${root.path}/assets').exists()),
         isFalse,
       );
       expect(find.text('处理结果'), findsNothing);
@@ -97,17 +168,15 @@ void _registerResourceUiImportsActionsCases() {
       await ioFrames(
         tester,
         () =>
-            editor(tester).controller!.text.contains('.assets/') &&
+            editor(tester).controller!.text.contains('assets/') &&
             !editor(tester).readOnly,
       );
       final first = editor(tester).controller!.text;
-      expect(first, contains('.assets/'));
+      expect(first, contains('assets/'));
       expect(first, contains('%23'));
       expect(await tester.runAsync(() => File(source).exists()), isTrue);
       expect(
-        await tester.runAsync(
-          () => Directory('${root.path}/文档.assets').exists(),
-        ),
+        await tester.runAsync(() => Directory('${root.path}/assets').exists()),
         isTrue,
       );
       await ioFrames(tester);
@@ -155,12 +224,14 @@ void _registerResourceUiImportsActionsCases() {
       // Duplicate content is reused even when it arrived through the clipboard.
       final images = await tester.runAsync(
         () async => await Directory(
-          '${root.path}/文档.assets',
+          '${root.path}/assets',
         ).list().where((f) => f.path.endsWith('.png')).length,
       );
       expect(images, 1);
       final originalSavedText = editor(tester).controller!.text;
-      final copyPath = '${root.path}/副本.md';
+      final copyRoot = Directory('${root.path}/副本');
+      await tester.runAsync(() => copyRoot.create());
+      final copyPath = '${copyRoot.path}/副本.md';
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         picker,
         (call) async => call.method == 'getSavePath' ? copyPath : null,
@@ -183,10 +254,7 @@ void _registerResourceUiImportsActionsCases() {
         await tester.runAsync(() => File('${root.path}/文档.md').readAsString()),
         originalSavedText,
       );
-      expect(
-        editor(tester).controller!.text,
-        contains('%E5%89%AF%E6%9C%AC.assets/'),
-      );
+      expect(editor(tester).controller!.text, contains('assets/'));
       expect(
         ProviderScope.containerOf(
           tester.element(find.byType(MarkerApp)),
@@ -219,15 +287,13 @@ void _registerResourceUiImportsActionsCases() {
       await tester.tap(find.byIcon(CupertinoIcons.photo_on_rectangle));
       await ioFrames(tester);
       await tester.tap(find.byKey(const Key('resource-import')));
-      await tester.pumpAndSettle();
+      await ioFrames(tester, () => find.text('先保存文档').evaluate().isNotEmpty);
       expect(find.text('先保存文档'), findsOneWidget);
       await tester.tap(find.byKey(const Key('dialog-close')));
       await tester.pumpAndSettle();
       expect(editor(tester).controller!.text, '原始内容');
       expect(
-        await tester.runAsync(
-          () => Directory('${root.path}/文档.assets').exists(),
-        ),
+        await tester.runAsync(() => Directory('${root.path}/assets').exists()),
         isFalse,
       );
       expect(tester.takeException(), isNull);
@@ -247,7 +313,7 @@ void _registerResourceUiImportsActionsCases() {
       await ioFrames(tester);
       await tester.tap(find.byKey(const Key('resource-menu')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('新建文档文件夹…'));
+      await tester.tap(find.text('新建文档工作区…'));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const Key('resource-text-input')),
@@ -266,7 +332,7 @@ void _registerResourceUiImportsActionsCases() {
       expect(await tester.runAsync(() => File(path).exists()), isTrue);
       expect(
         await tester.runAsync(
-          () => Directory('${root.path}/新项目/新项目.assets').exists(),
+          () => Directory('${root.path}/新项目/assets').exists(),
         ),
         isFalse,
       );
@@ -315,12 +381,12 @@ void _registerResourceUiImportsActionsCases() {
       await ioFrames(
         tester,
         () =>
-            editor(tester).controller!.text.contains('.assets/') &&
+            editor(tester).controller!.text.contains('assets/') &&
             find.text('本地图片').evaluate().isNotEmpty,
       );
       await tester.tap(find.byKey(const Key('resource-menu')));
       await tester.pumpAndSettle();
-      expect(find.text('文档资源'), findsOneWidget);
+      expect(find.byKey(const Key('anchored-context-menu')), findsOneWidget);
       expect(find.text('打包文档与图片…'), findsNothing); // Export remains hidden.
       expect(tester.takeException(), isNull);
       final out = Platform.environment['MARKER_RESOURCE_SCREENSHOTS'];
@@ -338,7 +404,7 @@ void _registerResourceUiImportsActionsCases() {
           image.dispose();
         });
       }
-      await tester.tap(find.byKey(const Key('dialog-close')));
+      await tester.tapAt(const Offset(2, 2));
       await tester.pumpAndSettle();
       final container = ProviderScope.containerOf(
         tester.element(find.byType(MarkerApp)),
@@ -362,7 +428,7 @@ void _registerResourceUiImportsActionsCases() {
         });
       }
       expect(tester.takeException(), isNull);
-      await tester.tap(find.byKey(const Key('dialog-close')));
+      await tester.tapAt(const Offset(2, 2));
       await tester.pumpAndSettle();
       await tester.pumpWidget(const SizedBox());
     },

@@ -63,7 +63,7 @@ void main() {
         tester.getRect(find.byIcon(CupertinoIcons.gear)).left,
         greaterThanOrEqualTo(44),
       );
-      await tester.tap(find.text('文件'));
+      await tester.tap(find.byKey(const Key('sidebar-files-toggle')));
       await tester.pumpAndSettle();
       expect(
         tester.getSize(find.byKey(const Key('document-sidebar'))).width,
@@ -188,7 +188,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('立即保存'), findsOneWidget);
       expect(find.text('关闭文档'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('dialog-close')));
+      await tester.tapAt(
+        tester.getRect(find.byKey(const Key('preview'))).center,
+      );
       await tester.pumpAndSettle();
       final documentButton = find.byWidgetPredicate(
         (w) =>
@@ -197,10 +199,14 @@ void main() {
             (w.key as ValueKey<String>).value.startsWith('document-') &&
             !(w.key as ValueKey<String>).value.startsWith('document-more-'),
       );
-      await tester.longPress(documentButton.first);
+      final documentRect = tester.getRect(documentButton.first);
+      await tester.longPressAt(documentRect.center);
       await tester.pumpAndSettle();
       expect(find.text('关闭文档'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('dialog-close')));
+      expect(find.byKey(const Key('anchored-context-menu')), findsOneWidget);
+      await tester.tapAt(
+        tester.getRect(find.byKey(const Key('preview'))).center,
+      );
       await tester.pumpAndSettle();
       await tester.pumpWidget(const SizedBox.shrink());
     },

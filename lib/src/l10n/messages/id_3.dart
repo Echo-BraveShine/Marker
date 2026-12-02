@@ -2,7 +2,7 @@ part of '../message_catalog.dart';
 
 const _id3 = <AppMessage, String>{
   AppMessage.renameDocumentResourcesDescription:
-      "Konten saat ini akan disimpan. Folder aset dan referensi gambar dalam dokumen ini juga akan diganti namanya. Referensi dari dokumen lain perlu diperbarui secara terpisah.",
+      "Simpan dan ubah nama dokumen. Nama direktori assets tetap; referensi terkait diperbarui.",
   AppMessage.rename2: "Ganti nama",
   AppMessage.renamingDocument: "Mengganti nama dokumen",
   AppMessage.packageDocumentAndImages2: "Paketkan dokumen dan gambar",

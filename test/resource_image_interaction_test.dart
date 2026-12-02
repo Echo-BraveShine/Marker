@@ -65,7 +65,7 @@ void main() {
       await tester.tap(find.text('更多'));
       await tester.pumpAndSettle();
       expect(find.text('下载到文档资源'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('dialog-close')));
+      await tester.tapAt(const Offset(2, 2));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('resource-more-$url')));
       await tester.pumpAndSettle();

@@ -41,7 +41,7 @@ const _en3 = <AppMessage, String>{
   AppMessage.organizeDocumentImages: "Organize document images…",
   AppMessage.cleanUnusedResources: "Clean unused resources…",
   AppMessage.allowFolderAccess: "Allow folder access…",
-  AppMessage.newDocumentFolder: "New document folder…",
+  AppMessage.newDocumentFolder: "New document workspace…",
   AppMessage.renameDocument: "Rename document…",
   AppMessage.packageDocumentAndImages: "Package document and images…",
   AppMessage.organizeDocumentImages2: "Organize document images",
@@ -74,11 +74,11 @@ const _en3 = <AppMessage, String>{
   AppMessage.valueImagesMovedToTrashReferencedOrModifiedResourcesAreKept:
       "{p0} images moved to Trash. Referenced or modified resources are kept.",
   AppMessage.chooseLocation: "Choose location",
-  AppMessage.newDocumentFolder2: "New document folder",
-  AppMessage.folderName: "Folder name",
-  AppMessage.enterAValidFolderName: "Enter a valid folder name.",
+  AppMessage.newDocumentFolder2: "New document workspace",
+  AppMessage.folderName: "Workspace name",
+  AppMessage.enterAValidFolderName: "Enter a valid workspace name.",
   AppMessage.theFolderAlreadyExistsChooseAnotherName:
-      "The folder already exists. Choose another name.",
+      "The workspace already exists. Choose another name.",
   AppMessage.renameDocument2: "Rename document",
   AppMessage.documentName: "Document name",
 };

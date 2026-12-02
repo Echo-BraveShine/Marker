@@ -11,7 +11,19 @@ extension _ResourceRelocateActions on _MarkerHomeState {
     final image = images.firstOrNull;
     if (_isMobile) copy = true;
     if (image == null || !mounted) return;
-    if (!await _ensureResourceDocument()) return;
+    final before = parseResourceReferences(_controller.text).images;
+    final ordinal = before.indexWhere(
+      (r) => referenceStart != null
+          ? r.start == referenceStart
+          : r.source == source,
+    );
+    if (!await _ensureResourceDocument(requireWorkspace: true)) return;
+    final after = parseResourceReferences(_controller.text).images;
+    if (ordinal >= 0 && ordinal < after.length) {
+      source = after[ordinal].source;
+      referenceStart = after[ordinal].start;
+    }
+    copy = true; // Local replacements always belong to the document's assets.
     final newReference = await _resourceWork.run(
       _l10n.message(AppMessage.updatingImage),
       (token, progress) async {
@@ -46,7 +58,7 @@ extension _ResourceRelocateActions on _MarkerHomeState {
   }
 
   Future<void> _downloadResource(String source, {int? referenceStart}) async {
-    if (!await _ensureResourceDocument()) return;
+    if (!await _ensureResourceDocument(requireWorkspace: true)) return;
     final image = await _resourceWork.run(
       _l10n.message(AppMessage.downloadingImage),
       (token, progress) async {
@@ -170,26 +182,11 @@ extension _ResourceCleanupActions on _MarkerHomeState {
       _l10n.message(AppMessage.folderName),
     );
     if (name == null || !mounted) return;
-    if (p.basename(name) != name ||
-        name == '.' ||
-        name == '..' ||
-        RegExp(r'[<>:"/\\|?*]').hasMatch(name)) {
-      throw const ResourceFailure.localized(AppMessage.enterAValidFolderName);
-    }
-    final directory = Directory(p.join(parent, name));
-    if (await directory.exists()) {
-      throw const ResourceFailure.localized(
-        AppMessage.theFolderAlreadyExistsChooseAnotherName,
-      );
-    }
-    await directory.create();
-    final path = p.join(directory.path, '$name.md');
-    try {
-      await _resources.atomicWrite(File(path), '');
-    } catch (_) {
-      if (await directory.list().isEmpty) await directory.delete();
-      rethrow;
-    }
+    final path = await NewDocumentService().create(
+      parent,
+      name,
+      matchingFolder: true,
+    );
     _snapshot();
     _workspace.add(text: '', saved: '', path: path);
     _loadActive();
@@ -198,6 +195,21 @@ extension _ResourceCleanupActions on _MarkerHomeState {
   }
 
   Future<void> _renameResourceDocument() async {
+    if (_path != null && await DocumentWorkspace.isManaged(_path!)) {
+      final existingRoot = ref.read(folderRootProvider).asData?.value;
+      if (existingRoot == null) {
+        ref.read(folderTreeVisibleProvider.notifier).hide();
+      }
+      final mobileRoot = await ref.read(mobileDocumentsRootProvider);
+      await ref
+          .read(folderRootProvider.notifier)
+          .open(
+            p.dirname(_path!),
+            internal: mobileRoot != null && p.isWithin(mobileRoot, _path!),
+          );
+      await _changeWorkspaceFolder(_path!, 'rename', document: true);
+      return;
+    }
     if (_path == null) return;
     final name = await _resourceText(
       _l10n.message(AppMessage.renameDocument2),

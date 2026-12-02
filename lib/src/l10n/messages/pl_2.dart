@@ -95,7 +95,7 @@ const _pl2 = <AppMessage, String>{
   AppMessage.organizeDocumentImages: "Uporządkuj obrazy dokumentu…",
   AppMessage.cleanUnusedResources: "Wyczyść nieużywane zasoby…",
   AppMessage.allowFolderAccess: "Zezwól na dostęp do folderu…",
-  AppMessage.newDocumentFolder: "Nowy folder dokumentu…",
+  AppMessage.newDocumentFolder: "Nowy obszar roboczy dokumentu…",
   AppMessage.renameDocument: "Zmień nazwę dokumentu…",
   AppMessage.packageDocumentAndImages: "Spakuj dokument i obrazy…",
   AppMessage.organizeDocumentImages2: "Uporządkuj obrazy dokumentu",
@@ -128,11 +128,12 @@ const _pl2 = <AppMessage, String>{
   AppMessage.valueImagesMovedToTrashReferencedOrModifiedResourcesAreKept:
       "Przeniesiono obrazy do kosza: {p0}. Zasoby przywoływane lub zmodyfikowane są zachowywane.",
   AppMessage.chooseLocation: "Wybierz lokalizację",
-  AppMessage.newDocumentFolder2: "Nowy folder dokumentu",
-  AppMessage.folderName: "Nazwa folderu",
-  AppMessage.enterAValidFolderName: "Wprowadź prawidłową nazwę folderu.",
+  AppMessage.newDocumentFolder2: "Nowy obszar roboczy dokumentu",
+  AppMessage.folderName: "Nazwa obszaru roboczego",
+  AppMessage.enterAValidFolderName:
+      "Wprowadź prawidłową nazwę obszaru roboczego.",
   AppMessage.theFolderAlreadyExistsChooseAnotherName:
-      "Folder już istnieje. Wybierz inną nazwę.",
+      "Obszar roboczy już istnieje. Wybierz inną nazwę.",
   AppMessage.renameDocument2: "Zmień nazwę dokumentu",
   AppMessage.documentName: "Nazwa dokumentu",
   AppMessage.invalidDocumentName: "Nieprawidłowa nazwa dokumentu.",

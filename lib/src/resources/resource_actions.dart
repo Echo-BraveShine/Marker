@@ -2,6 +2,19 @@ part of '../../main.dart';
 
 // Dialog and choice handling for resource operations
 extension _ResourceChoiceActions on _MarkerHomeState {
+  Future<String?> _positionedResourceChoice(
+    String title,
+    List<(String, String, IconData)> entries, {
+    Offset? position,
+    String? description,
+  }) => position == null
+      ? _resourceChoice(title, entries, description: description)
+      : showMarkerContextMenu(
+          context: context,
+          position: position,
+          entries: entries,
+        );
+
   Future<String?> _resourceChoice(
     String title,
     List<(String, String, IconData)> entries, {

@@ -94,7 +94,7 @@ const _es2 = <AppMessage, String>{
   AppMessage.organizeDocumentImages: "Organizar las imágenes del documento…",
   AppMessage.cleanUnusedResources: "Limpiar recursos no usados…",
   AppMessage.allowFolderAccess: "Permitir el acceso a la carpeta…",
-  AppMessage.newDocumentFolder: "Nueva carpeta de documentos…",
+  AppMessage.newDocumentFolder: "Nueva espacio de trabajo de documentos…",
   AppMessage.renameDocument: "Renombrar documento…",
   AppMessage.packageDocumentAndImages: "Empaquetar documento e imágenes…",
   AppMessage.organizeDocumentImages2: "Organizar las imágenes del documento",
@@ -127,11 +127,12 @@ const _es2 = <AppMessage, String>{
   AppMessage.valueImagesMovedToTrashReferencedOrModifiedResourcesAreKept:
       "{p0} imágenes movidas a la papelera. Los recursos referenciados o modificados se conservan.",
   AppMessage.chooseLocation: "Elegir ubicación",
-  AppMessage.newDocumentFolder2: "Nueva carpeta de documentos",
-  AppMessage.folderName: "Nombre de la carpeta",
-  AppMessage.enterAValidFolderName: "Introduce un nombre de carpeta válido.",
+  AppMessage.newDocumentFolder2: "Nueva espacio de trabajo de documentos",
+  AppMessage.folderName: "Nombre de la espacio de trabajo",
+  AppMessage.enterAValidFolderName:
+      "Introduce un nombre de espacio de trabajo válido.",
   AppMessage.theFolderAlreadyExistsChooseAnotherName:
-      "La carpeta ya existe. Elige otro nombre.",
+      "La espacio de trabajo ya existe. Elige otro nombre.",
   AppMessage.renameDocument2: "Renombrar documento",
   AppMessage.documentName: "Nombre del documento",
   AppMessage.invalidDocumentName: "Nombre de documento no válido.",

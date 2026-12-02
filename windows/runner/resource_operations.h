@@ -2,6 +2,7 @@
 #define MARKER_RESOURCE_OPERATIONS_H_
 #include <windows.h>
 #include <shlobj.h>
+#include <shellapi.h>
 #include <atomic>
 #include <string>
 
@@ -66,6 +67,19 @@ inline HRESULT RecycleResource(const std::wstring& path, HWND window) {
     operation->Release(); sink->Release();
   }
   item->Release(); return status;
+}
+inline HRESULT OpenResourceDirectory(const std::wstring& path, HWND window) {
+  const DWORD attributes = GetFileAttributesW(path.c_str());
+  if (attributes == INVALID_FILE_ATTRIBUTES) return HRESULT_FROM_WIN32(GetLastError());
+  if (!(attributes & FILE_ATTRIBUTE_DIRECTORY)) return HRESULT_FROM_WIN32(ERROR_DIRECTORY);
+  SHELLEXECUTEINFOW info = {};
+  info.cbSize = sizeof(info);
+  info.fMask = SEE_MASK_FLAG_NO_UI;
+  info.hwnd = window;
+  info.lpVerb = L"open";
+  info.lpFile = path.c_str();
+  info.nShow = SW_SHOWNORMAL;
+  return ShellExecuteExW(&info) ? S_OK : HRESULT_FROM_WIN32(GetLastError());
 }
 inline HRESULT RevealResource(const std::wstring& path) {
   PIDLIST_ABSOLUTE item = nullptr;

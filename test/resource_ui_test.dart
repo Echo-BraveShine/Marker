@@ -19,6 +19,7 @@ import 'package:marker/src/widgets/markdown_extensions.dart';
 import 'package:marker/src/theme/marker_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'support/file_cleanup.dart';
+import 'package:marker/src/folders/document_workspace.dart';
 
 part 'cases/resource_ui_drops_cases.dart';
 part 'cases/resource_ui_imports_actions_cases.dart';
@@ -44,6 +45,7 @@ Future<Directory> launch(
   WidgetTester tester, {
   bool saved = true,
   bool enableDesktop = false,
+  bool workspace = true,
   DocumentResourceService? resources,
   GlobalKey? boundary,
 }) async {
@@ -92,7 +94,14 @@ Future<Directory> launch(
     }
   });
   final doc = '${root.path}/文档.md';
-  await tester.runAsync(() => File(doc).writeAsString('原始内容'));
+  await tester.runAsync(() async {
+    await File(doc).writeAsString('原始内容');
+    if (saved && workspace) {
+      await File(
+        '${root.path}/${DocumentWorkspace.markerName}',
+      ).writeAsString(DocumentWorkspace.marker(doc));
+    }
+  });
   SharedPreferences.setMockInitialValues({
     'workspaceV1': jsonEncode({
       'documents': [

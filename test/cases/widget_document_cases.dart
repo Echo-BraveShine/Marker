@@ -67,7 +67,9 @@ void _registerWidgetDocumentCases() {
       String? savePath;
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         channel,
-        (call) async => call.method == 'getSavePath' ? savePath : null,
+        (call) async => call.method == 'getDirectoryPath' && savePath != null
+            ? File(savePath).parent.path
+            : null,
       );
       addTearDown(
         () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -99,11 +101,15 @@ void _registerWidgetDocumentCases() {
       );
       savePath = '${directory.path}/新文档.md';
       await tester.tap(find.byIcon(CupertinoIcons.doc_append));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('new-document-panel')), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('new-document-name')), '新文档');
+      await tester.tap(find.text('创建'));
       for (var attempt = 0; attempt < 40; attempt++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 15)),
         );
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 30));
         final current = tester
             .widget<CupertinoTextField>(find.byKey(const Key('editor')))
             .controller!
@@ -127,7 +133,13 @@ void _registerWidgetDocumentCases() {
       );
       expect(
         find.descendant(
-          of: find.byKey(const Key('document-sidebar')),
+          of: find.byWidgetPredicate((widget) {
+            final key = widget.key;
+            return widget is CupertinoButton &&
+                key is ValueKey<String> &&
+                key.value.startsWith('document-') &&
+                !key.value.startsWith('document-more-');
+          }),
           matching: find.byIcon(CupertinoIcons.doc_text),
         ),
         findsNWidgets(2),
@@ -156,7 +168,13 @@ void _registerWidgetDocumentCases() {
       await tester.pumpAndSettle();
       expect(
         find.descendant(
-          of: find.byKey(const Key('document-sidebar')),
+          of: find.byWidgetPredicate((widget) {
+            final key = widget.key;
+            return widget is CupertinoButton &&
+                key is ValueKey<String> &&
+                key.value.startsWith('document-') &&
+                !key.value.startsWith('document-more-');
+          }),
           matching: find.byIcon(CupertinoIcons.doc_text),
         ),
         findsOneWidget,

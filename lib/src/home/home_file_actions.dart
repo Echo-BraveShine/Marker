@@ -318,7 +318,8 @@ extension _HomeFileActions on _MarkerHomeState {
       await action();
     } on ResourceCancelled {
       if (mounted) _toast(_l10n.message(AppMessage.remainingWorkStopped));
-    } catch (e) {
+    } catch (e, stack) {
+      if (kDebugMode) debugPrint('Document action failed: $e\n$stack');
       _error(e);
     } finally {
       if (mounted) {
@@ -331,49 +332,6 @@ extension _HomeFileActions on _MarkerHomeState {
         }
       }
     }
-  }
-
-  Future<void> _newFile() async {
-    final location = _isMobile
-        ? FileSaveLocation(await MobileDocumentStore().newDocumentPath())
-        : await _chooseSaveLocation(
-            suggestedName: 'Untitled.md',
-            acceptedTypeGroups: [
-              const XTypeGroup(label: 'Markdown', extensions: ['md']),
-            ],
-          );
-    if (location == null || !mounted) return;
-    final existing = ref
-        .read(workspaceProvider)
-        .documents
-        .where((d) => d.path == location.path)
-        .firstOrNull;
-    if (existing != null) {
-      await _selectDocument(existing.id);
-      _toast(_l10n.message(AppMessage.thisFileIsAlreadyOpen));
-      return;
-    }
-    if (await File(location.path).exists()) {
-      await _openPath(location.path);
-      if (mounted) {
-        _toast(
-          _l10n.message(AppMessage.openedTheExistingFileWithoutOverwritingIt),
-        );
-      }
-      return;
-    }
-    // Keep the current document intact until creating the selected file succeeds.
-    await _withResourceAccess(
-      () => _resources.atomicWrite(File(location.path), ''),
-      directory: p.dirname(location.path),
-    );
-    if (!mounted) return;
-    _snapshot();
-    _workspace.add(text: '', saved: '', path: location.path);
-    _loadActive();
-    await _persist();
-    if (desktopWindow) await windowManager.setTitle(_name);
-    _focus.requestFocus();
   }
 
   Future<void> _open() async {

@@ -2,6 +2,8 @@ part of '../../main.dart';
 
 extension _HomeDocumentActions on _MarkerHomeState {
   Future<void> _selectDocument(String id) async {
+    final state = ref.read(workspaceProvider);
+    if (state.activeId == id || !state.documents.any((d) => d.id == id)) return;
     _snapshot();
     _workspace.select(id);
     _loadActive();
@@ -9,16 +11,42 @@ extension _HomeDocumentActions on _MarkerHomeState {
     await _workspace.persist();
   }
 
-  Future<void> _documentMenu(OpenDocument document, Offset position) async {
+  Future<void> _documentMenu(
+    OpenDocument document,
+    Offset position, {
+    bool unopened = false,
+    bool fromFolder = false,
+  }) async {
     if (_isMobile) _focus.unfocus();
-    final entries = [
-      (
-        'save',
-        _l10n.message(AppMessage.saveNow),
-        CupertinoIcons.square_arrow_down,
-      ),
-      ('saveAs', _l10n.saveAs, CupertinoIcons.doc_on_doc),
-      ('close', _l10n.closeDocument, CupertinoIcons.xmark),
+    final root = ref.read(folderRootProvider).asData?.value;
+    final inWorkspace =
+        root != null &&
+        document.path != null &&
+        p.isWithin(root, document.path!);
+    final entries = <(String, String, IconData)>[
+      if (unopened)
+        ('open', _l10n.openDocument, CupertinoIcons.doc_text)
+      else ...[
+        (
+          'save',
+          _l10n.message(AppMessage.saveNow),
+          CupertinoIcons.square_arrow_down,
+        ),
+        ('saveAs', _l10n.saveAs, CupertinoIcons.doc_on_doc),
+        ('close', _l10n.closeDocument, CupertinoIcons.xmark),
+      ],
+      if (document.path != null)
+        (
+          'createWorkspace',
+          _l10n.message(AppMessage.createDocumentWorkspace),
+          CupertinoIcons.folder_badge_plus,
+        ),
+      if (document.path != null && !fromFolder)
+        (
+          'workspace',
+          _l10n.message(AppMessage.folderWorkspace),
+          CupertinoIcons.folder,
+        ),
       if (document.path != null)
         ('rename', _l10n.rename, CupertinoIcons.pencil),
       if (document.path != null)
@@ -30,140 +58,59 @@ extension _HomeDocumentActions on _MarkerHomeState {
           CupertinoIcons.trash,
         ),
     ];
-    final c = Theme.of(context).extension<MarkerColors>()!;
-    final size = MediaQuery.sizeOf(context);
-    final overlay = Overlay.of(context).context.findRenderObject();
-    final menuPosition = overlay is RenderBox
-        ? overlay.globalToLocal(position)
-        : position;
-    final action = _isMobile
-        ? await _resourceChoice(document.name, entries)
-        : await showGeneralDialog<String>(
-            context: context,
-            barrierLabel: _l10n.closeDocument,
-            barrierDismissible: true,
-            barrierColor: c.bgWindow.withValues(alpha: 0),
-            transitionDuration: const Duration(milliseconds: 100),
-            pageBuilder: (context, animation, secondary) => Stack(
-              children: [
-                Positioned(
-                  left: menuPosition.dx.clamp(
-                    8,
-                    (size.width - 224).clamp(8, double.infinity),
-                  ),
-                  top: menuPosition.dy.clamp(
-                    8,
-                    (size.height - (document.path == null ? 172 : 244)).clamp(
-                      8,
-                      double.infinity,
-                    ),
-                  ),
-                  child: MarkerFloatingSurface(
-                    width: 216,
-                    padding: const EdgeInsets.all(6),
-                    child: DefaultTextStyle(
-                      style: TextStyle(
-                        fontFamily: MarkerFonts.ui,
-                        fontFamilyFallback: MarkerFonts.fallback,
-                        fontSize: 13,
-                        height: 1.38,
-                        color: c.textPrimary,
-                        decoration: TextDecoration.none,
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (final entry in entries)
-                            Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (entry.$1 == 'delete')
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 4,
-                                    ),
-                                    child: Container(
-                                      height: 1,
-                                      color: c.separatorSoft,
-                                    ),
-                                  ),
-                                CupertinoButton(
-                                  minimumSize: Size.zero,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 8,
-                                  ),
-                                  onPressed: () =>
-                                      Navigator.pop(context, entry.$1),
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        entry.$3,
-                                        size: 16,
-                                        color: entry.$1 == 'delete'
-                                            ? CupertinoColors.systemRed
-                                            : c.textSecondary,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          entry.$2,
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontFamily: MarkerFonts.ui,
-                                            fontFamilyFallback:
-                                                MarkerFonts.fallback,
-                                            fontSize: 13,
-                                            color: entry.$1 == 'delete'
-                                                ? CupertinoColors.systemRed
-                                                : c.textPrimary,
-                                            decoration: TextDecoration.none,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-    if (!mounted ||
-        action == null ||
-        !ref
-            .read(workspaceProvider)
-            .documents
-            .any((d) => d.id == document.id)) {
-      return;
-    }
+    final action = await showMarkerContextMenu(
+      context: context,
+      position: position,
+      entries: entries,
+    );
+    if (!mounted || action == null) return;
     await _action(() async {
-      if (action == 'save' || action == 'saveAs') {
-        await _selectDocument(document.id);
-        await _save(as: action == 'saveAs');
-      } else if (action == 'rename') {
-        await _selectDocument(document.id);
-        await _renameResourceDocument();
-      } else {
-        await _closeDocument(document.id, delete: action == 'delete');
+      final current = ref
+          .read(workspaceProvider)
+          .documents
+          .where(
+            (d) =>
+                d.id == document.id ||
+                document.path != null &&
+                    d.path != null &&
+                    p.equals(d.path!, document.path!),
+          )
+          .firstOrNull;
+      if (action == 'createWorkspace') {
+        await _createDocumentWorkspace(current ?? document);
+      } else if (action == 'workspace') {
+        await _openCurrentDocumentWorkspace(
+          documentPath: current?.path ?? document.path,
+        );
+      } else if (action == 'open') {
+        await _openPath(document.path!);
+      } else if (inWorkspace && action == 'rename') {
+        try {
+          await _changeWorkspaceFolder(document.path!, action, document: true);
+        } on ResourceConflict {
+          throw const ResourceFailure.localized(AppMessage.fileChangedOnDisk);
+        }
+      } else if (action == 'delete' &&
+          current == null &&
+          document.path != null) {
+        await _deleteWorkspaceFile(document.path!);
+      } else if (current != null) {
+        if (action == 'save' || action == 'saveAs') {
+          await _selectDocument(current.id);
+          await _save(as: action == 'saveAs');
+        } else if (action == 'rename') {
+          await _selectDocument(current.id);
+          await _renameResourceDocument();
+        } else {
+          await _closeDocument(current.id, delete: action == 'delete');
+        }
       }
+      ref.invalidate(folderEntriesProvider);
     });
   }
 
-  Future<void> _closeDocument(String id, {bool delete = false}) async {
-    await _selectDocument(id);
-    if (!mounted) return;
-    final document = _workspace.active;
-    if (document == null) return;
-    if (delete && document.path != null) {
-      final confirmed = await showMarkerDialog<bool>(
+  Future<bool> _confirmDeletePath(String path) async =>
+      await showMarkerDialog<bool>(
         context: context,
         builder: (context) => MarkerDialog(
           title: Text(
@@ -172,7 +119,7 @@ extension _HomeDocumentActions on _MarkerHomeState {
                 : _l10n.moveToTrashPrompt,
           ),
           content: Text(
-            '${document.path}\n\n${_isMobile ? _l10n.message(AppMessage.deleteDocumentConfirmation) : _l10n.moveToTrashContent}',
+            '$path\n\n${_isMobile ? _l10n.message(AppMessage.deleteDocumentConfirmation) : _l10n.moveToTrashContent}',
           ),
           actions: [
             MarkerDialogButton(
@@ -186,17 +133,76 @@ extension _HomeDocumentActions on _MarkerHomeState {
             ),
           ],
         ),
-      );
-      if (confirmed != true) return;
+      ) ==
+      true;
+
+  Future<void> _deleteWorkspaceFile(String path) async {
+    if (await _confirmDeletePath(path)) {
+      await ref.read(resourcePlatformProvider).trash(path);
+    }
+  }
+
+  Future<bool> _confirmCloseDocument(OpenDocument document) async {
+    if (!document.dirty) return true;
+    if (document.path != null &&
+        await ref.read(autosaveProvider.notifier).saveDocument(document.id)) {
+      return true;
+    }
+    if (!mounted) return false;
+    final answer = await showMarkerDialog<int>(
+      context: context,
+      builder: (context) => MarkerDialog(
+        title: Text(_l10n.message(AppMessage.saveChanges)),
+        content: Text(
+          _l10n.message(AppMessage.valueHasUnsavedChanges, {
+            'p0': document.name,
+          }),
+        ),
+        actions: [
+          MarkerDialogButton(
+            onPressed: () => Navigator.pop(context, 1),
+            child: Text(_l10n.message(AppMessage.discard)),
+          ),
+          MarkerDialogButton(
+            primary: true,
+            onPressed: () => Navigator.pop(context, 2),
+            child: Text(_l10n.message(AppMessage.save)),
+          ),
+        ],
+      ),
+    );
+    if (answer == 1) return true;
+    if (answer != 2 || !mounted) return false;
+    final previous = ref.read(workspaceProvider).activeId;
+    if (previous != document.id) await _selectDocument(document.id);
+    final saved = await _save();
+    if (previous != document.id &&
+        mounted &&
+        ref.read(workspaceProvider).documents.any((d) => d.id == previous)) {
+      await _selectDocument(previous!);
+    }
+    return saved;
+  }
+
+  Future<void> _closeDocument(String id, {bool delete = false}) async {
+    _snapshot();
+    final document = ref
+        .read(workspaceProvider)
+        .documents
+        .where((d) => d.id == id)
+        .firstOrNull;
+    if (document == null) return;
+    if (delete && document.path != null) {
+      if (!await _confirmDeletePath(document.path!)) return;
       await ref.read(resourcePlatformProvider).trash(document.path!);
-    } else if (!await _confirm()) {
+    } else if (!await _confirmCloseDocument(document)) {
       return;
     }
     if (!mounted) return;
-    _draftTimer?.cancel();
+    final wasActive = ref.read(workspaceProvider).activeId == id;
     _workspace.remove(id);
-    _loadActive();
-    await _workspace.persist();
+    if (wasActive) _loadActive();
+    await _persist();
   }
 
   void _toast(String message) {

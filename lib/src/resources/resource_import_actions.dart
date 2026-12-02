@@ -98,8 +98,10 @@ extension _ResourceAccessHelpers on _MarkerHomeState {
         ],
       );
 
-  Future<bool> _ensureResourceDocument() async {
-    if (_path != null) return true;
+  Future<bool> _ensureResourceDocument({bool requireWorkspace = false}) async {
+    if (_path != null) {
+      return !requireWorkspace || await _ensureDocumentWorkspace();
+    }
     if (!mounted) return false;
     final confirm = await showMarkerDialog<bool>(
       context: context,
@@ -115,7 +117,8 @@ extension _ResourceAccessHelpers on _MarkerHomeState {
         ],
       ),
     );
-    return confirm == true && await _save();
+    if (confirm != true || !await _save()) return false;
+    return !requireWorkspace || await _ensureDocumentWorkspace();
   }
 
   Future<void> _authorizeResourceFolder([String? requiredPath]) async {
@@ -167,7 +170,7 @@ extension _ResourceAccessHelpers on _MarkerHomeState {
 
 // Resource import operations: file selection, clipboard, drag-and-drop
 extension _ResourceImportActions on _MarkerHomeState {
-  Future<void> _importPictures({bool referenceOnly = false}) async {
+  Future<void> _importPictures() async {
     if (_busy || _restoring) return;
     final owner = ref.read(workspaceProvider).activeId;
     final files = await _pickResourceImages();
@@ -183,28 +186,57 @@ extension _ResourceImportActions on _MarkerHomeState {
             ResourceInput(name: file.name, bytes: await file.readAsBytes())
           else
             ResourceInput(name: file.name, path: file.path),
-      ], referenceOnly: referenceOnly),
+      ]),
     );
   }
 
-  Future<void> _importResourceInputs(
-    List<ResourceInput> inputs, {
-    bool referenceOnly = false,
-  }) async {
-    if (!await _ensureResourceDocument() || !mounted) return;
+  Future<void> _importResourceInputs(List<ResourceInput> inputs) async {
+    if (inputs.isEmpty) return;
+    final pending = <ResourceInput>[];
+    final earlyFailures = <String>[];
+    if (_path == null || !await DocumentWorkspace.isManaged(_path!)) {
+      // Check a readable incoming image before proposing any document move.
+      for (var i = 0; i < inputs.length; i++) {
+        final input = inputs[i];
+        try {
+          final bytes = await _withResourceAccess(
+            () => _resources.readImage(input),
+            directory: input.path == null ? null : p.dirname(input.path!),
+          );
+          pending.add(ResourceInput(name: input.name, bytes: bytes));
+          pending.addAll(inputs.skip(i + 1));
+          break;
+        } on ResourceCancelled {
+          rethrow;
+        } catch (error) {
+          earlyFailures.add(
+            '${input.name}\n${_l10n.message(AppMessage.cannotReadOriginalImage)}\n${_resourceMessage(error)}',
+          );
+        }
+      }
+      if (pending.isEmpty) {
+        await _showResourceIssues(earlyFailures);
+        return;
+      }
+    } else {
+      pending.addAll(inputs);
+    }
+    if (!await _ensureResourceDocument(requireWorkspace: true) || !mounted) {
+      return;
+    }
     final path = _path!, documentId = ref.read(workspaceProvider).activeId;
     final original = _controller.value;
-    final markdown = <String>[], failures = <String>[];
+    final markdown = <String>[], failures = <String>[...earlyFailures];
     var cancelled = false;
     await _resourceWork.run(_l10n.message(AppMessage.importingImages), (
       token,
       progress,
     ) async {
-      for (var i = 0; i < inputs.length; i++) {
+      for (var i = 0; i < pending.length; i++) {
         if (token.cancelled) break;
-        final input = inputs[i];
+        final input = pending[i];
         var readingSource = true;
-        progress(ResourceProgress(i, inputs.length, input.name));
+        progress(ResourceProgress(i, pending.length, input.name));
         try {
           // Distinguish source-file access from destination-folder access.
           // A dropped file grant does not grant its parent or the MD folder.
@@ -212,15 +244,7 @@ extension _ResourceImportActions on _MarkerHomeState {
             () => _resources.readImage(input),
             directory: input.path == null ? null : p.dirname(input.path!),
           );
-          if (referenceOnly && input.path != null) {
-            // Validate without taking ownership of the original file.
-            markdown.add(
-              imageMarkdown(
-                p.basenameWithoutExtension(input.name),
-                resourceReference(input.path!, path),
-              ),
-            );
-          } else {
+          {
             readingSource = false;
             await ref.read(workflowPreferencesProvider.notifier).ready;
             final preferences = ref.read(workflowPreferencesProvider);
@@ -249,7 +273,7 @@ extension _ResourceImportActions on _MarkerHomeState {
         }
       }
       cancelled = token.cancelled;
-      progress(ResourceProgress(markdown.length, inputs.length, ''));
+      progress(ResourceProgress(markdown.length, pending.length, ''));
       if (markdown.isNotEmpty &&
           mounted &&
           ref.read(workspaceProvider).activeId == documentId) {
@@ -278,12 +302,9 @@ extension _ResourceImportActions on _MarkerHomeState {
       );
     } else if (markdown.isNotEmpty && mounted) {
       _toast(
-        _l10n.message(
-          referenceOnly
-              ? AppMessage.originalLocationReferencesInserted
-              : AppMessage.imagesInsertedOriginalsKept,
-          {'p0': markdown.length},
-        ),
+        _l10n.message(AppMessage.imagesInsertedOriginalsKept, {
+          'p0': markdown.length,
+        }),
       );
     }
   }

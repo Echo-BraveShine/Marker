@@ -76,9 +76,21 @@ extension _ImageSettingsActions on _MarkerHomeState {
     }
     await _action(() async {
       var source = item.source;
+      var matchedSource = item.source;
+      var referenceStart = reference?.start;
       if (result.optimize) {
-        if (!await _ensureResourceDocument() || !mounted) return;
-        final uri = resolveResourceUri(item.source, _path);
+        final originalUri = resolveResourceUri(item.source, _path);
+        final ordinal = reference == null ? -1 : references.indexOf(reference);
+        if (!await _ensureResourceDocument(requireWorkspace: true) ||
+            !mounted) {
+          return;
+        }
+        final remapped = parseResourceReferences(_controller.text).images;
+        if (ordinal >= 0 && ordinal < remapped.length) {
+          matchedSource = remapped[ordinal].source;
+          referenceStart = remapped[ordinal].start;
+        }
+        final uri = originalUri;
         if (uri.scheme != 'file') return;
         final path = File.fromUri(uri).path;
         final input = ResourceInput(name: p.basename(path), path: path);
@@ -106,10 +118,10 @@ extension _ImageSettingsActions on _MarkerHomeState {
       var text = _controller.text;
       final current = parseResourceReferences(text).images;
       for (final image in current.reversed) {
-        if (reference != null && image.start != reference.start) continue;
-        if (image.source != item.source &&
+        if (referenceStart != null && image.start != referenceStart) continue;
+        if (image.source != matchedSource &&
             resolveResourceUri(image.source, _path) !=
-                resolveResourceUri(item.source, _path)) {
+                resolveResourceUri(matchedSource, _path)) {
           continue;
         }
         final updated = ImageReference(

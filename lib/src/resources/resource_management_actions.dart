@@ -2,78 +2,73 @@ part of '../../main.dart';
 
 // Resource menu and operation handlers
 extension _ResourceMenuActions on _MarkerHomeState {
-  Future<void> _resourceMenu() async {
-    final choice =
-        await _resourceChoice(_l10n.message(AppMessage.documentResources), [
+  Future<void> _resourceMenu({Offset? position}) async {
+    final choice = await _positionedResourceChoice(
+      _l10n.message(AppMessage.documentResources),
+      [
+        (
+          'import',
+          _l10n.message(AppMessage.importImagesCopyOriginals),
+          CupertinoIcons.photo,
+        ),
+        (
+          'paste',
+          _l10n.message(AppMessage.pasteImage),
+          CupertinoIcons.doc_on_clipboard,
+        ),
+        (
+          'network',
+          _l10n.message(AppMessage.insertWebImage),
+          CupertinoIcons.globe,
+        ),
+        (
+          'collect',
+          _l10n.message(AppMessage.organizeDocumentImages),
+          CupertinoIcons.folder_badge_plus,
+        ),
+        (
+          'cleanup',
+          _l10n.message(AppMessage.cleanUnusedResources),
+          CupertinoIcons.trash,
+        ),
+        if (!_isMobile)
           (
-            'import',
-            _l10n.message(AppMessage.importImagesCopyOriginals),
-            CupertinoIcons.photo,
+            'authorize',
+            _l10n.message(AppMessage.allowFolderAccess),
+            CupertinoIcons.lock_open,
           ),
-          if (!_isMobile)
-            (
-              'reference',
-              _l10n.message(AppMessage.linkOriginalLocation),
-              CupertinoIcons.link,
-            ),
+        if (!_isMobile)
           (
-            'paste',
-            _l10n.message(AppMessage.pasteImage),
-            CupertinoIcons.doc_on_clipboard,
+            'folder',
+            _l10n.message(AppMessage.newDocumentFolder),
+            CupertinoIcons.folder,
           ),
+        if (_path != null)
           (
-            'network',
-            _l10n.message(AppMessage.insertWebImage),
-            CupertinoIcons.globe,
+            'rename',
+            _l10n.message(AppMessage.renameDocument),
+            CupertinoIcons.pencil,
           ),
+        if (resourcePackageExportEnabled && !_isMobile)
           (
-            'collect',
-            _l10n.message(AppMessage.organizeDocumentImages),
-            CupertinoIcons.folder_badge_plus,
+            'package',
+            _l10n.message(AppMessage.packageDocumentAndImages),
+            CupertinoIcons.archivebox,
           ),
-          (
-            'cleanup',
-            _l10n.message(AppMessage.cleanUnusedResources),
-            CupertinoIcons.trash,
-          ),
-          if (!_isMobile)
-            (
-              'authorize',
-              _l10n.message(AppMessage.allowFolderAccess),
-              CupertinoIcons.lock_open,
-            ),
-          if (!_isMobile)
-            (
-              'folder',
-              _l10n.message(AppMessage.newDocumentFolder),
-              CupertinoIcons.folder,
-            ),
-          if (_path != null)
-            (
-              'rename',
-              _l10n.message(AppMessage.renameDocument),
-              CupertinoIcons.pencil,
-            ),
-          if (resourcePackageExportEnabled && !_isMobile)
-            (
-              'package',
-              _l10n.message(AppMessage.packageDocumentAndImages),
-              CupertinoIcons.archivebox,
-            ),
-          (
-            'image-settings',
-            _l10n.message(AppMessage.imageSettings),
-            CupertinoIcons.slider_horizontal_3,
-          ),
-        ]);
+        (
+          'image-settings',
+          _l10n.message(AppMessage.imageSettings),
+          CupertinoIcons.slider_horizontal_3,
+        ),
+      ],
+      position: position,
+    );
     if (!mounted) return;
     switch (choice) {
       case 'image-settings':
         await _imageSettings();
       case 'import':
         await _importPictures();
-      case 'reference':
-        await _importPictures(referenceOnly: true);
       case 'paste':
         await _pasteResourceOrText(preferImage: true);
       case 'network':
@@ -87,14 +82,23 @@ extension _ResourceMenuActions on _MarkerHomeState {
       case 'folder':
         await _action(_newDocumentFolder);
       case 'rename':
-        await _action(_renameResourceDocument);
+        await _action(() async {
+          final root = ref.read(folderRootProvider).asData?.value;
+          if (root != null && _path != null && p.isWithin(root, _path!)) {
+            await _changeWorkspaceFolder(_path!, 'rename', document: true);
+          } else {
+            await _renameResourceDocument();
+          }
+        });
       case 'package':
         await _action(_packageResources);
     }
   }
 
   Future<void> _organizeResources() async {
-    if (!await _ensureResourceDocument() || !mounted) return;
+    if (!await _ensureResourceDocument(requireWorkspace: true) || !mounted) {
+      return;
+    }
     final inventory = await _resources.scan(_controller.text, _path);
     final download = await _resourceCollectionChoice(
       _l10n.message(AppMessage.organizeDocumentImages2),
@@ -143,8 +147,8 @@ extension _ResourceMenuActions on _MarkerHomeState {
     _resourceWork.refresh();
   }
 
-  Future<void> _resourceItemMenu(ResourceItem item) async {
-    final choice = await _resourceChoice(
+  Future<void> _resourceItemMenu(ResourceItem item, {Offset? position}) async {
+    final choice = await _positionedResourceChoice(
       item.alt.isEmpty ? _l10n.message(AppMessage.image) : item.alt,
       [
         (
@@ -207,6 +211,7 @@ extension _ResourceMenuActions on _MarkerHomeState {
         ('refresh', _l10n.message(AppMessage.reload), CupertinoIcons.refresh),
       ],
       description: item.source,
+      position: position,
     );
     if (!mounted) return;
     switch (choice) {

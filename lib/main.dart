@@ -1,6 +1,21 @@
+import 'package:shared_preferences/shared_preferences.dart';
+import 'src/folders/document_workspace.dart';
+import 'src/folders/workspace_plan.dart';
+import 'src/folders/workspace_review_panel.dart';
+import 'src/folders/new_document_service.dart';
+import 'src/folders/new_document_panel.dart';
+import 'src/widgets/linux_window_frame.dart';
+import 'src/widgets/marker_context_menu.dart';
+import 'src/providers/sidebar_provider.dart';
+import 'src/folders/folder_preferences.dart';
+import 'src/folders/folder_transaction.dart';
+import 'src/folders/folder_destination_panel.dart';
+import 'src/folders/folder_operations.dart';
+import 'src/folders/folder_provider.dart';
+import 'src/folders/folder_sidebar.dart';
 import 'src/widgets/settings_option_row.dart';
 import 'src/mobile/mobile_workbench_surface.dart';
-import 'dart:convert' show utf8;
+import 'dart:convert' show utf8, jsonEncode, jsonDecode;
 import 'package:desktop_drop/desktop_drop.dart';
 import 'src/widgets/resource_network_image.dart';
 import 'package:pasteboard/pasteboard.dart';
@@ -30,7 +45,6 @@ import 'src/theme/marker_fonts.dart';
 import 'package:flutter/cupertino.dart';
 import 'src/widgets/desktop_startup.dart';
 import 'src/providers/external_files.dart';
-import 'src/widgets/marker_floating_surface.dart';
 import 'src/widgets/editor_search.dart';
 import 'src/widgets/app_shortcuts.dart';
 import 'src/widgets/markdown_syntax_panel.dart';
@@ -87,10 +101,16 @@ part 'src/resources/resource_import_actions.dart';
 part 'src/resources/resource_image_actions.dart';
 part 'src/home/home_toolbar.dart';
 part 'src/home/home_sidebar.dart';
+part 'src/home/home_sidebar_navigation.dart';
+part 'src/home/home_folders.dart';
+part 'src/home/home_folder_images.dart';
+part 'src/home/home_folder_transactions.dart';
 part 'src/home/home_preview.dart';
 part 'src/home/home_state.dart';
 part 'src/home/home_document_actions.dart';
 part 'src/home/home_file_actions.dart';
+part 'src/home/home_new_document.dart';
+part 'src/home/home_workspace_creation.dart';
 part 'src/home/home_external_files.dart';
 part 'src/home/home_disk_sync.dart';
 part 'src/home/home_autosave.dart';
@@ -159,7 +179,9 @@ Future<void> main(List<String> arguments) async {
         size: const Size(1200, 800),
         minimumSize: const Size(900, 600),
         center: true,
-        backgroundColor: dark
+        backgroundColor: defaultTargetPlatform == TargetPlatform.linux
+            ? Colors.transparent
+            : dark
             ? MarkerColors.dark.bgWindow
             : MarkerColors.light.bgWindow,
         titleBarStyle: defaultTargetPlatform == TargetPlatform.macOS
@@ -217,7 +239,12 @@ class MarkerApp extends ConsumerWidget {
               ? LandscapeDesktopViewport(
                   child: child ?? const SizedBox.shrink(),
                 )
-              : child ?? const SizedBox.shrink(),
+              : LinuxWindowFrame(
+                  enabled:
+                      desktopWindow &&
+                      defaultTargetPlatform == TargetPlatform.linux,
+                  child: child ?? const SizedBox.shrink(),
+                ),
         ),
       ),
 

@@ -9,10 +9,10 @@ void _registerResourceServiceImportsCases() {
       final refs = parseResourceReferences(source);
       expect(refs.images.length, 2);
       final rewritten = refs.rewrite(source, {
-        'images/a%20b.png': '文档.assets/new.png',
+        'images/a%20b.png': 'assets/new.png',
       });
-      expect(rewritten, contains('![图片 **粗体**](<文档.assets/new.png> "标题")'));
-      expect(rewritten, contains('![参考](<文档.assets/new.png> "引用标题")'));
+      expect(rewritten, contains('![图片 **粗体**](<assets/new.png> "标题")'));
+      expect(rewritten, contains('![参考](<assets/new.png> "引用标题")'));
       expect(rewritten, contains('[pic]: images/a%20b.png'));
       expect(rewritten, contains('`![code](images/a%20b.png)`'));
       expect(rewritten, contains('```md\r\n![code](images/a%20b.png)'));
@@ -94,7 +94,7 @@ void _registerResourceServiceImportsCases() {
         verify: true,
       );
       final md = archive.files.where((f) => f.name.endsWith('.md')).single;
-      expect(utf8.decode(md.content as List<int>), contains('.assets/'));
+      expect(utf8.decode(md.content as List<int>), contains('assets/'));
       expect(archive.files.any((f) => f.name.endsWith('.png')), isTrue);
       expect(
         archive.files.any(
@@ -118,10 +118,7 @@ void _registerResourceServiceImportsCases() {
         throwsA(isA<ResourceFailure>()),
       );
       expect(await File(target).readAsString(), 'keep');
-      expect(
-        await Directory(p.join(folder.path, 'copy.assets')).exists(),
-        isFalse,
-      );
+      expect(await Directory(p.join(folder.path, 'assets')).exists(), isFalse);
     },
   );
   test(
@@ -228,15 +225,15 @@ void _registerResourceServiceImportsCases() {
       );
       expect(await File(document).exists(), isFalse);
       expect(await File(renamed).readAsString(), updated);
-      expect(updated, contains('renamed.assets/'));
-      expect(await Directory(p.dirname(image.path)).exists(), isFalse);
+      expect(updated, contains('assets/'));
+      expect(await Directory(p.dirname(image.path)).exists(), isTrue);
       final scan = await service.scan(updated, renamed);
       expect(scan.items.single.managed, isTrue);
       final extra = await service.importImage(
         renamed,
         ResourceInput(name: 'extra.png', bytes: png(1)),
       );
-      expect(p.basename(p.dirname(extra.path)), 'renamed.assets');
+      expect(p.basename(p.dirname(extra.path)), 'assets');
       expect(
         await service.unused(renamed, [ResourceDraft(renamed, updated)]),
         hasLength(1),

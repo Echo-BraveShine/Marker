@@ -23,6 +23,9 @@ class ResourceSidebar extends ConsumerWidget {
     this.mobile = false,
     this.onLocate,
     this.onPreview,
+    this.onItemAt,
+    this.onMenuAt,
+    this.scrollId,
   });
   final String text;
   final String? path;
@@ -31,6 +34,22 @@ class ResourceSidebar extends ConsumerWidget {
   final VoidCallback onImport, onMenu;
   final void Function(ResourceItem) onItem;
   final void Function(ResourceItem)? onLocate, onPreview;
+  final void Function(ResourceItem, Offset)? onItemAt;
+  final void Function(Offset)? onMenuAt;
+  final String? scrollId;
+  Offset anchorOf(BuildContext context) {
+    final box = context.findRenderObject() as RenderBox;
+    return box.localToGlobal(Offset(0, box.size.height));
+  }
+
+  void itemMenu(ResourceItem item, Offset position) {
+    if (onItemAt != null) {
+      onItemAt!(item, position);
+    } else {
+      onItem(item);
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -61,15 +80,25 @@ class ResourceSidebar extends ConsumerWidget {
                   ),
                 ),
               ),
-              CupertinoButton(
-                key: const Key('resource-menu'),
-                minimumSize: const Size(30, 30),
-                padding: EdgeInsets.zero,
-                onPressed: work.busy ? null : onMenu,
-                child: Icon(
-                  CupertinoIcons.ellipsis,
-                  color: c.textSecondary,
-                  size: 18,
+              Builder(
+                builder: (anchor) => CupertinoButton(
+                  key: const Key('resource-menu'),
+                  minimumSize: const Size(30, 30),
+                  padding: EdgeInsets.zero,
+                  onPressed: work.busy
+                      ? null
+                      : () {
+                          if (onMenuAt != null) {
+                            onMenuAt!(anchorOf(anchor));
+                          } else {
+                            onMenu();
+                          }
+                        },
+                  child: Icon(
+                    CupertinoIcons.ellipsis,
+                    color: c.textSecondary,
+                    size: 18,
+                  ),
                 ),
               ),
             ],
@@ -127,6 +156,9 @@ class ResourceSidebar extends ConsumerWidget {
                 );
               }
               return ListView(
+                key: PageStorageKey(
+                  'resources-scroll:${scrollId ?? path ?? 'draft'}',
+                ),
                 padding: const EdgeInsets.fromLTRB(6, 8, 6, 12),
                 children: [
                   if (inventory.unsupported.isNotEmpty)
@@ -166,12 +198,16 @@ class ResourceSidebar extends ConsumerWidget {
                         (i) => i.availability == status,
                       ))
                         GestureDetector(
-                          onSecondaryTap: work.busy ? null : () => onItem(item),
+                          onSecondaryTapUp: work.busy
+                              ? null
+                              : (details) =>
+                                    itemMenu(item, details.globalPosition),
+                          onLongPressStart: mobile && !work.busy
+                              ? (details) =>
+                                    itemMenu(item, details.globalPosition)
+                              : null,
                           child: CupertinoButton(
                             key: ValueKey('resource-${item.occurrenceKey}'),
-                            onLongPress: mobile && !work.busy
-                                ? () => onItem(item)
-                                : null,
                             padding: const EdgeInsets.all(7),
                             onPressed: work.busy
                                 ? null
@@ -284,19 +320,22 @@ class ResourceSidebar extends ConsumerWidget {
                                     ],
                                   ),
                                 ),
-                                CupertinoButton(
-                                  key: ValueKey(
-                                    'resource-more-${item.occurrenceKey}',
-                                  ),
-                                  padding: const EdgeInsets.only(left: 6),
-                                  minimumSize: const Size(28, 34),
-                                  onPressed: work.busy
-                                      ? null
-                                      : () => onItem(item),
-                                  child: Icon(
-                                    CupertinoIcons.ellipsis,
-                                    size: 18,
-                                    color: c.textSecondary,
+                                Builder(
+                                  builder: (anchor) => CupertinoButton(
+                                    key: ValueKey(
+                                      'resource-more-${item.occurrenceKey}',
+                                    ),
+                                    padding: const EdgeInsets.only(left: 6),
+                                    minimumSize: const Size(28, 34),
+                                    onPressed: work.busy
+                                        ? null
+                                        : () =>
+                                              itemMenu(item, anchorOf(anchor)),
+                                    child: Icon(
+                                      CupertinoIcons.ellipsis,
+                                      size: 18,
+                                      color: c.textSecondary,
+                                    ),
                                   ),
                                 ),
                               ],

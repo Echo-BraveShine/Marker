@@ -81,7 +81,7 @@ static void appearance_method_call(FlMethodChannel*, FlMethodCall* call,
 
 static void resource_method_call(FlMethodChannel*, FlMethodCall* call, gpointer user_data) {
   const gchar* method = fl_method_call_get_name(call);
-  if (g_strcmp0(method, "trash") != 0 && g_strcmp0(method, "reveal") != 0) {
+  if (g_strcmp0(method, "trash") != 0 && g_strcmp0(method, "reveal") != 0 && g_strcmp0(method, "openDirectory") != 0) {
     fl_method_call_respond_not_implemented(call, nullptr); return;
   }
   FlValue* arg = fl_method_call_get_args(call);
@@ -100,7 +100,8 @@ static void resource_method_call(FlMethodChannel*, FlMethodCall* call, gpointer 
     }, call);
   } else {
     g_autoptr(GFile) parent = g_file_get_parent(file);
-    g_autofree gchar* uri = parent ? g_file_get_uri(parent) : nullptr;
+    g_autofree gchar* uri = g_strcmp0(method, "openDirectory") == 0
+        ? g_file_get_uri(file) : (parent ? g_file_get_uri(parent) : nullptr);
     g_autoptr(GError) error = nullptr;
     if (uri && gtk_show_uri_on_window(GTK_WINDOW(user_data), uri, GDK_CURRENT_TIME, &error)) {
       fl_method_call_respond_success(call, nullptr, nullptr);
@@ -213,7 +214,7 @@ static void my_application_activate(GApplication* application) {
   GdkRGBA background_color;
   // Background defaults to black, override it here if necessary, e.g. #00000000
   // for transparent.
-  gdk_rgba_parse(&background_color, "#F5F5F7");
+  gdk_rgba_parse(&background_color, "rgba(0,0,0,0)");
   fl_view_set_background_color(view, &background_color);
   gtk_widget_show(GTK_WIDGET(view));
   gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(view));

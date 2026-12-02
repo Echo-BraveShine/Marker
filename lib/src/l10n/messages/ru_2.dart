@@ -48,7 +48,7 @@ const _ru2 = <AppMessage, String>{
       "Требуется доступ к папке. Разрешите доступ к этому расположению и повторите.",
   AppMessage.folderAccessPurpose:
       "Marker нужен доступ к этой папке, чтобы читать изображения или создавать ресурсы рядом с вашим документом. Разрешите доступ, чтобы продолжить, или отмените, чтобы остановить операцию.\n{p0}",
-  AppMessage.folderName: "Имя папки",
+  AppMessage.folderName: "Имя рабочей области",
   AppMessage.focusedMarkdown:
       "Сосредоточенная работа с Markdown и живой предпросмотр.",
   AppMessage.fontSize: "символы",

@@ -95,7 +95,7 @@ const _ptBR2 = <AppMessage, String>{
   AppMessage.organizeDocumentImages: "Organizar imagens do documento…",
   AppMessage.cleanUnusedResources: "Limpar recursos não utilizados…",
   AppMessage.allowFolderAccess: "Permitir acesso à pasta…",
-  AppMessage.newDocumentFolder: "Nova pasta de documento…",
+  AppMessage.newDocumentFolder: "Nova espaço de trabalho de documento…",
   AppMessage.renameDocument: "Renomear documento…",
   AppMessage.packageDocumentAndImages: "Empacotar documento e imagens…",
   AppMessage.organizeDocumentImages2: "Organizar imagens do documento",
@@ -128,11 +128,12 @@ const _ptBR2 = <AppMessage, String>{
   AppMessage.valueImagesMovedToTrashReferencedOrModifiedResourcesAreKept:
       "{p0} imagens movidas para a Lixeira. Recursos referenciados ou modificados são mantidos.",
   AppMessage.chooseLocation: "Escolher local",
-  AppMessage.newDocumentFolder2: "Nova pasta de documento",
-  AppMessage.folderName: "Nome da pasta",
-  AppMessage.enterAValidFolderName: "Digite um nome de pasta válido.",
+  AppMessage.newDocumentFolder2: "Nova espaço de trabalho de documento",
+  AppMessage.folderName: "Nome da espaço de trabalho",
+  AppMessage.enterAValidFolderName:
+      "Digite um nome de espaço de trabalho válido.",
   AppMessage.theFolderAlreadyExistsChooseAnotherName:
-      "A pasta já existe. Escolha outro nome.",
+      "A espaço de trabalho já existe. Escolha outro nome.",
   AppMessage.renameDocument2: "Renomear documento",
   AppMessage.documentName: "Nome do documento",
   AppMessage.invalidDocumentName: "Nome de documento inválido.",

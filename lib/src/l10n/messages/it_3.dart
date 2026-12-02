@@ -2,7 +2,7 @@ part of '../message_catalog.dart';
 
 const _it3 = <AppMessage, String>{
   AppMessage.renameDocumentResourcesDescription:
-      "Il contenuto attuale verrà salvato. Anche la cartella delle risorse e i riferimenti alle immagini in questo documento verranno rinominati. I riferimenti da altri documenti devono essere aggiornati separatamente.",
+      "Salva e rinomina il documento. La directory assets mantiene il suo nome; i riferimenti correlati vengono aggiornati.",
   AppMessage.rename2: "Rinomina",
   AppMessage.renamingDocument: "Rinomina del documento",
   AppMessage.packageDocumentAndImages2: "Pacchetta documento e immagini",

@@ -202,6 +202,15 @@ extension _ResourceInventoryOperations on DocumentResourceService {
         cancellation: cancellation,
         onProgress: onProgress,
       );
+      final extraIssues = await DocumentWorkspace.isManaged(sourcePath)
+          ? await _completeWorkspaceArchive(
+              text: text,
+              sourcePath: sourcePath,
+              targetPath: p.join(root.path, p.basename(sourcePath)),
+              token: cancellation ?? ResourceCancellation(),
+              allowIncomplete: allowIncomplete,
+            )
+          : <ResourceIssue>[];
       // Management records are portable but no unrelated/unused images are copied.
       cancellation?.check();
       await _resourceZip(stage.path, temporaryZip);
@@ -213,7 +222,7 @@ extension _ResourceInventoryOperations on DocumentResourceService {
         );
       }
       await File(temporaryZip).rename(zipPath);
-      return collected.issues;
+      return [...collected.issues, ...extraIssues];
     } finally {
       if (await File(temporaryZip).exists()) await File(temporaryZip).delete();
       if (await stage.exists()) await stage.delete(recursive: true);

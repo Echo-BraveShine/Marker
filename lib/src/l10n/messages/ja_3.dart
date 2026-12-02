@@ -2,7 +2,7 @@ part of '../message_catalog.dart';
 
 const _ja3 = <AppMessage, String>{
   AppMessage.renameDocumentResourcesDescription:
-      "現在の内容が保存されます。このドキュメントのアセットフォルダと画像参照も名前が変更されます。他のドキュメントからの参照は別途更新が必要です。",
+      "内容を保存して文書名を変更します。assets の名前は維持し、関連する文書の参照を更新します。",
   AppMessage.rename2: "名前を変更",
   AppMessage.renamingDocument: "ドキュメントの名前を変更中",
   AppMessage.packageDocumentAndImages2: "ドキュメントと画像をパッケージ化",

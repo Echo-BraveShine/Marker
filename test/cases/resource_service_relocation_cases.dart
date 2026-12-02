@@ -11,8 +11,7 @@ void _registerResourceServiceRelocationCases() {
       final text = imageMarkdown('a', image.reference);
       await File(document).writeAsString(text);
       final target = p.join(folder.path, 'new.md');
-      final conflict = Directory(p.join(folder.path, 'new.assets'));
-      await conflict.create();
+      await File(target).writeAsString('keep');
       await expectLater(
         service.renameDocument(
           sourcePath: document,
@@ -23,7 +22,7 @@ void _registerResourceServiceRelocationCases() {
       );
       expect(await File(document).readAsString(), text);
       expect(await File(image.path).exists(), isTrue);
-      expect(await File(target).exists(), isFalse);
+      expect(await File(target).readAsString(), 'keep');
     },
   );
   test(
@@ -44,17 +43,14 @@ void _registerResourceServiceRelocationCases() {
       );
       expect(await File(document).readAsString(), text);
       expect(await File(image.path).exists(), isTrue);
-      expect(
-        await Directory(p.join(folder.path, 'new.assets')).exists(),
-        isFalse,
-      );
+      expect(await Directory(p.join(folder.path, 'assets')).exists(), isTrue);
       expect((await service.scan(text, document)).items.single.managed, isTrue);
     },
   );
   test(
     'conventional untracked assets rename without creating a management record',
     () async {
-      final old = Directory(p.join(folder.path, '中文 文档.assets'));
+      final old = Directory(p.join(folder.path, 'assets'));
       await old.create();
       final image = File(p.join(old.path, '图 #%.png'));
       await image.writeAsBytes(png());
@@ -65,14 +61,14 @@ void _registerResourceServiceRelocationCases() {
         targetPath: target,
         text: text,
       );
-      expect(await old.exists(), isFalse);
+      expect(await old.exists(), isTrue);
       expect(
         (await service.scan(updated, target)).items.single.availability,
         ResourceAvailability.local,
       );
       expect(
         await File(
-          p.join(folder.path, '新名字.assets', '.marker-resources.json'),
+          p.join(folder.path, 'assets', '.marker-resources.json'),
         ).exists(),
         isFalse,
       );
@@ -186,17 +182,19 @@ void _registerResourceServiceRelocationCases() {
     },
   );
   test(
-    'unknown management records are preserved and new imports use another folder',
+    'unknown management records block import without creating alternate directories',
     () async {
       final assets = await service.resourceDirectory(document);
       await assets.create();
       final record = File(p.join(assets.path, '.marker-resources.json'));
       await record.writeAsString('{invalid');
-      final imported = await service.importImage(
-        document,
-        ResourceInput(name: 'a.png', bytes: png()),
+      await expectLater(
+        service.importImage(
+          document,
+          ResourceInput(name: 'a.png', bytes: png()),
+        ),
+        throwsA(isA<ResourceFailure>()),
       );
-      expect(p.dirname(imported.path), isNot(assets.path));
       expect(await record.readAsString(), '{invalid');
       await expectLater(
         service.importImage(
@@ -252,10 +250,7 @@ void _registerResourceServiceRelocationCases() {
         ),
         throwsA(isA<ResourceCancelled>()),
       );
-      expect(
-        await Directory(p.join(folder.path, '中文 文档.assets')).exists(),
-        isFalse,
-      );
+      expect(await Directory(p.join(folder.path, 'assets')).exists(), isFalse);
       expect(await File(document).readAsString(), 'original');
     },
   );
@@ -276,14 +271,12 @@ void _registerResourceServiceRelocationCases() {
       );
       expect(await File(target).exists(), isFalse);
       expect(
-        await File(
-          p.join(folder.path, 'copy.assets', 'user.txt'),
-        ).readAsString(),
+        await File(p.join(folder.path, 'assets', 'user.txt')).readAsString(),
         'keep',
       );
       expect(
         await Directory(
-          p.join(folder.path, 'copy.assets'),
+          p.join(folder.path, 'assets'),
         ).list().where((f) => f.path.endsWith('.png')).isEmpty,
         isTrue,
       );

@@ -50,7 +50,7 @@ const defaultMarkdown = r'''# Marker · 给灵感一个清晰的形状
 
 - 项目资料
   - 文档：`旅行计划.md`
-  - 图片：`旅行计划.assets/`
+  - 图片：`assets/`
 
 ## 02 · 让文字有层次
 
@@ -100,8 +100,8 @@ Setext 二级标题示例
 桌面端可以拖入图片，手机端可以从相册或相机选取。应用管理的图片使用相对路径，移动文档时应同时携带对应资源文件夹。下面只是路径写法示范，不会加载不存在的图片：
 
 ```markdown
-![界面截图](旅行计划.assets/screenshot.png)
-![带空格的文件](旅行计划.assets/my%20photo.png)
+![界面截图](assets/screenshot.png)
+![带空格的文件](assets/my%20photo.png)
 ```
 
 在手机上从其他应用选择“用 Marker 打开”可导入支持的文档；若文档包含本地图片，建议将 Markdown 与资源文件夹一起打包为 ZIP 再导入。外部来源的可用菜单由系统与来源应用决定。
@@ -115,7 +115,7 @@ Setext 二级标题示例
 下面是一段可复制的宽度写法：
 
 ```markdown
-![旅行封面](旅行计划.assets/cover.png "封面 [marker-width=640]")
+![旅行封面](assets/cover.png "封面 [marker-width=640]")
 ```
 
 `marker-width` 是 Marker 的宽度扩展，写在 Markdown 可选的图片标题中；其他编辑器仍可显示图片，但不一定采用该宽度。
@@ -139,7 +139,7 @@ String welcome(String name) {
 四个空格开头形成缩进代码块：
 
     note.md
-    note.assets/
+    assets/
         cover.png
 
 ## 05 · 把公式写进说明

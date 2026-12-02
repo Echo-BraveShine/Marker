@@ -34,7 +34,7 @@ const _zh3 = <AppMessage, String>{
   AppMessage.organizeDocumentImages: "整理文档图片…",
   AppMessage.cleanUnusedResources: "清理未使用资源…",
   AppMessage.allowFolderAccess: "授权资源目录…",
-  AppMessage.newDocumentFolder: "新建文档文件夹…",
+  AppMessage.newDocumentFolder: "新建文档工作区…",
   AppMessage.renameDocument: "重命名文档…",
   AppMessage.packageDocumentAndImages: "打包文档与图片…",
   AppMessage.organizeDocumentImages2: "整理文档图片",
@@ -65,10 +65,10 @@ const _zh3 = <AppMessage, String>{
   AppMessage.valueImagesMovedToTrashReferencedOrModifiedResourcesAreKept:
       "已将 {p0} 张图片移到废纸篓；仍被引用或已修改的资源会保留。",
   AppMessage.chooseLocation: "选择存放位置",
-  AppMessage.newDocumentFolder2: "新建文档文件夹",
-  AppMessage.folderName: "文件夹名称",
-  AppMessage.enterAValidFolderName: "请输入有效的文件夹名称。",
-  AppMessage.theFolderAlreadyExistsChooseAnotherName: "文件夹已存在，请使用其他名称。",
+  AppMessage.newDocumentFolder2: "新建文档工作区",
+  AppMessage.folderName: "工作区名称",
+  AppMessage.enterAValidFolderName: "请输入有效的工作区名称。",
+  AppMessage.theFolderAlreadyExistsChooseAnotherName: "工作区已存在，请使用其他名称。",
   AppMessage.renameDocument2: "重命名文档",
   AppMessage.documentName: "文档名称",
 };

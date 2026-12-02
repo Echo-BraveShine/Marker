@@ -1,6 +1,12 @@
 part of '../message_catalog.dart';
 
 const _zhWorkflowTools = <AppMessage, String>{
+  AppMessage.newWorkspaceFolder: "新建工作区",
+  AppMessage.refreshWorkspace: "刷新工作区",
+  AppMessage.closeWorkspace: "关闭工作区视图",
+
+  AppMessage.folderWorkspace: "工作区",
+  AppMessage.openFolderWorkspace: "打开工作区",
   AppMessage.writingMode: "写作模式",
   AppMessage.typewriterScroll: "打字机滚动",
   AppMessage.paragraphFocus: "段落聚焦",
@@ -18,6 +24,12 @@ const _zhWorkflowTools = <AppMessage, String>{
 };
 
 const _enWorkflowTools = <AppMessage, String>{
+  AppMessage.newWorkspaceFolder: "New workspace",
+  AppMessage.refreshWorkspace: "Refresh workspace",
+  AppMessage.closeWorkspace: "Close workspace view",
+
+  AppMessage.folderWorkspace: "Workspace",
+  AppMessage.openFolderWorkspace: "Open workspace",
   AppMessage.writingMode: "Writing mode",
   AppMessage.typewriterScroll: "Typewriter scrolling",
   AppMessage.paragraphFocus: "Paragraph focus",
@@ -36,6 +48,12 @@ const _enWorkflowTools = <AppMessage, String>{
 };
 
 const _zhHantWorkflowTools = <AppMessage, String>{
+  AppMessage.newWorkspaceFolder: "新增工作區",
+  AppMessage.refreshWorkspace: "重新整理工作區",
+  AppMessage.closeWorkspace: "關閉工作區檢視",
+
+  AppMessage.folderWorkspace: "所在工作區",
+  AppMessage.openFolderWorkspace: "開啟工作區",
   AppMessage.writingMode: "寫作模式",
   AppMessage.typewriterScroll: "打字機捲動",
   AppMessage.paragraphFocus: "段落聚焦",
@@ -53,6 +71,12 @@ const _zhHantWorkflowTools = <AppMessage, String>{
 };
 
 const _jaWorkflowTools = <AppMessage, String>{
+  AppMessage.newWorkspaceFolder: "新規ワークスペース",
+  AppMessage.refreshWorkspace: "ワークスペースを更新",
+  AppMessage.closeWorkspace: "ワークスペース表示を閉じる",
+
+  AppMessage.folderWorkspace: "ワークスペース",
+  AppMessage.openFolderWorkspace: "ワークスペースを開く",
   AppMessage.writingMode: "執筆モード",
   AppMessage.typewriterScroll: "タイプライタースクロール",
   AppMessage.paragraphFocus: "段落に集中",
@@ -70,6 +94,12 @@ const _jaWorkflowTools = <AppMessage, String>{
 };
 
 const _koWorkflowTools = <AppMessage, String>{
+  AppMessage.newWorkspaceFolder: "새 작업 공간",
+  AppMessage.refreshWorkspace: "작업 공간 새로 고침",
+  AppMessage.closeWorkspace: "작업 공간 보기 닫기",
+
+  AppMessage.folderWorkspace: "작업 공간",
+  AppMessage.openFolderWorkspace: "작업 공간 열기",
   AppMessage.writingMode: "집중 모드",
   AppMessage.typewriterScroll: "타자기 스크롤",
   AppMessage.paragraphFocus: "문단 집중",
@@ -87,6 +117,12 @@ const _koWorkflowTools = <AppMessage, String>{
 };
 
 const _deWorkflowTools = <AppMessage, String>{
+  AppMessage.newWorkspaceFolder: "Neuer Arbeitsbereich",
+  AppMessage.refreshWorkspace: "Arbeitsbereich aktualisieren",
+  AppMessage.closeWorkspace: "Arbeitsbereichansicht schließen",
+
+  AppMessage.folderWorkspace: "Arbeitsbereich",
+  AppMessage.openFolderWorkspace: "Arbeitsbereich öffnen",
   AppMessage.writingMode: "Schreibmodus",
   AppMessage.typewriterScroll: "Schreibmaschinen-Scrollen",
   AppMessage.paragraphFocus: "Absatzfokus",
@@ -105,6 +141,12 @@ const _deWorkflowTools = <AppMessage, String>{
 };
 
 const _frWorkflowTools = <AppMessage, String>{
+  AppMessage.newWorkspaceFolder: "Nouvel espace de travail",
+  AppMessage.refreshWorkspace: "Actualiser le espace de travail",
+  AppMessage.closeWorkspace: "Fermer la vue du espace de travail",
+
+  AppMessage.folderWorkspace: "Espace de travail",
+  AppMessage.openFolderWorkspace: "Ouvrir un espace de travail",
   AppMessage.writingMode: "Mode écriture",
   AppMessage.typewriterScroll: "Défilement machine à écrire",
   AppMessage.paragraphFocus: "Focus du paragraphe",
@@ -123,6 +165,12 @@ const _frWorkflowTools = <AppMessage, String>{
 };
 
 const _esWorkflowTools = <AppMessage, String>{
+  AppMessage.newWorkspaceFolder: "Nuevo espacio de trabajo",
+  AppMessage.refreshWorkspace: "Actualizar espacio de trabajo",
+  AppMessage.closeWorkspace: "Cerrar vista de espacio de trabajo",
+
+  AppMessage.folderWorkspace: "Espacio de trabajo",
+  AppMessage.openFolderWorkspace: "Abrir espacio de trabajo",
   AppMessage.writingMode: "Modo de escritura",
   AppMessage.typewriterScroll: "Desplazamiento de máquina",
   AppMessage.paragraphFocus: "Enfoque de párrafo",
@@ -141,6 +189,12 @@ const _esWorkflowTools = <AppMessage, String>{
 };
 
 const _ptBRWorkflowTools = <AppMessage, String>{
+  AppMessage.newWorkspaceFolder: "Novo espaço de trabalho",
+  AppMessage.refreshWorkspace: "Atualizar espaço de trabalho",
+  AppMessage.closeWorkspace: "Fechar visualização do espaço de trabalho",
+
+  AppMessage.folderWorkspace: "Espaço de trabalho",
+  AppMessage.openFolderWorkspace: "Abrir espaço de trabalho",
   AppMessage.writingMode: "Modo de escrita",
   AppMessage.typewriterScroll: "Rolagem de máquina de escrever",
   AppMessage.paragraphFocus: "Foco no parágrafo",
@@ -159,6 +213,12 @@ const _ptBRWorkflowTools = <AppMessage, String>{
 };
 
 const _itWorkflowTools = <AppMessage, String>{
+  AppMessage.newWorkspaceFolder: "Nuova area di lavoro",
+  AppMessage.refreshWorkspace: "Aggiorna area di lavoro",
+  AppMessage.closeWorkspace: "Chiudi vista area di lavoro",
+
+  AppMessage.folderWorkspace: "Area di lavoro",
+  AppMessage.openFolderWorkspace: "Apri area di lavoro",
   AppMessage.writingMode: "Modalità scrittura",
   AppMessage.typewriterScroll: "Scorrimento macchina da scrivere",
   AppMessage.paragraphFocus: "Focus sul paragrafo",
@@ -177,6 +237,12 @@ const _itWorkflowTools = <AppMessage, String>{
 };
 
 const _ruWorkflowTools = <AppMessage, String>{
+  AppMessage.newWorkspaceFolder: "Новая рабочая область",
+  AppMessage.refreshWorkspace: "Обновить рабочую область",
+  AppMessage.closeWorkspace: "Закрыть просмотр рабочей области",
+
+  AppMessage.folderWorkspace: "Рабочая область",
+  AppMessage.openFolderWorkspace: "Открыть рабочую область",
   AppMessage.writingMode: "Режим письма",
   AppMessage.typewriterScroll: "Прокрутка как на машинке",
   AppMessage.paragraphFocus: "Фокус на абзаце",
@@ -195,6 +261,12 @@ const _ruWorkflowTools = <AppMessage, String>{
 };
 
 const _trWorkflowTools = <AppMessage, String>{
+  AppMessage.newWorkspaceFolder: "Yeni çalışma alanı",
+  AppMessage.refreshWorkspace: "Çalışma alanıü yenile",
+  AppMessage.closeWorkspace: "Çalışma alanı görünümünü kapat",
+
+  AppMessage.folderWorkspace: "Çalışma alanı",
+  AppMessage.openFolderWorkspace: "Çalışma alanı aç",
   AppMessage.writingMode: "Yazma modu",
   AppMessage.typewriterScroll: "Daktilo kaydırması",
   AppMessage.paragraphFocus: "Paragraf odağı",
@@ -213,6 +285,12 @@ const _trWorkflowTools = <AppMessage, String>{
 };
 
 const _plWorkflowTools = <AppMessage, String>{
+  AppMessage.newWorkspaceFolder: "Nowy obszar roboczy",
+  AppMessage.refreshWorkspace: "Odśwież obszar roboczy",
+  AppMessage.closeWorkspace: "Zamknij widok obszaru roboczego",
+
+  AppMessage.folderWorkspace: "Obszar roboczy",
+  AppMessage.openFolderWorkspace: "Otwórz obszar roboczy",
   AppMessage.writingMode: "Tryb pisania",
   AppMessage.typewriterScroll: "Przewijanie maszynowe",
   AppMessage.paragraphFocus: "Skupienie na akapicie",
@@ -231,6 +309,12 @@ const _plWorkflowTools = <AppMessage, String>{
 };
 
 const _idWorkflowTools = <AppMessage, String>{
+  AppMessage.newWorkspaceFolder: "Ruang kerja baru",
+  AppMessage.refreshWorkspace: "Segarkan ruang kerja",
+  AppMessage.closeWorkspace: "Tutup tampilan ruang kerja",
+
+  AppMessage.folderWorkspace: "Ruang kerja",
+  AppMessage.openFolderWorkspace: "Buka ruang kerja",
   AppMessage.writingMode: "Mode menulis",
   AppMessage.typewriterScroll: "Gulir mesin tik",
   AppMessage.paragraphFocus: "Fokus paragraf",

@@ -42,7 +42,7 @@ const _ru4 = <AppMessage, String>{
   AppMessage.theFileOrFolderIsMissingMovedOrNotDownloadedLocally:
       "Файл или папка отсутствует, перемещены или не загружены локально.",
   AppMessage.theFolderAlreadyExistsChooseAnotherName:
-      "Папка уже существует. Выберите другое имя.",
+      "Рабочая область уже существует. Выберите другое имя.",
   AppMessage.theOutputAlreadyExistsSelectValueDirectlyInTheSaveDialog:
       "Результат уже существует. Выберите {p0} непосредственно в диалоге сохранения.",
   AppMessage.theResourceDirectoryIsNotARegularDirectory:

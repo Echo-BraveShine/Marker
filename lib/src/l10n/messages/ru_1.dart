@@ -138,7 +138,7 @@ const _ru1 = <AppMessage, String>{
   AppMessage.enjoyMarkerSupportItsContinuedDevelopment:
       "Нравится Marker? Поддержите его дальнейшую разработку.",
   AppMessage.enterAFileNameWithoutSlashes: "Введите имя файла без косых черт.",
-  AppMessage.enterAValidFolderName: "Введите корректное имя папки.",
+  AppMessage.enterAValidFolderName: "Введите корректное имя рабочей области.",
   AppMessage.enterAValidHTTPOrHTTPSImageURL:
       "Введите корректный URL изображения HTTP или HTTPS.",
   AppMessage.entityRelationship: "Диаграмма сущностей и связей",

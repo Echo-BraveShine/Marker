@@ -96,6 +96,14 @@ class MainFlutterWindow: NSWindow {
             result(selected.path)
           } catch { result(FlutterError(code: "directory-access", message: error.localizedDescription, details: nil)) }
         }
+      case "openDirectory":
+        var isDirectory: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory), isDirectory.boolValue else {
+          result(FlutterError(code: "invalid-directory", message: "Directory does not exist", details: path)); return
+        }
+        // Open the directory itself; revealing it selects it in its parent.
+        if NSWorkspace.shared.open(url) { result(nil) }
+        else { result(FlutterError(code: "open-directory-failed", message: "Cannot open directory in Finder", details: path)) }
       case "reveal":
         NSWorkspace.shared.activateFileViewerSelecting([url]); result(nil)
       case "trash":

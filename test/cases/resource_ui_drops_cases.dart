@@ -58,10 +58,10 @@ void _registerResourceUiDropsCases() {
       await ioFrames(
         tester,
         () =>
-            editor(tester).controller!.text.contains('.assets/') &&
+            editor(tester).controller!.text.contains('assets/') &&
             !editor(tester).readOnly,
       );
-      expect(editor(tester).controller!.text, contains('.assets/'));
+      expect(editor(tester).controller!.text, contains('assets/'));
       expect(
         calls,
         containsAllInOrder([
@@ -168,10 +168,10 @@ void _registerResourceUiDropsCases() {
       await ioFrames(
         tester,
         () =>
-            editor(tester).controller!.text.contains('.assets/') &&
+            editor(tester).controller!.text.contains('assets/') &&
             !editor(tester).readOnly,
       );
-      expect(editor(tester).controller!.text, contains('.assets/'));
+      expect(editor(tester).controller!.text, contains('assets/'));
       expect(editor(tester).controller!.text, contains('%23%25'));
       await tester.tap(find.byIcon(CupertinoIcons.photo_on_rectangle));
       await ioFrames(tester);
@@ -271,9 +271,7 @@ void _registerResourceUiDropsCases() {
         'stopAccessingSecurityScopedResource',
       ]);
       expect(
-        await tester.runAsync(
-          () => Directory('${root.path}/文档.assets').exists(),
-        ),
+        await tester.runAsync(() => Directory('${root.path}/assets').exists()),
         isFalse,
       );
       expect(find.text('处理结果'), findsNothing);
@@ -330,13 +328,13 @@ void _registerResourceUiDropsCases() {
       await ioFrames(
         tester,
         () =>
-            editor(tester).controller!.text.contains('.assets/') &&
+            editor(tester).controller!.text.contains('assets/') &&
             !editor(tester).readOnly,
       );
       expect(grants, [sourceFolder.path, root.path]);
       expect(
         editor(tester).controller!.text,
-        contains('.assets/'),
+        contains('assets/'),
         reason: tester
             .widgetList<Text>(find.byType(Text))
             .map((widget) => widget.data)

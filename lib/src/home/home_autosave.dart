@@ -2,7 +2,7 @@ part of '../../main.dart';
 
 extension _HomeAutosave on _MarkerHomeState {
   Future<void> _flushAutosave({bool force = false}) async {
-    if (!mounted || _restoring) return;
+    if (!mounted || _restoring || ref.read(resourceUiProvider).busy) return;
     _snapshot();
     await ref.read(autosaveProvider.notifier).flush(force: force);
     if (mounted) await _syncDeletedDocuments(duringSave: true);

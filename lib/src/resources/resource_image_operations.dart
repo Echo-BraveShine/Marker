@@ -83,55 +83,34 @@ extension _ResourceImageOperations on DocumentResourceService {
   Future<Directory> _serviceResourceDirectory(String documentPath) async {
     final key = p.absolute(documentPath);
     final stat = await File(documentPath).stat();
-    final cached = _directoryCache[key];
-    if (cached != null &&
-        cached.modified == stat.modified.microsecondsSinceEpoch &&
-        cached.size == stat.size) {
-      await _plainDirectory(cached.directory);
-      final record = await _readManifest(cached.directory);
-      if (!await cached.directory.exists() ||
-          record?['owner'] == p.basename(documentPath)) {
-        return cached.directory;
+    if (await DocumentWorkspace.isManaged(documentPath)) {
+      final directory = Directory(p.join(p.dirname(documentPath), 'assets'));
+      await _plainDirectory(directory);
+      final record = await _readManifest(directory);
+      if (await directory.exists() &&
+          record?['owner'] != p.basename(documentPath) &&
+          !(await directory.list(followLinks: false).isEmpty)) {
+        throw const ResourceFailure.localized(
+          AppMessage.theResourceDirectoryIsNotARegularDirectory,
+        );
       }
-    }
-    final parent = p.dirname(p.absolute(documentPath));
-    // A renamed document or an overwritten standalone copy may already refer
-    // to an owned directory whose name differs from its current stem.
-    try {
-      final saved = await File(documentPath).readAsString();
-      for (final image in (await parseResourceReferencesAsync(saved)).images) {
-        final uri = resolveResourceUri(image.source, documentPath);
-        if (uri.scheme != 'file') continue;
-        final directory = File.fromUri(uri).parent;
-        if (!p.equals(p.dirname(directory.absolute.path), parent)) continue;
-        await _plainDirectory(directory);
-        final record = await _readManifest(directory);
-        if (record?['owner'] == p.basename(documentPath)) {
-          return _rememberDirectory(key, stat, directory);
-        }
-      }
-    } catch (_) {
-      /* Missing documents have no prior resource location. */
+      return _rememberDirectory(key, stat, directory);
     }
 
-    for (var i = 1; i < 10000; i++) {
-      final candidate = Directory(
-        p.join(parent, '${_stem(documentPath)}.assets${i == 1 ? '' : '-$i'}'),
-      );
-      await _plainDirectory(candidate);
-      if (!await candidate.exists()) {
-        return _rememberDirectory(key, stat, candidate);
-      }
-      final record = await _readManifest(candidate);
-      if ((record == null &&
-              !await File(p.join(candidate.path, _manifestName)).exists()) ||
-          record?['owner'] == p.basename(documentPath)) {
-        return _rememberDirectory(key, stat, candidate);
+    final directory = Directory(
+      p.join(p.dirname(p.absolute(documentPath)), 'assets'),
+    );
+    await _plainDirectory(directory);
+    if (await directory.exists()) {
+      final record = await _readManifest(directory);
+      if (record?['owner'] != p.basename(documentPath) &&
+          !(await directory.list(followLinks: false).isEmpty)) {
+        throw const ResourceFailure.localized(
+          AppMessage.theResourceDirectoryIsNotARegularDirectory,
+        );
       }
     }
-    throw const ResourceFailure.localized(
-      AppMessage.noAvailableResourceDirectoryName,
-    );
+    return _rememberDirectory(key, stat, directory);
   }
 
   Future<File> _uniqueFile(Directory directory, String name) async {

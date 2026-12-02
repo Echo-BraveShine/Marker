@@ -9,6 +9,7 @@ class MarkerHome extends ConsumerStatefulWidget {
 class _MarkerHomeState extends ConsumerState<MarkerHome>
     with WindowListener, WidgetsBindingObserver {
   final _drafts = DraftStore();
+  final _documentsScroll = ScrollController();
 
   Timer? _draftTimer;
 
@@ -356,6 +357,7 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
     } finally {
       _switchingDocument = false;
     }
+    _revealSelectedDocument();
     if (desktopWindow) windowManager.setTitle(_name);
   }
 
@@ -367,8 +369,12 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) =>
-      _handleAutosaveLifecycle(state);
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.invalidate(folderEntriesProvider);
+    }
+    _handleAutosaveLifecycle(state);
+  }
 
   @override
   void onWindowClose() {
@@ -476,6 +482,7 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
     _toastTimer?.cancel();
     _toastEntry?.remove();
     _toastEntry?.dispose();
+    _documentsScroll.dispose();
     _controller.dispose();
     _focus.dispose();
     _workbenchFocus.dispose();

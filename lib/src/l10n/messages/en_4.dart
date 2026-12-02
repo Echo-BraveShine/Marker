@@ -4,7 +4,7 @@ const _en4 = <AppMessage, String>{
   AppMessage.invalidDocumentName: "Invalid document name.",
   AppMessage.saveAndRename: "Save and rename?",
   AppMessage.renameDocumentResourcesDescription:
-      "Current content will be saved. The asset folder and image references in this document will also be renamed. References from other documents need updating separately.",
+      "Save the current content and rename the document. The assets directory keeps its name; related document references are updated.",
   AppMessage.rename2: "Rename",
   AppMessage.renamingDocument: "Renaming document",
   AppMessage.packageDocumentAndImages2: "Package document and images",

@@ -1,3 +1,5 @@
+import '../folders/folder_links.dart';
+import '../folders/document_workspace.dart';
 import '../l10n/message_catalog.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -13,6 +15,7 @@ import 'resource_references.dart';
 part 'resource_image_operations.dart';
 part 'resource_document_operations.dart';
 part 'resource_inventory_operations.dart';
+part 'resource_archive_operations.dart';
 
 const resourceImageExtensions = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp'];
 const _manifestName = '.marker-resources.json';

@@ -2,7 +2,7 @@ part of '../message_catalog.dart';
 
 const _tr3 = <AppMessage, String>{
   AppMessage.renameDocumentResourcesDescription:
-      "Geçerli içerik kaydedilecek. Varlık klasörü ve bu belgedeki görsel başvuruları da yeniden adlandırılacak. Diğer belgelerden gelen başvuruların ayrıca güncellenmesi gerekir.",
+      "İçeriği kaydedip belgeyi yeniden adlandırın. assets dizininin adı korunur; ilgili başvurular güncellenir.",
   AppMessage.rename2: "Yeniden adlandır",
   AppMessage.renamingDocument: "Belge yeniden adlandırılıyor",
   AppMessage.packageDocumentAndImages2: "Belgeyi ve görselleri paketle",

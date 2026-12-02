@@ -1,3 +1,4 @@
+import '../providers/sidebar_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:markdown/markdown.dart' as md;
 import '../providers/editor_provider.dart';
@@ -66,8 +67,14 @@ final outlineVisibleProvider = NotifierProvider<OutlineVisibility, bool>(
 
 class OutlineVisibility extends Notifier<bool> {
   @override
-  bool build() => false;
-  void set(bool visible) => state = visible;
+  bool build() => ref.watch(sidebarSectionProvider) == SidebarSection.outline;
+  void set(bool visible) {
+    if (visible) {
+      ref.read(sidebarSectionProvider.notifier).select(SidebarSection.outline);
+    } else if (ref.read(sidebarSectionProvider) == SidebarSection.outline) {
+      ref.read(sidebarSectionProvider.notifier).select(SidebarSection.files);
+    }
+  }
 }
 
 /// null follows the caret; a value follows the pane most recently scrolled.

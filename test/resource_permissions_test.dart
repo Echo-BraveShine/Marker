@@ -24,6 +24,31 @@ void main() {
     expect((calls.last.arguments as Map)['prompt'], 'Allow folder access');
   });
 
+  test(
+    'workspace picker uses opening copy and returns the selected directory',
+    () async {
+      final calls = <MethodCall>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(ResourcePlatform.channel, (call) async {
+            calls.add(call);
+            return '/selected-workspace';
+          });
+      expect(
+        await ResourcePlatform().authorizeDirectory(
+          '/initial',
+          chinese: true,
+          forWorkspace: true,
+        ),
+        '/selected-workspace',
+      );
+      final context = calls.single.arguments as Map;
+      expect(context['title'], '打开工作区');
+      expect(context['prompt'], '打开工作区');
+      expect(context['message'], isEmpty);
+      expect(context['path'], '/initial');
+    },
+  );
+
   test('cancelling access does not retry the legacy panel', () async {
     final calls = <MethodCall>[];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger

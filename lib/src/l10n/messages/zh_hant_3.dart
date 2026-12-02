@@ -2,7 +2,7 @@ part of '../message_catalog.dart';
 
 const _zhHant3 = <AppMessage, String>{
   AppMessage.renameDocumentResourcesDescription:
-      "將儲存目前內容並重新命名文件。同時重新命名資源目錄並更新本文中的圖片參照。其他文件如參照此資源目錄，需要同步修改。",
+      "儲存目前內容並重新命名文件。資源目錄維持 assets，相關文件參照同步更新。",
   AppMessage.rename2: "重新命名",
   AppMessage.renamingDocument: "重新命名文件",
   AppMessage.packageDocumentAndImages2: "封裝文件與圖片",

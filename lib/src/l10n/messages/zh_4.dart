@@ -4,7 +4,7 @@ const _zh4 = <AppMessage, String>{
   AppMessage.invalidDocumentName: "文档名称无效。",
   AppMessage.saveAndRename: "保存并重命名？",
   AppMessage.renameDocumentResourcesDescription:
-      "将保存当前内容并重命名文档。同时重命名资源目录并更新本文中的图片引用。其他文档如引用此资源目录，需要同步修改。",
+      "保存当前内容并重命名文档。资源目录保持为 assets，相关文档引用同步更新。",
   AppMessage.rename2: "重命名",
   AppMessage.renamingDocument: "重命名文档",
   AppMessage.packageDocumentAndImages2: "打包文档与图片",
