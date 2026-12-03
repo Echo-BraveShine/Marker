@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +8,8 @@ import 'package:marker/main.dart';
 import 'package:marker/src/folders/folder_provider.dart';
 import 'package:marker/src/l10n/app_localizations.dart';
 import 'package:marker/src/providers/workspace_provider.dart';
+import 'package:marker/src/providers/editor_provider.dart';
+import 'package:marker/src/resources/resource_service.dart';
 import 'package:marker/src/resources/resource_provider.dart';
 import 'package:marker/src/resources/resource_text_dialog.dart';
 import 'package:marker/src/widgets/markdown_extensions.dart';
@@ -24,23 +27,43 @@ class _Trash extends ResourcePlatform {
   }
 }
 
-Future<void> frames(WidgetTester tester, [int count = 35]) async {
-  for (var i = 0; i < count; i++) {
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 10)),
-    );
-    await tester.pump(const Duration(milliseconds: 30));
+class _DeferredWrites extends DocumentResourceService {
+  final release = Completer<void>();
+  bool started = false;
+  @override
+  Future<void> updateExistingDocument(
+    File file,
+    String text,
+    String expected,
+  ) async {
+    started = true;
+    await release.future;
+    await super.updateExistingDocument(file, text, expected);
   }
 }
 
-Future<void> until(WidgetTester tester, Finder finder) async {
-  for (var i = 0; i < 200 && finder.evaluate().isEmpty; i++) {
-    await frames(tester, 1);
+Future<void> waitFor(
+  WidgetTester tester,
+  bool Function() ready, {
+  required String description,
+  String Function()? diagnostics,
+}) async {
+  final elapsed = Stopwatch()..start();
+  while (!ready() && elapsed.elapsed < const Duration(seconds: 20)) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
   }
-  expect(finder, findsOneWidget);
-  await frames(tester);
+  expect(ready(), isTrue, reason: '$description; ${diagnostics?.call() ?? ""}');
   await tester.pumpAndSettle();
 }
+
+Future<void> until(WidgetTester tester, Finder finder) => waitFor(
+  tester,
+  () => finder.evaluate().isNotEmpty,
+  description: 'Waiting for $finder',
+);
 
 void main() {
   testWidgets(
@@ -57,7 +80,7 @@ void main() {
         await Directory(p.join(notes, 'assets')).create(recursive: true);
         await Directory(archive).create();
         await File(
-          p.join(notes, 'assets/photo.png'),
+          p.join(notes, 'assets', 'photo.png'),
         ).writeAsString('preserved resource');
         await File(p.join(notes, 'a.md')).writeAsString('[home](../index.md)');
         await File(index).writeAsString('[note](notes/a.md)');
@@ -72,9 +95,19 @@ void main() {
       SharedPreferences.setMockInitialValues({
         'folderWorkspaceRoot': root.path,
       });
+      final delayed = defaultTargetPlatform == TargetPlatform.linux
+          ? _DeferredWrites()
+          : null;
+      addTearDown(() {
+        if (delayed != null && !delayed.release.isCompleted) {
+          delayed.release.complete();
+        }
+      });
       final container = ProviderContainer(
         overrides: [
           resourcePlatformProvider.overrideWithValue(_Trash()),
+          if (delayed != null)
+            resourceServiceProvider.overrideWithValue(delayed),
           mermaidPreviewEnabledProvider.overrideWithValue(false),
           folderEntriesProvider.overrideWith(
             (ref, path) async => Directory(path).listSync(followLinks: false),
@@ -94,13 +127,29 @@ void main() {
         tester.element(find.byKey(const Key('document-sidebar'))),
       );
       await tester.tap(find.byKey(ValueKey('workspace-entry:$index')));
-      await frames(tester);
+      await waitFor(
+        tester,
+        () =>
+            container.read(workspaceProvider.notifier).active?.path == index &&
+            !container.read(editorProvider).busy,
+        description: 'Index document opened',
+      );
       await tester.tap(find.byKey(ValueKey('workspace-entry:$notes')));
-      await frames(tester);
+      await until(
+        tester,
+        find.byKey(ValueKey('workspace-entry:${p.join(notes, 'a.md')}')),
+      );
       await tester.tap(
         find.byKey(ValueKey('workspace-entry:${p.join(notes, 'a.md')}')),
       );
-      await frames(tester);
+      await waitFor(
+        tester,
+        () =>
+            container.read(workspaceProvider.notifier).active?.path ==
+                p.join(notes, 'a.md') &&
+            !container.read(editorProvider).busy,
+        description: 'Source document opened',
+      );
       final movedId = container.read(workspaceProvider).activeId!;
       await tester.tap(
         find.byKey(ValueKey('workspace-menu:${p.join(notes, 'a.md')}')),
@@ -115,22 +164,34 @@ void main() {
       await tester.tap(find.text(l10n.message(AppMessage.continueText)));
       await until(tester, find.byKey(const Key('folder-change-confirmation')));
       await tester.tap(find.text(l10n.message(AppMessage.continueText)));
-      await frames(tester, 60);
-      final renamed = p.join(notes, 'renamed.md');
-      for (
-        var i = 0;
-        i < 250 &&
-            container
-                    .read(workspaceProvider)
-                    .documents
-                    .firstWhere((d) => d.id == movedId)
-                    .path !=
-                renamed;
-        i++
-      ) {
-        await frames(tester, 1);
+      if (delayed != null) {
+        await waitFor(
+          tester,
+          () => delayed.started,
+          description: 'Rename reached deferred disk write',
+        );
+        expect(
+          container.read(workspaceProvider.notifier).active?.path,
+          p.join(notes, 'a.md'),
+        );
+        delayed.release.complete();
       }
-      await frames(tester);
+      final renamed = p.join(notes, 'renamed.md');
+      await waitFor(
+        tester,
+        () =>
+            container
+                .read(workspaceProvider)
+                .documents
+                .any((d) => d.id == movedId && d.path == renamed) &&
+            !container.read(resourceUiProvider).busy &&
+            !container.read(editorProvider).busy,
+        description: 'Rename and persistence completed',
+        diagnostics: () =>
+            '${container.read(workspaceProvider).documents.map((d) => d.path).toList()}; '
+            '${container.read(resourceUiProvider)}; '
+            '${tester.widgetList<Text>(find.byType(Text)).map((t) => t.data).whereType<String>().join(" | ")}',
+      );
 
       expect(
         container
@@ -146,7 +207,7 @@ void main() {
       );
       expect(
         await tester.runAsync(
-          () => File(p.join(notes, 'assets/photo.png')).readAsString(),
+          () => File(p.join(notes, 'assets', 'photo.png')).readAsString(),
         ),
         'preserved resource',
       );
