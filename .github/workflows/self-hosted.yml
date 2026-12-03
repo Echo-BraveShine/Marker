@@ -82,6 +82,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: inputs.package
         with:
+          retention-days: 1
           name: Marker-parallels-windows-x64
           path: dist/*
           if-no-files-found: error
@@ -140,6 +141,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: inputs.package
         with:
+          retention-days: 1
           name: Marker-parallels-linux-arm64
           path: dist/*
           if-no-files-found: error

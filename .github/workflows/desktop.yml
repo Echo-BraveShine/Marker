@@ -83,6 +83,7 @@ jobs:
         if: failure() && matrix.target == 'windows'
         uses: actions/upload-artifact@v7
         with:
+          retention-days: 3
           name: windows-drop-diagnostics
           path: ${{ runner.temp }}/marker-windows-drop/
           if-no-files-found: ignore
@@ -104,6 +105,7 @@ jobs:
         if: failure() && matrix.target == 'linux'
         uses: actions/upload-artifact@v7
         with:
+          retention-days: 3
           name: linux-mermaid-diagnostics
           path: ${{ runner.temp }}/marker-mermaid/rendered/
           if-no-files-found: ignore

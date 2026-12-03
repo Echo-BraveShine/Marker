@@ -1,0 +1,38 @@
+name: Preserve latest successful build
+
+on:
+  workflow_run:
+    workflows: [Release, Windows Store MSIX, Ubuntu Snap Store, Parallels self-hosted build]
+    types: [completed]
+
+permissions:
+  contents: read
+
+# Different build kinds are independent. Serialize replacements for each kind.
+concurrency:
+  group: latest-build-${{ github.event.workflow_run.workflow_id }}
+  cancel-in-progress: false
+
+jobs:
+  preserve:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      # Run trusted default-branch tooling, never code downloaded from artifacts.
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Verify, preserve and replace previous successful build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/retain_latest_build.py

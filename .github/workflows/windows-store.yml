@@ -71,15 +71,15 @@ jobs:
           } | ConvertTo-Json | Set-Content -Encoding utf8 dist/windows-store/build-info.json
       - uses: actions/upload-artifact@v6
         with:
+          retention-days: 1
           name: Marker-Microsoft-Store-x64-${{ steps.version.outputs.store_version }}
           path: dist/windows-store/
           if-no-files-found: error
-          retention-days: 30
       - name: Submission instructions
         run: |
           @'
           ## Microsoft Store package
-          Download the workflow artifact and upload the .msix in Partner Center.
+          Download the latest windows-store build from Releases, extract the ZIP and upload the .msix in Partner Center.
           Store ID: 9MZ7T2N8TWM4. No submission or publication was performed.
           Store distribution signing is handled by Microsoft; this artifact is unsigned.
           Complete listing/privacy/age-rating information and WACK validation before submission.

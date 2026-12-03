@@ -23,6 +23,7 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
+          retention-days: 1
           path: website
       - uses: actions/deploy-pages@v4
         id: deploy
