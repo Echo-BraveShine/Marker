@@ -16,18 +16,23 @@ extension _HomeView on _MarkerHomeState {
     final lineIndex = _lineIndex.lineAt(offset);
     final line = lineIndex + 1;
     final column = offset - _lineIndex.start(lineIndex) + 1;
-    Widget button(IconData icon, String label, VoidCallback action) => Tooltip(
-      message: label,
-      child: SizedBox(
-        width: 34,
-        height: 28,
-        child: CupertinoButton(
-          padding: EdgeInsets.zero,
-          minimumSize: Size.zero,
-          onPressed: _busy ? null : action,
-          child: Icon(icon, size: 16, color: c.textSecondary),
-        ),
-      ),
+    Widget button(
+      IconData icon,
+      String label,
+      VoidCallback action, {
+      bool selected = false,
+    }) => MarkerToolbarButton(
+      label: label,
+      selected: selected,
+      onPressed:
+          _busy ||
+              _restoring ||
+              (icon == CupertinoIcons.arrow_uturn_left &&
+                  !_undo.value.canUndo) ||
+              (icon == CupertinoIcons.arrow_uturn_right && !_undo.value.canRedo)
+          ? null
+          : action,
+      child: Icon(icon),
     );
     _controller.searchQuery = editorState.searchVisible
         ? editorState.searchQuery
@@ -45,19 +50,12 @@ extension _HomeView on _MarkerHomeState {
       String label,
       VoidCallback action, {
       Key? key,
-    }) => Tooltip(
-      message: label,
-      child: SizedBox(
-        width: double.infinity,
-        height: 28,
-        child: CupertinoButton(
-          key: key,
-          padding: EdgeInsets.zero,
-          minimumSize: Size.zero,
-          onPressed: _busy || _restoring ? null : action,
-          child: icon,
-        ),
-      ),
+    }) => MarkerToolbarButton(
+      key: key,
+      label: label,
+      width: double.infinity,
+      onPressed: _busy || _restoring ? null : action,
+      child: icon,
     );
     final editorStyle = TextStyle(
       fontFamily: MarkerFonts.monospace,
@@ -141,8 +139,9 @@ extension _HomeView on _MarkerHomeState {
         child: _editorSurface(rawEditor, c, writing: writing.writing),
       ),
     );
+    final previewText = ref.watch(previewRenderProvider);
     final previewSignature = (
-      _controller.text,
+      previewText,
       _path,
       _serif,
       _imageEpoch,
@@ -150,20 +149,24 @@ extension _HomeView on _MarkerHomeState {
       Localizations.localeOf(context),
       ref.watch(mermaidPreviewEnabledProvider),
     );
-    if (_previewSignature != previewSignature) {
+    if (_mode != 0 && _previewSignature != previewSignature) {
       _previewSignature = previewSignature;
-      _previewCache = _buildPreview(c: c, context: context);
+      _previewCache = _buildPreview(
+        c: c,
+        context: context,
+        source: previewText,
+      );
     }
     final preview = Padding(
       padding: EdgeInsets.only(
         right: _isMobile ? MobileCutoutArea.insetsOf(context).right : 0,
       ),
       child: MermaidPreload(
-        source: _controller.text,
+        source: previewText,
         dark: Theme.of(context).brightness == Brightness.dark,
         enabled: _mode != 0 && ref.watch(mermaidPreviewEnabledProvider),
         controllers: [_editorScroll, _previewScroll],
-        child: _previewCache!,
+        child: _previewCache ?? const SizedBox.shrink(),
       ),
     );
     return CallbackShortcuts(
@@ -243,11 +246,14 @@ extension _HomeView on _MarkerHomeState {
                                 if (writing.writing)
                                   _writingBar(c)
                                 else
-                                  _buildToolbar(
-                                    c: c,
-                                    button: button,
-                                    syntaxControl: syntaxControl,
-                                    commandByLabel: commandByLabel,
+                                  ListenableBuilder(
+                                    listenable: _undo,
+                                    builder: (context, _) => _buildToolbar(
+                                      c: c,
+                                      button: button,
+                                      syntaxControl: syntaxControl,
+                                      commandByLabel: commandByLabel,
+                                    ),
                                   ),
                                 if (ref.watch(editorProvider).searchVisible)
                                   EditorSearchBar(
@@ -417,26 +423,23 @@ extension _HomeView on _MarkerHomeState {
                                         const SizedBox(width: 8),
                                         Flexible(
                                           flex: 3,
-                                          child: CupertinoButton(
+                                          child: MarkerSaveStatus(
                                             key: const Key('save-status'),
-                                            minimumSize: Size.zero,
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 8,
-                                            ),
+                                            label: _saveStatusText(),
+                                            status:
+                                                ref.watch(
+                                                  autosaveProvider,
+                                                )[workspace.activeId] ??
+                                                (_path == null
+                                                    ? null
+                                                    : _dirty
+                                                    ? SaveStatus.pending
+                                                    : SaveStatus.saved),
                                             onPressed: _busy
                                                 ? null
                                                 : () => _action(() async {
                                                     await _save();
                                                   }),
-                                            child: Text(
-                                              _saveStatusText(),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                fontSize: 11,
-                                                color: c.textSecondary,
-                                              ),
-                                            ),
                                           ),
                                         ),
                                         Expanded(

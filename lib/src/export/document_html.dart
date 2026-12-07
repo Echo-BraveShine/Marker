@@ -1,3 +1,4 @@
+import '../outline/heading_anchors.dart';
 import '../l10n/message_catalog.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -32,6 +33,7 @@ ExportMarkup parseExportMarkup(String source) {
   );
   final images = <String>[];
   final links = <String>[];
+  final headingIds = <String>{};
   String render(md.Node node) {
     if (node is md.Text) return _escape.convert(node.textContent);
     if (node is! md.Element) return '';
@@ -87,9 +89,17 @@ ExportMarkup parseExportMarkup(String source) {
       return content;
     }
     final attributes = <String>[];
+    if (RegExp(r'^h[1-6]$').hasMatch(tag)) {
+      final base = headingSlug(node.textContent);
+      var id = base, suffix = 0;
+      while (!headingIds.add(id)) {
+        id = '$base-${++suffix}';
+      }
+      attributes.add('id="${_attribute.convert(id)}"');
+    }
     for (final entry in node.attributes.entries) {
       final name = entry.key, value = entry.value;
-      if (name == 'id' ||
+      if (name == 'id' && !RegExp(r'^h[1-6]$').hasMatch(tag) ||
           name == 'title' ||
           name == 'class' ||
           name == 'start' && int.tryParse(value) != null ||

@@ -39,7 +39,7 @@ A --> B
 
 [^1]: 注释
 ''');
-      expect(result.body, contains('<h1>标题</h1>'));
+      expect(result.body, contains('<h1 id="标题">标题</h1>'));
       expect(result.body, contains('<strong>加粗</strong>'));
       expect(result.body, isNot(contains('<script>')));
       expect(result.body, isNot(contains('href="javascript:')));

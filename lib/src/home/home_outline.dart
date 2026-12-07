@@ -42,6 +42,7 @@ extension _HomeOutline on _MarkerHomeState {
 
   void _selectHeading(OutlineHeading heading) {
     if (_busy) return;
+    _previewRender.request(_controller.text, immediate: true);
     final serial = ++_outlineNavigationSerial;
     _outlineNavigating = true;
     ref.read(outlineViewportOffsetProvider.notifier).set(null);

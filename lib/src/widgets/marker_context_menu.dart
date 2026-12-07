@@ -6,6 +6,8 @@ import '../l10n/message_catalog.dart';
 import '../theme/marker_colors.dart';
 import '../theme/marker_fonts.dart';
 import 'marker_floating_surface.dart';
+import 'marker_hover_surface.dart';
+import 'package:flutter/foundation.dart';
 
 /// A menu anchored in root-overlay coordinates, including scaled mobile views.
 Future<String?> showMarkerContextMenu({
@@ -45,7 +47,17 @@ Future<String?> showMarkerContextMenu({
           math.max(1.0, constraints.maxWidth - left - right),
         );
         final available = math.max(1.0, constraints.maxHeight - top - bottom);
-        final height = math.min(available, entries.length * 44.0 + 12);
+        final mobile =
+            defaultTargetPlatform == TargetPlatform.iOS ||
+            defaultTargetPlatform == TargetPlatform.android;
+        final rowHeight = mobile ? 44.0 : 34.0;
+        final separators = entries
+            .where((e) => e.$1 == 'delete' && entries.indexOf(e) > 0)
+            .length;
+        final height = math.min(
+          available,
+          entries.length * rowHeight + 12 + separators * 9,
+        );
         final x = anchor.dx.clamp(
           left,
           math.max(left, constraints.maxWidth - right - width),
@@ -80,51 +92,68 @@ Future<String?> showMarkerContextMenu({
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          for (final entry in entries)
-                            SizedBox(
-                              height: 44,
-                              child: CupertinoButton(
-                                key: ValueKey('context-menu-entry-${entry.$1}'),
+                          for (final entry in entries) ...[
+                            if (entry.$1 == 'delete' &&
+                                entries.indexOf(entry) > 0)
+                              Padding(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
                                   vertical: 4,
                                 ),
-                                minimumSize: Size.zero,
-                                alignment: Alignment.centerLeft,
-                                onPressed: () =>
-                                    Navigator.pop(context, entry.$1),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      entry.$3,
-                                      size: 16,
-                                      color: entry.$1 == 'delete'
-                                          ? CupertinoColors.systemRed
-                                          : colors.textSecondary,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: Text(
-                                        entry.$2,
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontFamily: MarkerFonts.ui,
-                                          fontFamilyFallback:
-                                              MarkerFonts.fallback,
-                                          fontSize: 13,
-                                          height: 1.2,
-                                          decoration: TextDecoration.none,
-                                          color: entry.$1 == 'delete'
-                                              ? CupertinoColors.systemRed
-                                              : colors.textPrimary,
+                                child: Container(
+                                  height: 1,
+                                  color: colors.separatorSoft,
+                                ),
+                              ),
+                            SizedBox(
+                              height: rowHeight,
+                              child: MarkerHoverSurface(
+                                onTap: () => Navigator.pop(context, entry.$1),
+                                child: CupertinoButton(
+                                  key: ValueKey(
+                                    'context-menu-entry-${entry.$1}',
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
+                                  minimumSize: Size.zero,
+                                  alignment: Alignment.centerLeft,
+                                  onPressed: () =>
+                                      Navigator.pop(context, entry.$1),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        entry.$3,
+                                        size: 16,
+                                        color: entry.$1 == 'delete'
+                                            ? CupertinoColors.systemRed
+                                            : colors.textSecondary,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          entry.$2,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontFamily: MarkerFonts.ui,
+                                            fontFamilyFallback:
+                                                MarkerFonts.fallback,
+                                            fontSize: 13,
+                                            height: 1.2,
+                                            decoration: TextDecoration.none,
+                                            color: entry.$1 == 'delete'
+                                                ? CupertinoColors.systemRed
+                                                : colors.textPrimary,
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
+                          ],
                         ],
                       ),
                     ),

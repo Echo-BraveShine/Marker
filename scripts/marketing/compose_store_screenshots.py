@@ -39,7 +39,16 @@ def background(size, dark):
                 pixels[x, y] = (int(13 + 5 * glow), int(26 + 29 * glow), int(27 + 27 * glow))
             else:
                 pixels[x, y] = (int(249 - 22 * glow), int(251 - 5 * glow), int(249 - 6 * glow))
-    return image.resize((w, h), Image.Resampling.BICUBIC).convert('RGBA')
+    image = image.resize((w, h), Image.Resampling.BICUBIC).convert('RGBA')
+    # Quiet cyan orbital geometry frames the real app without covering its UI.
+    ornament = Image.new('RGBA', (w, h))
+    pen = ImageDraw.Draw(ornament)
+    for radius in (.24, .34, .45):
+        r = int(w * radius)
+        cx, cy = int(w * .87), int(h * .13)
+        pen.ellipse((cx-r, cy-r, cx+r, cy+r), outline=(65, 194, 196, 36 if dark else 25), width=max(1, w//1400))
+    image = Image.alpha_composite(image, ornament)
+    return image
 
 
 def compose(source, profile, language, index):
@@ -72,6 +81,18 @@ def compose(source, profile, language, index):
     draw.text((left, int(h * .068)), title, font=title_font, fill=ink,
               stroke_width=1 if language in ('zh-CN', 'zh-TW', 'ja-JP') else 0)
     draw.text((left + 2, int(h * .132)), subtitle, font=subtitle_font, fill=secondary)
+    # Capability labels are outside the screenshot, never simulated controls.
+    tags = ['Markdown', 'Mermaid', 'LaTeX', 'PDF · PNG · HTML']
+    tag_font = font(max(12, int(15 * scale)), 'en-US')
+    cursor = int(w * .43)
+    for tag in tags:
+        tw = draw.textbbox((0, 0), tag, font=tag_font)[2]
+        if cursor + tw + int(26 * scale) > int(w * .85):
+            break
+        ty = int(h * .038)
+        draw.rounded_rectangle((cursor, ty-int(4*scale), cursor+tw+int(20*scale), ty+int(25*scale)), radius=int(12*scale), fill='#204849' if dark else '#e0f3f1', outline='#376d6e' if dark else '#b6dbd7')
+        draw.text((cursor+int(10*scale), ty), tag, font=tag_font, fill=accent)
+        cursor += tw + int(31 * scale)
     page_font = font(int(24 * scale), 'en-US')
     page = f'{index + 1:02d} / 04'
     bbox = draw.textbbox((0, 0), page, font=page_font)

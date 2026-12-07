@@ -38,6 +38,26 @@ class LinkedScroll {
   final double? Function(bool fromEditor, double offset)? mapOffset;
   bool _updating = false, _disposed = false;
   bool get synchronizing => _updating;
+  bool _contentUpdate = false;
+  bool get preservingContent => _contentUpdate;
+  void beginContentUpdate() {
+    reset();
+    _leader = editor;
+    _contentUpdate = true;
+  }
+
+  void finishContentUpdate(VoidCallback restore) {
+    if (!_contentUpdate || _disposed) return;
+    _updating = true;
+    try {
+      restore();
+    } finally {
+      _updating = false;
+      _contentUpdate = false;
+      _mapping = null;
+    }
+  }
+
   int? _frame;
   Timer? _idleTimer;
   ScrollController? _leader, _source, _target;
@@ -45,6 +65,7 @@ class LinkedScroll {
 
   void takeControl(ScrollController controller, {bool newGesture = false}) {
     if (_updating || _disposed) return;
+    if (_contentUpdate) reset();
     if (_leader != controller || newGesture) {
       reset();
       _leader = controller;
@@ -57,6 +78,7 @@ class LinkedScroll {
   void takeEditorControl() => takeControl(editor, newGesture: true);
 
   void reset() {
+    _contentUpdate = false;
     if (_frame != null) {
       SchedulerBinding.instance.cancelFrameCallbackWithId(_frame!);
       _frame = null;
@@ -98,7 +120,7 @@ class LinkedScroll {
   }
 
   void _sync(ScrollController source, ScrollController target) {
-    if (_updating || _disposed) return;
+    if (_contentUpdate || _updating || _disposed) return;
     if (!enabled()) {
       reset();
       return;

@@ -76,12 +76,17 @@ extension _HomeSettings on _MarkerHomeState {
             width: 860,
             height: 620,
             scrollable: false,
-            contentPadding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+            contentPadding: EdgeInsets.fromLTRB(
+              _isMobile ? 12 : 20,
+              12,
+              _isMobile ? 12 : 20,
+              16,
+            ),
             content: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Container(
-                  width: 136,
+                  width: _isMobile ? 112 : 136,
                   padding: EdgeInsets.zero,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

@@ -23,6 +23,7 @@ import 'support/file_cleanup.dart';
 import 'package:marker/src/folders/document_workspace.dart';
 
 part 'cases/resource_ui_drops_cases.dart';
+part 'cases/resource_ui_document_checks_cases.dart';
 part 'cases/resource_ui_imports_actions_cases.dart';
 
 const imageData =
@@ -151,6 +152,7 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform, null);
   });
+  _registerDocumentChecksCases();
   _registerResourceUiDropsCases();
   _registerResourceUiImportsActionsCases();
 }

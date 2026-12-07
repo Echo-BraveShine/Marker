@@ -177,7 +177,7 @@ class MarkerDialogButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<MarkerColors>()!;
     final foreground = primary
-        ? CupertinoColors.white
+        ? Theme.of(context).colorScheme.onPrimary
         : isDestructiveAction
         ? CupertinoColors.systemRed.resolveFrom(context)
         : colors.textPrimary;

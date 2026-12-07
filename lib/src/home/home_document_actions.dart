@@ -35,6 +35,11 @@ extension _HomeDocumentActions on _MarkerHomeState {
         ('saveAs', _l10n.saveAs, CupertinoIcons.doc_on_doc),
         ('close', _l10n.closeDocument, CupertinoIcons.xmark),
       ],
+      (
+        'checkDocument',
+        _l10n.message(AppMessage.checkDocument),
+        CupertinoIcons.checkmark_shield,
+      ),
       if (document.path != null)
         (
           'createWorkspace',
@@ -64,6 +69,10 @@ extension _HomeDocumentActions on _MarkerHomeState {
       entries: entries,
     );
     if (!mounted || action == null) return;
+    if (action == 'checkDocument') {
+      await _showDocumentChecks(document: document);
+      return;
+    }
     await _action(() async {
       final current = ref
           .read(workspaceProvider)

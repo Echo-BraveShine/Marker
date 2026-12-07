@@ -11,92 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:marker/main.dart';
 import 'package:marker/src/providers/editor_provider.dart';
 import 'package:marker/src/providers/theme_provider.dart';
-import 'package:marker/src/widgets/markdown_extensions.dart';
-
-const guideZh = r'''# 把想法，写成清晰的文档
-
-> 从第一行灵感，到最后一次分享。
-
-## 一个安静的写作空间
-
-**Marker** 将编辑与预览放在一起，让你专注于文字本身。
-记录灵感、整理知识，也让技术表达变得清晰。
-
-### 今天的小计划
-
-- [x] 整理项目思路
-- [x] 写下值得保留的灵感
-- [ ] 把文档分享给伙伴
-
-## 让内容井然有序
-
-| 内容 | 表达方式 | 状态 |
-| :--- | :--- | :--- |
-| 项目说明 | 标题与列表 | 已整理 |
-| 学习笔记 | 公式与表格 | 进行中 |
-| 技术分享 | 代码与链接 | 待分享 |
-
-### 用公式说明一个想法
-
-$$
-E = mc^2 \qquad f(x) = \int_0^x t^2\,dt
-$$
-
-### 从一段代码开始
-
-```dart
-final ideas = ['记录', '整理', '分享'];
-for (final idea in ideas) {
-  print('让 $idea 变得简单');
-}
-```
-
----
-
-**好内容，从专注开始。**
-''';
-const guideEn = r'''# Turn ideas into clear documents
-
-> From the first spark to the final share.
-
-## A quieter place to write
-
-**Marker** brings writing and preview together, so you can focus on the words.
-Capture a thought, organise your knowledge, and explain something beautifully.
-
-### A little plan for today
-
-- [x] Outline the project
-- [x] Capture an idea worth keeping
-- [ ] Share the document with a friend
-
-## Give your ideas structure
-
-| Content | Expression | Status |
-| :--- | :--- | :--- |
-| Project guide | Headings and lists | Ready |
-| Study notes | Equations and tables | In progress |
-| Technical writing | Code and links | Next up |
-
-### Explain an idea with an equation
-
-$$
-E = mc^2 \qquad f(x) = \int_0^x t^2\,dt
-$$
-
-### Start with a little code
-
-```dart
-final ideas = ['capture', 'organise', 'share'];
-for (final idea in ideas) {
-  print('Make $idea feel effortless');
-}
-```
-
----
-
-**Good writing begins with focus.**
-''';
+import 'package:marker/src/widgets/mermaid_diagram.dart';
 
 void main() {
   final destination = Platform.environment['MARKER_STORE_SCREENSHOTS'];
@@ -150,23 +65,19 @@ void main() {
         tester.binding.setSurfaceSize(null);
       });
       tester.view.devicePixelRatio = 1;
+      final assets = Directory(
+        'store-listings/_screenshots-source/visual-assets',
+      ).absolute;
       final localizedDocuments =
-          jsonDecode(
-                File(
-                  'scripts/marketing/screenshot_documents.json',
-                ).readAsStringSync(),
-              )
+          jsonDecode(File('${assets.path}/scenes.json').readAsStringSync())
+              as Map<String, dynamic>;
+      final diagrams =
+          jsonDecode(File('${assets.path}/diagrams.json').readAsStringSync())
               as Map<String, dynamic>;
       for (final language in localizedDocuments.keys) {
-        if (Platform.environment['MARKER_SCREENSHOT_NEW_ONLY'] == '1' &&
-            ['zh-CN', 'en-US'].contains(language)) {
-          continue;
-        }
-        final text = language == 'zh-CN'
-            ? guideZh
-            : language == 'en-US'
-            ? guideEn
-            : localizedDocuments[language] as String;
+        final selectedLanguage =
+            Platform.environment['MARKER_SCREENSHOT_LANGUAGE'];
+        if (selectedLanguage != null && language != selectedLanguage) continue;
         for (final profile in profiles) {
           if (Platform.environment['MARKER_SCREENSHOT_PROFILE'] != null &&
               profile.$1 != Platform.environment['MARKER_SCREENSHOT_PROFILE']) {
@@ -186,10 +97,15 @@ void main() {
             '03-preview',
             '04-export',
           ]) {
+            final selectedScene =
+                Platform.environment['MARKER_SCREENSHOT_SCENE'];
+            if (selectedScene != null && selectedScene != scene) continue;
+            final text = (localizedDocuments[language] as Map)[scene] as String;
             debugPrint('CAPTURE ${profile.$1} $language $scene: init');
-            final names = language == 'zh-CN'
-                ? ['写作指南.md', '项目计划.md', '灵感笔记.md']
-                : ['Writing guide.md', 'Project plan.md', 'Ideas.md'];
+            final names = [
+              for (final key in ['01-writing', '02-dark', '03-preview'])
+                '${((localizedDocuments[language] as Map)[key] as String).split('\n').first.substring(2)}.md',
+            ];
             final documents = <Map<String, Object>>[];
             await tester.runAsync(() async {
               for (var i = 0; i < names.length; i++) {
@@ -198,6 +114,9 @@ void main() {
                 );
                 await file.parent.create(recursive: true);
                 await file.writeAsString(text);
+                await File(
+                  '${assets.path}/landscape.png',
+                ).copy('${file.parent.path}/landscape.png');
                 documents.add({
                   'id': 'doc-$i',
                   'path': file.absolute.path,
@@ -211,6 +130,7 @@ void main() {
               'localeTag': language,
               'themeMode': scene == '02-dark' ? 'dark' : 'light',
               'editorHighlightEnabled': true,
+              'sidebarExpanded': !mobileWindow,
               'workspaceV1': jsonEncode({
                 'documents': documents,
                 'activeId': 'doc-0',
@@ -218,7 +138,17 @@ void main() {
             });
             final container = ProviderContainer(
               overrides: [
-                mermaidPreviewEnabledProvider.overrideWithValue(false),
+                mermaidRenderProvider.overrideWithValue(
+                  MermaidRenderer(
+                    renderBackend: (source, dark) async {
+                      final name = diagrams['${source.trim()}|$dark'];
+                      if (name == null) {
+                        throw StateError('Missing actual Mermaid snapshot');
+                      }
+                      return File('${assets.path}/$name').readAsBytesSync();
+                    },
+                  ),
+                ),
               ],
             );
             await tester.runAsync(
@@ -252,11 +182,15 @@ void main() {
             FocusManager.instance.primaryFocus?.unfocus();
             await tester.pumpAndSettle();
             await tester.pump(const Duration(seconds: 6));
+            await tester.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 150)),
+            );
             await tester.pumpAndSettle();
-            if (scene == '03-preview') {
+            await tester.pumpAndSettle();
+            if (scene == '02-dark' && profile.$1 == 'ios-iphone') {
               await tester.drag(
                 find.byKey(const Key('preview')),
-                const Offset(0, -420),
+                const Offset(0, -130),
               );
               await tester.pumpAndSettle();
             }
@@ -264,6 +198,8 @@ void main() {
               await tester.tap(find.byIcon(CupertinoIcons.square_arrow_up));
               await tester.pumpAndSettle();
             }
+            expect(find.textContaining('Rendering failed'), findsNothing);
+            expect(find.byType(CupertinoActivityIndicator), findsNothing);
             expect(tester.takeException(), isNull);
             debugPrint('CAPTURE ${profile.$1} $language $scene: paint');
             final render =
@@ -292,6 +228,6 @@ void main() {
       debugDisableShadows = previousShadows;
     },
     skip: destination == null,
-    timeout: const Timeout(Duration(minutes: 10)),
+    timeout: const Timeout(Duration(minutes: 30)),
   );
 }

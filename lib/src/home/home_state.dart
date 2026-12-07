@@ -63,7 +63,10 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
 
   Object? _previewSignature;
 
+  late final PreviewRenderController _previewRender;
+  String? _lastWindowTitle;
   int _imageEpoch = 0;
+  int _previewLayoutSerial = 0;
 
   RenderEditable? _editable() => _focus.context
       ?.findAncestorStateOfType<EditableTextState>()
@@ -110,6 +113,11 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
       : ref.read(editorProvider).mode;
 
   set _mode(int value) {
+    if (value != 0) {
+      ref
+          .read(previewRenderProvider.notifier)
+          .request(_controller.text, immediate: true);
+    }
     if (_mode != value) {
       // Reset linked scroll when mode changes to prevent stale sync
       _linkedScroll.reset();
@@ -143,6 +151,10 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     ref.read(autosaveProvider);
+    _previewRender = ref.read(previewRenderProvider.notifier);
+    ref.listenManual(previewRenderProvider, (previous, next) {
+      if (previous != next) _preservePreviewPosition();
+    });
     ref.read(workflowPreferencesProvider);
     ref.listenManual(workspaceProvider, (previous, next) {
       if (!mounted) return;
@@ -165,9 +177,26 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
       enabled: () => mounted && _mode == 1,
       mapOffset: _mapContentScroll,
     );
+    ref.listenManual(workflowPreferencesProvider.select((s) => s.writing), (
+      _,
+      writing,
+    ) {
+      if (writing) {
+        _previewRender.cancelPending();
+      } else if (_mode != 0) {
+        _previewRender.request(_controller.text, immediate: true);
+      }
+    });
     _editorScroll.addListener(() => _trackOutline(false));
     _previewScroll.addListener(() => _trackOutline(true));
     ref.listenManual(editorProvider.select((s) => s.mode), (_, mode) {
+      if (mode == 0) {
+        ref.read(previewRenderProvider.notifier).cancelPending();
+      } else {
+        ref
+            .read(previewRenderProvider.notifier)
+            .request(_controller.text, immediate: true);
+      }
       _trackOutline(_mode == 2);
     });
     ref.listenManual(
@@ -334,6 +363,7 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
 
   void _loadActive() {
     _linkedScroll.reset();
+    _lastWindowTitle = null;
     _draftTimer?.cancel();
     final document = _workspace.active;
     _switchingDocument = true;
@@ -354,6 +384,9 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
         selection: const TextSelection.collapsed(offset: 0),
       );
       _lastDraftText = _controller.text;
+      ref
+          .read(previewRenderProvider.notifier)
+          .request(_controller.text, immediate: true);
     } finally {
       _switchingDocument = false;
     }
@@ -419,49 +452,9 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
     });
   }
 
-  void _changed() {
-    if (!mounted || _switchingDocument) return;
-    final previous = ref.read(editorProvider);
-    final text = _controller.text;
-    final textChanged = previous.markdown != text;
-    if (textChanged) _linkedScroll.takeEditorControl();
-    _centerWritingCaret();
-    final offset = _controller.selection.isValid
-        ? _controller.selection.extentOffset
-        : 0;
-    _lineIndex.update(text);
-    final lineIndex = _lineIndex.lineAt(offset);
-    final line = lineIndex + 1;
-    final column = offset - _lineIndex.start(lineIndex) + 1;
-    if (textChanged ||
-        previous.cursorLine != line ||
-        previous.cursorColumn != column) {
-      ref
-          .read(editorProvider.notifier)
-          .update(
-            (state) => state.copyWith(
-              markdown: text,
-              cursorLine: line,
-              cursorColumn: column,
-            ),
-          );
-    }
-    if (_restoring || _lastDraftText == text) return;
-    _lastDraftText = text;
-    _snapshot();
-    _draftTimer?.cancel();
-    _draftTimer = Timer(const Duration(milliseconds: 350), () async {
-      try {
-        await _persist();
-      } catch (e) {
-        _error(e);
-      }
-    });
-    if (desktopWindow) windowManager.setTitle('$_name${_dirty ? ' •' : ''}');
-  }
-
   @override
   void dispose() {
+    _previewRender.cancelPending();
     unawaited(_mobileOpenFiles?.disconnect() ?? Future<void>.value());
     WidgetsBinding.instance.removeObserver(this);
     FocusManager.instance.removeEarlyKeyEventHandler(_handleSyntaxEscape);

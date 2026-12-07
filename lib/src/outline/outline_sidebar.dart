@@ -1,3 +1,4 @@
+import '../widgets/marker_panel_state.dart';
 import 'package:flutter/cupertino.dart';
 import '../theme/marker_colors.dart';
 import '../l10n/app_localizations.dart';
@@ -78,14 +79,9 @@ class _OutlineSidebarState extends State<OutlineSidebar> {
     final headings = widget.headings, colors = widget.colors;
     final mobile = widget.mobile;
     if (headings.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Text(
-            l10n.message(AppMessage.noHeadings),
-            style: TextStyle(fontSize: 12, color: colors.textSecondary),
-          ),
-        ),
+      return MarkerPanelState(
+        label: l10n.message(AppMessage.noHeadings),
+        icon: CupertinoIcons.list_bullet,
       );
     }
     final active = headings[activeIndex];

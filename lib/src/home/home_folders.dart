@@ -41,6 +41,11 @@ extension _HomeFolders on _MarkerHomeState {
           ),
         ('document', _l10n.newDocument, CupertinoIcons.doc_append),
         (
+          'checkWorkspace',
+          _l10n.message(AppMessage.checkWorkspace),
+          CupertinoIcons.checkmark_shield,
+        ),
+        (
           'refresh',
           _l10n.message(AppMessage.refreshWorkspace),
           CupertinoIcons.arrow_clockwise,
@@ -55,7 +60,9 @@ extension _HomeFolders on _MarkerHomeState {
       ],
     );
     if (action == null || !mounted) return;
-    if (action == 'refresh') {
+    if (action == 'checkWorkspace') {
+      await _showDocumentChecks(root: path);
+    } else if (action == 'refresh') {
       ref.invalidate(folderEntriesProvider);
     } else if (action == 'close') {
       await ref.read(folderRootProvider.notifier).close();

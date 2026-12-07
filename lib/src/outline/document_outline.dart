@@ -18,6 +18,7 @@ List<OutlineHeading> documentOutline(String source) {
   }
   final positions = <md.Node, int>{};
   final document = md.Document(
+    encodeHtml: false,
     extensionSet: md.ExtensionSet.gitHubFlavored,
     blockSyntaxes: [_LocatedHeader(positions), _LocatedSetext(positions)],
   );

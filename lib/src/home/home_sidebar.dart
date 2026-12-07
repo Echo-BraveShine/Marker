@@ -19,7 +19,10 @@ extension _HomeSidebar on _MarkerHomeState {
         return Column(
           children: [
             Container(
-              height: 44,
+              height: MarkerStyle.toolbarHeight,
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: c.separatorSoft)),
+              ),
               padding: EdgeInsets.only(
                 left: _isMobile ? MobileCutoutArea.controlsOf(context).left : 0,
               ),
@@ -149,118 +152,141 @@ extension _HomeSidebar on _MarkerHomeState {
                                 selected: document.id == workspace.activeId,
                                 child: Padding(
                                   padding: const EdgeInsets.only(bottom: 4),
-                                  child: Container(
-                                    height: _isMobile ? 44 : 32,
-                                    decoration: BoxDecoration(
-                                      color: document.id == workspace.activeId
-                                          ? c.bgSelected
-                                          : null,
-                                      borderRadius: BorderRadius.circular(7),
-                                    ),
-                                    child: Stack(
-                                      fit: StackFit.expand,
-                                      children: [
-                                        Padding(
-                                          padding: EdgeInsets.only(
-                                            right: expanded ? 40 : 0,
+                                  child: MarkerHoverSurface(
+                                    onTap: _busy || _restoring
+                                        ? null
+                                        : () => _action(
+                                            () => _selectDocument(document.id),
                                           ),
-                                          child: Tooltip(
-                                            triggerMode: _isMobile
-                                                ? TooltipTriggerMode.manual
-                                                : TooltipTriggerMode.longPress,
-                                            message:
-                                                document.path ?? document.name,
-                                            child: CupertinoButton(
-                                              key: ValueKey(
-                                                'document-${document.id}',
-                                              ),
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    horizontal: 8,
-                                                  ),
-                                              minimumSize: Size.zero,
-                                              onPressed: _busy || _restoring
-                                                  ? null
-                                                  : () async {
-                                                      try {
-                                                        await _selectDocument(
-                                                          document.id,
-                                                        );
-                                                      } catch (error) {
-                                                        _error(error);
-                                                      }
-                                                    },
-                                              child: Row(
-                                                children: [
-                                                  Icon(
-                                                    CupertinoIcons.doc_text,
-                                                    size: 16,
-                                                    color:
-                                                        document.id ==
-                                                            workspace.activeId
-                                                        ? c.textAccent
-                                                        : c.textSecondary,
-                                                  ),
-                                                  if (expanded) ...[
-                                                    const SizedBox(width: 8),
-                                                    Expanded(
-                                                      child: Text(
-                                                        '${document.name}${document.dirty ? ' •' : ''}',
-                                                        maxLines: 1,
-                                                        overflow: TextOverflow
-                                                            .ellipsis,
-                                                        style: TextStyle(
-                                                          fontSize: 12,
-                                                          color: c.textPrimary,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ],
-                                              ),
+                                    child: Container(
+                                      height: _isMobile ? 44 : 32,
+                                      decoration: BoxDecoration(
+                                        color: document.id == workspace.activeId
+                                            ? c.bgSelected
+                                            : null,
+                                        borderRadius: BorderRadius.circular(7),
+                                      ),
+                                      child: Stack(
+                                        fit: StackFit.expand,
+                                        children: [
+                                          Padding(
+                                            padding: EdgeInsets.only(
+                                              right: expanded
+                                                  ? (_isMobile ? 44 : 32)
+                                                  : 0,
                                             ),
-                                          ),
-                                        ),
-                                        if (expanded)
-                                          Positioned(
-                                            right: 0,
-                                            top: 0,
-                                            bottom: 0,
-                                            child: Builder(
-                                              builder: (anchor) => CupertinoButton(
+                                            child: Tooltip(
+                                              triggerMode: _isMobile
+                                                  ? TooltipTriggerMode.manual
+                                                  : TooltipTriggerMode
+                                                        .longPress,
+                                              message:
+                                                  document.path ??
+                                                  document.name,
+                                              child: CupertinoButton(
                                                 key: ValueKey(
-                                                  'document-more-${document.id}',
+                                                  'document-${document.id}',
                                                 ),
                                                 padding:
                                                     const EdgeInsets.symmetric(
-                                                      horizontal: 10,
+                                                      horizontal: 8,
                                                     ),
-                                                minimumSize: const Size(40, 44),
+                                                minimumSize: Size.zero,
                                                 onPressed: _busy || _restoring
                                                     ? null
-                                                    : () {
-                                                        final box =
-                                                            anchor.findRenderObject()
-                                                                as RenderBox;
-                                                        _documentMenu(
-                                                          document,
-                                                          box.localToGlobal(
-                                                            Offset(
-                                                              0,
-                                                              box.size.height,
-                                                            ),
-                                                          ),
-                                                        );
+                                                    : () async {
+                                                        try {
+                                                          await _selectDocument(
+                                                            document.id,
+                                                          );
+                                                        } catch (error) {
+                                                          _error(error);
+                                                        }
                                                       },
-                                                child: Icon(
-                                                  CupertinoIcons.ellipsis,
-                                                  size: 18,
-                                                  color: c.textSecondary,
+                                                child: Row(
+                                                  children: [
+                                                    Icon(
+                                                      CupertinoIcons.doc_text,
+                                                      size: 16,
+                                                      color:
+                                                          document.id ==
+                                                              workspace.activeId
+                                                          ? c.textAccent
+                                                          : c.textSecondary,
+                                                    ),
+                                                    if (expanded) ...[
+                                                      const SizedBox(width: 8),
+                                                      Expanded(
+                                                        child: Text(
+                                                          '${document.name}${document.dirty ? ' •' : ''}',
+                                                          maxLines: 1,
+                                                          overflow: TextOverflow
+                                                              .ellipsis,
+                                                          style: TextStyle(
+                                                            fontSize: 12,
+                                                            fontWeight:
+                                                                document.id ==
+                                                                    workspace
+                                                                        .activeId
+                                                                ? FontWeight
+                                                                      .w600
+                                                                : FontWeight
+                                                                      .w400,
+                                                            color:
+                                                                c.textPrimary,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ],
                                                 ),
                                               ),
                                             ),
                                           ),
-                                      ],
+                                          if (expanded)
+                                            Positioned(
+                                              right: 0,
+                                              top: 0,
+                                              bottom: 0,
+                                              child: Builder(
+                                                builder: (anchor) => CupertinoButton(
+                                                  key: ValueKey(
+                                                    'document-more-${document.id}',
+                                                  ),
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 10,
+                                                      ),
+                                                  minimumSize: Size(
+                                                    _isMobile ? 44 : 32,
+                                                    _isMobile ? 44 : 32,
+                                                  ),
+                                                  onPressed: _busy || _restoring
+                                                      ? null
+                                                      : () {
+                                                          final box =
+                                                              anchor.findRenderObject()
+                                                                  as RenderBox;
+                                                          _documentMenu(
+                                                            document,
+                                                            box.localToGlobal(
+                                                              Offset(
+                                                                0,
+                                                                box.size.height,
+                                                              ),
+                                                            ),
+                                                          );
+                                                        },
+                                                  child: Icon(
+                                                    CupertinoIcons.ellipsis,
+                                                    size: 18,
+                                                    color: c.textSecondary,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),

@@ -1,3 +1,5 @@
+import 'dart:collection';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
@@ -62,12 +64,110 @@ class MarkdownScrollAnchors {
   Size? _measuredSize;
   List<({int line, double offset})>? _cachedPositions;
   List<int> lines = [];
-  void prepare(List<int> starts) {
+  List<String> _blocks = [];
+  String? _preparedSource;
+  final _rendered = <GlobalKey, ({String source, Widget child})>{};
+  static final _interactiveSyntax = RegExp(r'\[|<|://|@|www\.');
+  Object? _renderIdentity;
+  void configureReuse(Object? identity) {
+    if (identity == null || identity != _renderIdentity) _rendered.clear();
+    _renderIdentity = identity;
+  }
+
+  Widget reuseBlock(int index, Widget child) {
+    final source = _blocks[index];
+    // Markdown disposes old link recognizers on parse; never reuse those spans.
+    if (_renderIdentity == null || source.contains(_interactiveSyntax)) {
+      _rendered.remove(keys[index]);
+      return child;
+    }
+    final key = keys[index];
+    final old = _rendered[key];
+    if (old?.source == source) return old!.child;
+    _rendered[key] = (source: source, child: child);
+    return child;
+  }
+
+  void prepare(List<int> starts, String source) {
+    if (source == _preparedSource && listEquals(starts, lines)) return;
+    _preparedSource = source;
+    final sourceLines = source.split('\n');
+    final blocks = [
+      for (var i = 0; i < starts.length; i++)
+        sourceLines
+            .sublist(
+              starts[i].clamp(0, sourceLines.length),
+              (i + 1 < starts.length ? starts[i + 1] : sourceLines.length)
+                  .clamp(starts[i], sourceLines.length),
+            )
+            .join('\n'),
+    ];
+    final available = <String, Queue<GlobalKey>>{};
+    for (var i = 0; i < _blocks.length; i++) {
+      (available[_blocks[i]] ??= Queue<GlobalKey>()).add(keys[i]);
+    }
+    final next = <GlobalKey?>[
+      for (final block in blocks)
+        available[block]?.isNotEmpty == true
+            ? available[block]!.removeFirst()
+            : null,
+    ];
+    final used = next.whereType<GlobalKey>().toSet();
+    for (var i = 0; i < next.length; i++) {
+      if (next[i] == null) {
+        final candidate = i < keys.length && !used.contains(keys[i])
+            ? keys[i]
+            : GlobalKey();
+        next[i] = candidate;
+        used.add(candidate);
+      }
+    }
+    keys
+      ..clear()
+      ..addAll(next.cast<GlobalKey>());
+    _rendered.removeWhere((key, _) => !used.contains(key));
+    _blocks = blocks;
     lines = List.of(starts);
     _cachedPositions = null;
-    while (keys.length < starts.length) {
-      keys.add(GlobalKey());
+  }
+
+  ({GlobalKey key, double inset})? captureViewport(
+    ScrollController controller,
+  ) {
+    final offsets = positions(controller);
+    if (offsets.isEmpty) return null;
+    var index = 0;
+    for (var i = 0; i < offsets.length; i++) {
+      if (offsets[i].offset > controller.offset) break;
+      index = i;
     }
+    final lineIndex = lines.indexOf(offsets[index].line);
+    if (lineIndex < 0) return null;
+    return (
+      key: keys[lineIndex],
+      inset: controller.offset - offsets[index].offset,
+    );
+  }
+
+  void restoreViewport(
+    ScrollController controller,
+    ({GlobalKey key, double inset}) bookmark,
+  ) {
+    if (!controller.hasClients || !controller.position.hasContentDimensions) {
+      return;
+    }
+    final render = bookmark.key.currentContext?.findRenderObject();
+    if (render == null || !render.attached) return;
+    final viewport = RenderAbstractViewport.maybeOf(render);
+    if (viewport == null) return;
+    final target =
+        (viewport.getOffsetToReveal(render, 0).offset + bookmark.inset)
+            .clamp(
+              controller.position.minScrollExtent,
+              controller.position.maxScrollExtent,
+            )
+            .toDouble();
+    if ((controller.offset - target).abs() > .5) controller.jumpTo(target);
   }
 
   List<({int line, double offset})> positions(ScrollController controller) {
@@ -101,6 +201,7 @@ class AnchoredMarkdown extends Markdown {
     required super.data,
     required this.sourceLines,
     required this.anchors,
+    this.reuseIdentity,
     super.controller,
     super.extensionSet,
     super.blockSyntaxes,
@@ -112,11 +213,15 @@ class AnchoredMarkdown extends Markdown {
     super.padding,
     super.styleSheet,
   });
+  final Object? reuseIdentity;
   final List<int> sourceLines;
   final MarkdownScrollAnchors anchors;
   @override
   Widget build(BuildContext context, List<Widget>? children) {
-    anchors.prepare(sourceLines);
+    anchors.configureReuse(
+      reuseIdentity == null ? null : (reuseIdentity, styleSheet),
+    );
+    anchors.prepare(sourceLines, data);
     // Markdown inserts one spacing widget between top-level blocks.
     return SingleChildScrollView(
       controller: controller,
@@ -127,7 +232,10 @@ class AnchoredMarkdown extends Markdown {
         children: [
           for (var i = 0; i < children!.length; i++)
             if (i.isEven && i ~/ 2 < anchors.lines.length)
-              KeyedSubtree(key: anchors.keys[i ~/ 2], child: children[i])
+              KeyedSubtree(
+                key: anchors.keys[i ~/ 2],
+                child: anchors.reuseBlock(i ~/ 2, children[i]),
+              )
             else
               children[i],
         ],

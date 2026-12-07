@@ -1,3 +1,4 @@
+import '../widgets/marker_panel_state.dart';
 import 'dart:io';
 import '../widgets/resource_network_image.dart';
 import 'package:flutter/cupertino.dart';
@@ -128,31 +129,19 @@ class ResourceSidebar extends ConsumerWidget {
           ),
         Expanded(
           child: data.when(
-            loading: () => const Center(child: CupertinoActivityIndicator()),
-            error: (_, _) => Center(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Text(
-                  l10n.cannotReadImages,
-                  style: TextStyle(fontSize: 12, color: c.textSecondary),
-                ),
-              ),
+            loading: () => const MarkerPanelState(label: '', loading: true),
+            error: (_, _) => MarkerPanelState(
+              label: l10n.cannotReadImages,
+              icon: CupertinoIcons.exclamationmark_circle,
+              actionLabel: l10n.message(AppMessage.retry),
+              onAction: () => ref.invalidate(resourceInventoryProvider),
             ),
             data: (inventory) {
               final occurrences = resourceOccurrences(inventory, text);
               if (inventory.items.isEmpty) {
-                return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Text(
-                      l10n.importOrPasteImages,
-                      style: TextStyle(
-                        fontSize: 12,
-                        height: 1.6,
-                        color: c.textSecondary,
-                      ),
-                    ),
-                  ),
+                return MarkerPanelState(
+                  label: l10n.importOrPasteImages,
+                  icon: CupertinoIcons.photo_on_rectangle,
                 );
               }
               return ListView(

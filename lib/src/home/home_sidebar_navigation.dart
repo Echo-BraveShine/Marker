@@ -35,43 +35,20 @@ extension _HomeSidebarNavigation on _MarkerHomeState {
     MarkerColors c,
   ) {
     final selected = ref.watch(sidebarSectionProvider) == section;
-    return Semantics(
+    return MarkerToolbarButton(
+      key: ValueKey('sidebar-section-${section.name}'),
+      label: label,
       selected: selected,
-      child: Tooltip(
-        message: label,
-        child: SizedBox(
-          width: 34,
-          height: 44,
-          child: CupertinoButton(
-            key: ValueKey('sidebar-section-${section.name}'),
-            padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
-            minimumSize: Size.zero,
-            onPressed: _busy || _restoring
-                ? null
-                : () {
-                    ref.read(sidebarSectionProvider.notifier).select(section);
-                    if (section == SidebarSection.files) {
-                      _revealSelectedDocument();
-                    }
-                    if (section == SidebarSection.outline) {
-                      _trackOutline(_outlineFromPreview);
-                    }
-                  },
-            child: Container(
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: selected ? c.bgSelected : null,
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Icon(
-                icon,
-                size: 16,
-                color: selected ? c.textAccent : c.textSecondary,
-              ),
-            ),
-          ),
-        ),
-      ),
+      onPressed: _busy || _restoring
+          ? null
+          : () {
+              ref.read(sidebarSectionProvider.notifier).select(section);
+              if (section == SidebarSection.files) _revealSelectedDocument();
+              if (section == SidebarSection.outline) {
+                _trackOutline(_outlineFromPreview);
+              }
+            },
+      child: Icon(icon),
     );
   }
 

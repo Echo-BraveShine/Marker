@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Theme;
 import '../theme/marker_colors.dart';
 import '../theme/marker_style.dart';
+import '../theme/marker_fonts.dart';
 
 /// Shared visual surface for syntax popovers, dialogs and context menus.
 class MarkerFloatingSurface extends StatelessWidget {
@@ -35,7 +36,15 @@ class MarkerFloatingSurface extends StatelessWidget {
           ),
         ],
       ),
-      child: child,
+      child: DefaultTextStyle(
+        style: MarkerStyle.body.copyWith(
+          fontFamily: MarkerFonts.ui,
+          fontFamilyFallback: MarkerFonts.fallback,
+          color: c.textPrimary,
+          decoration: TextDecoration.none,
+        ),
+        child: child,
+      ),
     );
   }
 }

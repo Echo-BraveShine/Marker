@@ -1,0 +1,4 @@
+interface:
+  display_name: "Marker UI 固定标准"
+  short_description: "统一 Marker 自有视觉体系、青色主题、五端布局与交互规范"
+  default_prompt: "使用 $marker-ui-style 检查并优化当前 Marker 界面，遵循项目固定标准。"

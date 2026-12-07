@@ -1,7 +1,31 @@
 part of '../../main.dart';
 
 extension _HomePreview on _MarkerHomeState {
+  void _preservePreviewPosition() {
+    if (_switchingDocument ||
+        _restoring ||
+        _mode != 1 ||
+        !_previewScroll.hasClients ||
+        _previewScroll.position.isScrollingNotifier.value) {
+      return;
+    }
+    final bookmark = _previewAnchors.captureViewport(_previewScroll);
+    if (bookmark == null) return;
+    final serial = ++_previewLayoutSerial;
+    final document = _workspace.active?.id;
+    _linkedScroll.beginContentUpdate();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || serial != _previewLayoutSerial) return;
+      _linkedScroll.finishContentUpdate(() {
+        if (document == _workspace.active?.id && _mode == 1) {
+          _previewAnchors.restoreViewport(_previewScroll, bookmark);
+        }
+      });
+    });
+  }
+
   double? _mapContentScroll(bool fromEditor, double offset) {
+    if (ref.read(previewRenderProvider) != _controller.text) return null;
     final field = _editable();
     if (field == null ||
         !_editorScroll.hasClients ||
@@ -56,17 +80,18 @@ extension _HomePreview on _MarkerHomeState {
   }
 
   Widget _buildPreview({
+    required String source,
     required MarkerColors c,
     required BuildContext context,
   }) {
-    if (_anchorSource != _controller.text) {
+    if (_anchorSource != source) {
       final nodes = md.Document(
         extensionSet: md.ExtensionSet.gitHubFlavored,
         blockSyntaxes: [MermaidSyntax(), MathBlockSyntax()],
         inlineSyntaxes: [TextColorSyntax(), MathInlineSyntax()],
-      ).parseLines(_controller.text.split('\n'));
-      _anchorLines = markdownBlockLines(_controller.text, nodes);
-      _anchorSource = _controller.text;
+      ).parseLines(source.split('\n'));
+      _anchorLines = markdownBlockLines(source, nodes);
+      _anchorSource = source;
     }
     return LinkedScrollRegion(
       link: _linkedScroll,
@@ -78,6 +103,14 @@ extension _HomePreview on _MarkerHomeState {
             child: AnchoredMarkdown(
               sourceLines: _anchorLines,
               anchors: _previewAnchors,
+              reuseIdentity: (
+                _path,
+                _imageEpoch,
+                _serif,
+                Theme.of(context),
+                Localizations.localeOf(context),
+                ref.watch(mermaidPreviewEnabledProvider),
+              ),
               key: const Key('preview'),
               extensionSet: md.ExtensionSet.gitHubFlavored,
               controller: _previewScroll,
@@ -95,6 +128,20 @@ extension _HomePreview on _MarkerHomeState {
                 if (href == null) return;
                 try {
                   if (href.startsWith('#')) {
+                    final anchor = decodeHeadingFragment(
+                      Uri.tryParse(href)?.fragment ?? '',
+                    );
+                    final heading = headingAnchors(
+                      documentOutline(source),
+                    )[anchor];
+                    if (heading != null) {
+                      _selectHeading(heading);
+                      return;
+                    }
+                    if (!href.startsWith('#fn')) {
+                      _toast(_l10n.message(AppMessage.checkMissingAnchor));
+                      return;
+                    }
                     if (_previewScroll.hasClients) {
                       _linkedScroll.takeControl(_previewScroll);
                       await _previewScroll.animateTo(
@@ -160,37 +207,55 @@ extension _HomePreview on _MarkerHomeState {
                   );
                 }
 
+                final identity = (resolved.toString(), _imageEpoch);
+                final width =
+                    imageDisplayWidth(config.title)?.toDouble() ?? config.width;
                 if (resolved.scheme == 'file') {
                   return _resourcePreviewTarget(
-                    Image.file(
-                      File.fromUri(resolved),
-                      key: ValueKey((resolved.toString(), _imageEpoch, config)),
-                      width:
-                          imageDisplayWidth(config.title)?.toDouble() ??
-                          config.width,
+                    StablePreviewImage(
+                      identity: identity,
+                      onGeometryChange: _preservePreviewPosition,
+                      provider: () async => FileImage(File.fromUri(resolved)),
+                      width: width,
                       height: config.height,
-                      errorBuilder: (context, error, stack) => Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          failure(context, error, stack),
-                          CupertinoButton(
-                            minimumSize: const Size(0, 28),
-                            onPressed: () => _action(
-                              () => _relocateResource(uri.toString()),
+                      builder: (placeholder) => Image.file(
+                        File.fromUri(resolved),
+                        key: ValueKey((
+                          identity,
+                          config.width,
+                          config.height,
+                          config.title,
+                        )),
+                        width: width,
+                        height: config.height,
+                        gaplessPlayback: true,
+                        frameBuilder: (_, child, frame, synchronous) =>
+                            frame == null ? placeholder : child,
+                        errorBuilder: (context, error, stack) => Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            failure(context, error, stack),
+                            CupertinoButton(
+                              minimumSize: const Size(0, 28),
+                              onPressed: () => _action(
+                                () => _relocateResource(uri.toString()),
+                              ),
+                              child: Text(
+                                _l10n.message(AppMessage.locateImage),
+                              ),
                             ),
-                            child: Text(_l10n.message(AppMessage.locateImage)),
-                          ),
-                          CupertinoButton(
-                            onPressed: () => _action(() async {
-                              await _authorizeResourceFolder(
-                                p.dirname(File.fromUri(resolved).path),
-                              );
-                              await FileImage(File.fromUri(resolved)).evict();
-                              _imageEpoch++;
-                            }),
-                            child: Text(_l10n.allowImageFolderAndRetry),
-                          ),
-                        ],
+                            CupertinoButton(
+                              onPressed: () => _action(() async {
+                                await _authorizeResourceFolder(
+                                  p.dirname(File.fromUri(resolved).path),
+                                );
+                                await FileImage(File.fromUri(resolved)).evict();
+                                _imageEpoch++;
+                              }),
+                              child: Text(_l10n.allowImageFolderAndRetry),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     uri,
@@ -199,22 +264,37 @@ extension _HomePreview on _MarkerHomeState {
                 }
                 if (['http', 'https'].contains(resolved.scheme)) {
                   return _resourcePreviewTarget(
-                    ResourceNetworkImage(
-                      width:
-                          imageDisplayWidth(config.title)?.toDouble() ??
+                    StablePreviewImage(
+                      identity: identity,
+                      onGeometryChange: _preservePreviewPosition,
+                      provider: () =>
+                          ResourceNetworkImage.providerFor(resolved.toString()),
+                      width: width,
+                      height: config.height,
+                      builder: (placeholder) => ResourceNetworkImage(
+                        width: width,
+                        imageUrl: resolved.toString(),
+                        key: ValueKey((
+                          identity,
                           config.width,
-                      imageUrl: resolved.toString(),
-                      key: ValueKey((resolved.toString(), _imageEpoch, config)),
-                      retryBuilder: (context, url, error, retry) => Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          failure(context, error, null),
-                          CupertinoButton(
-                            minimumSize: const Size(0, 28),
-                            onPressed: retry,
-                            child: Text(_l10n.message(AppMessage.reloadImage)),
-                          ),
-                        ],
+                          config.height,
+                          config.title,
+                        )),
+                        height: config.height,
+                        placeholder: (_, _) => placeholder,
+                        retryBuilder: (context, url, error, retry) => Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            failure(context, error, null),
+                            CupertinoButton(
+                              minimumSize: const Size(0, 28),
+                              onPressed: retry,
+                              child: Text(
+                                _l10n.message(AppMessage.reloadImage),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     uri,
@@ -227,7 +307,7 @@ extension _HomePreview on _MarkerHomeState {
                   ),
                 );
               },
-              data: _controller.text,
+              data: source,
               selectable: true,
               padding: MarkerStyle.documentPadding,
               styleSheet: MarkerMarkdownStyle.build(context).copyWith(

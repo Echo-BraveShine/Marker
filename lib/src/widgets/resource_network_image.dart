@@ -34,6 +34,11 @@ class ResourceNetworkImage extends StatefulWidget {
     }
   }
 
+  static Future<ImageProvider> providerFor(String url) async =>
+      await _diskAvailable
+      ? CachedNetworkImageProvider(url)
+      : NetworkImage(url);
+
   static Future<void> evict(String url) async {
     if (await _diskAvailable) {
       await CachedNetworkImage.evictFromCache(url);

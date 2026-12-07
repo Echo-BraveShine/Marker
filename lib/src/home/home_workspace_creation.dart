@@ -12,6 +12,7 @@ extension _HomeWorkspaceCreation on _MarkerHomeState {
   Future<bool> _createDocumentWorkspace(
     OpenDocument document, {
     bool forImport = false,
+    Map<String, String> relocatedPaths = const {},
   }) async {
     _snapshot();
     final current =
@@ -28,7 +29,7 @@ extension _HomeWorkspaceCreation on _MarkerHomeState {
     }
     await _syncDeletedDocuments(duringSave: true);
     if (!mounted) return false;
-    final relocated = <String, String>{};
+    final relocated = <String, String>{...relocatedPaths};
     while (mounted) {
       final plan = await _resourceWork.run(
         _l10n.message(AppMessage.createDocumentWorkspace),
