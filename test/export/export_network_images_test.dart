@@ -29,10 +29,19 @@ void main() {
       try {
         final url = 'http://127.0.0.1:${server.port}/photo.png';
         final html = await ExportHtmlBuilder().build(
-          source: '![one]($url)\n\n![two]($url)',
+          source:
+              '![one]($url)\n\n![two]($url)\n\n'
+              '`src="marker-image:0"` and `src="marker-image:999"`\n\n'
+              '`href="marker-link:0"` and [document](other.md)',
+          documentPath: File(
+            '${Directory.systemTemp.path}${Platform.pathSeparator}document.md',
+          ).path,
           title: 'Network test',
         );
         expect(requests, 1);
+        expect(html, contains('<code>src="marker-image:0"</code>'));
+        expect(html, contains('<code>src="marker-image:999"</code>'));
+        expect(html, contains('<code>href="marker-link:0"</code>'));
         expect(html, contains('data:image/png;base64,${base64Encode(image)}'));
         expect(html, isNot(contains('src="$url"')));
       } finally {

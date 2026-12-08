@@ -188,3 +188,15 @@ class _PermissionResourceService extends DocumentResourceService {
     return super.importImage(documentPath, input);
   }
 }
+
+class _RetryImageReader extends DocumentResourceService {
+  bool failed = false;
+  @override
+  Future<Uint8List> readImage(ResourceInput input) async {
+    if (input.name == 'retry.png' && !failed) {
+      failed = true;
+      throw FileSystemException('temporary read failure', input.path);
+    }
+    return super.readImage(input);
+  }
+}

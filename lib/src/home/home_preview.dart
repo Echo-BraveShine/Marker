@@ -3,6 +3,7 @@ part of '../../main.dart';
 extension _HomePreview on _MarkerHomeState {
   void _preservePreviewPosition() {
     if (_switchingDocument ||
+        _restoringDocumentSession ||
         _restoring ||
         _mode != 1 ||
         !_previewScroll.hasClients ||
@@ -35,7 +36,6 @@ extension _HomePreview on _MarkerHomeState {
     final blocks = _previewAnchors.positions(_previewScroll);
     if (blocks.isEmpty) return null;
     _lineIndex.update(_controller.text);
-    final points = <({double source, double target})>[(source: 0, target: 0)];
     final signature = (
       _controller.text,
       field.size,
@@ -58,25 +58,14 @@ extension _HomePreview on _MarkerHomeState {
       ];
       _editorAnchorSignature = signature;
     }
-    for (var i = 0; i < blocks.length; i++) {
-      final block = blocks[i];
-      if (i >= _editorAnchorOffsets.length) continue;
-      final y = _editorAnchorOffsets[i];
-      final a = fromEditor ? y : block.offset;
-      final b = fromEditor ? block.offset : y;
-      if (a > points.last.source && b >= points.last.target) {
-        points.add((source: a, target: b));
-      }
-    }
-    final endA = fromEditor
-        ? _editorScroll.position.maxScrollExtent
-        : _previewScroll.position.maxScrollExtent;
-    final endB = fromEditor
-        ? _previewScroll.position.maxScrollExtent
-        : _editorScroll.position.maxScrollExtent;
-    points.removeWhere((p) => p.source >= endA || p.target >= endB);
-    points.add((source: endA, target: endB));
-    return interpolateScroll(offset, points);
+    return _contentScrollMap.map(
+      fromEditor: fromEditor,
+      offset: offset,
+      preview: blocks,
+      editor: _editorAnchorOffsets,
+      editorExtent: _editorScroll.position.maxScrollExtent,
+      previewExtent: _previewScroll.position.maxScrollExtent,
+    );
   }
 
   Widget _buildPreview({

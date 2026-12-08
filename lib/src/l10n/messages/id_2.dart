@@ -1,6 +1,21 @@
 part of '../message_catalog.dart';
 
 const _id2 = <AppMessage, String>{
+  AppMessage.searchCaseSensitive: "Bedakan huruf besar-kecil",
+
+  AppMessage.smartTyping: "Bantuan pengetikan",
+
+  AppMessage.searchRegex: "Ekspresi reguler",
+  AppMessage.searchWholeWord: "Kata utuh",
+  AppMessage.invalidSearchPattern: "Ekspresi reguler tidak valid",
+  AppMessage.searchTooComplex:
+      "Pencarian kehabisan waktu; sederhanakan ekspresi",
+
+  AppMessage.quickOpenDocument: "Cari dokumen",
+  AppMessage.noMatchingDocuments: "Tidak ada dokumen yang cocok",
+  AppMessage.refineDocumentSearch: "Perjelas nama atau jalur berkas",
+
+  AppMessage.imageResources: "Sumber gambar",
   AppMessage.versionAvailable: "tersedia",
   AppMessage.requestLimited: "Permintaan dibatasi. Coba lagi nanti.",
   AppMessage.cannotConnect:

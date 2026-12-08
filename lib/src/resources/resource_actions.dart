@@ -257,18 +257,29 @@ extension _ResourceMessagePart on _MarkerHomeState {
     }
   }
 
-  Future<void> _showResourceIssues(List<String> issues) async {
-    if (!mounted) return;
-    await showMarkerDialog<void>(
-      context: context,
-      builder: (context) => MarkerDialog(
-        width: 540,
-        title: Text(_l10n.message(AppMessage.operationResult)),
-        content: Text(
-          issues.join('\n\n'),
-          style: const TextStyle(fontSize: 12, height: 1.6),
-        ),
-      ),
-    );
+  Future<bool> _showResourceIssues(
+    List<String> issues, {
+    bool retry = false,
+  }) async {
+    if (!mounted) return false;
+    return await showMarkerDialog<bool>(
+          context: context,
+          builder: (context) => MarkerDialog(
+            width: 540,
+            title: Text(_l10n.message(AppMessage.operationResult)),
+            actions: [
+              if (retry)
+                MarkerDialogButton(
+                  onPressed: () => Navigator.of(context).pop(true),
+                  child: Text(_l10n.message(AppMessage.retry)),
+                ),
+            ],
+            content: Text(
+              issues.join('\n\n'),
+              style: const TextStyle(fontSize: 12, height: 1.6),
+            ),
+          ),
+        ) ??
+        false;
   }
 }

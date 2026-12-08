@@ -13,6 +13,10 @@ class MarkdownEditingController extends TextEditingController {
   EditorHighlightStyle highlightStyle = EditorHighlightStyle.classic;
   String searchQuery = '';
   bool searchCaseSensitive = false;
+  bool searchWholeWord = false;
+  List<TextRange>? resolvedSearchMatches;
+  List<TextRange>? _lastResolvedSearchMatches;
+  bool? _matchedWholeWord;
   String? _matchedText, _matchedQuery;
   bool? _matchedCaseSensitive;
   List<TextRange> _matches = const [];
@@ -47,15 +51,22 @@ class MarkdownEditingController extends TextEditingController {
     }
     if (_matchedText != text ||
         _matchedQuery != searchQuery ||
-        _matchedCaseSensitive != searchCaseSensitive) {
+        _matchedCaseSensitive != searchCaseSensitive ||
+        _matchedWholeWord != searchWholeWord ||
+        !identical(_lastResolvedSearchMatches, resolvedSearchMatches)) {
       _matchedText = text;
       _matchedQuery = searchQuery;
       _matchedCaseSensitive = searchCaseSensitive;
-      _matches = findEditorMatches(
-        text,
-        searchQuery,
-        caseSensitive: searchCaseSensitive,
-      );
+      _matchedWholeWord = searchWholeWord;
+      _lastResolvedSearchMatches = resolvedSearchMatches;
+      _matches =
+          resolvedSearchMatches ??
+          findEditorMatches(
+            text,
+            searchQuery,
+            caseSensitive: searchCaseSensitive,
+            wholeWord: searchWholeWord,
+          );
     }
     final composing = withComposing && value.isComposingRangeValid
         ? value.composing

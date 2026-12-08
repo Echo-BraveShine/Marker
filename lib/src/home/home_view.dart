@@ -34,10 +34,7 @@ extension _HomeView on _MarkerHomeState {
           : action,
       child: Icon(icon),
     );
-    _controller.searchQuery = editorState.searchVisible
-        ? editorState.searchQuery
-        : '';
-    _controller.searchCaseSensitive = editorState.searchCaseSensitive;
+    _configureSearchHighlights(editorState);
     _controller.colors = c;
     _controller.paragraphFocus = writing.writing && writing.paragraphFocus;
     _controller.highlightStyle = ref.watch(themeProvider).highlightStyle;
@@ -98,6 +95,9 @@ extension _HomeView on _MarkerHomeState {
                     child: CupertinoTextField(
                       key: const Key('editor'),
                       scrollPadding: EdgeInsets.zero,
+                      inputFormatters: writing.smartTyping
+                          ? const [MarkdownTypingFormatter()]
+                          : const [],
                       controller: _controller,
                       undoController: _undo,
                       focusNode: _focus,
@@ -271,74 +271,42 @@ extension _HomeView on _MarkerHomeState {
                                 Expanded(
                                   child: LayoutBuilder(
                                     builder: (context, size) {
-                                      Widget buildPanes() {
-                                        if (_mode == 0) {
-                                          return SizedBox.expand(child: editor);
-                                        }
-                                        if (_mode == 2) {
-                                          return Stack(
-                                            fit: StackFit.expand,
-                                            children: [
-                                              Offstage(
-                                                child: ExcludeFocus(
-                                                  child: editor,
-                                                ),
-                                              ),
-                                              preview,
-                                            ],
-                                          );
-                                        }
-                                        if (size.maxWidth < 560) {
-                                          return Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.stretch,
-                                            children: [
-                                              Expanded(child: editor),
-                                              const Divider(height: 1),
-                                              Expanded(child: preview),
-                                            ],
-                                          );
-                                        }
-                                        return Row(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.stretch,
-                                          children: [
-                                            SizedBox(
-                                              width:
-                                                  (size.maxWidth - 8) * _ratio,
-                                              child: editor,
-                                            ),
-                                            MouseRegion(
-                                              cursor: SystemMouseCursors
-                                                  .resizeColumn,
-                                              child: GestureDetector(
-                                                onDoubleTap: () =>
-                                                    _update(() => _ratio = .5),
-                                                onHorizontalDragUpdate: (d) =>
-                                                    _update(
-                                                      () => _ratio =
-                                                          (_ratio +
-                                                                  d.delta.dx /
-                                                                      (size.maxWidth -
-                                                                          8))
-                                                              .clamp(.2, .8),
-                                                    ),
-                                                child: Container(
-                                                  width: 8,
-                                                  color: c.bgToolbar,
-                                                  child: Center(
-                                                    child: Container(
-                                                      width: 1,
-                                                      color: c.separator,
+                                      Widget
+                                      buildPanes() => MarkerDocumentPanes(
+                                        mode: _mode,
+                                        ratio: _ratio,
+                                        editor: editor,
+                                        preview: preview,
+                                        divider: size.maxWidth < 560
+                                            ? const Divider(height: 1)
+                                            : MouseRegion(
+                                                cursor: SystemMouseCursors
+                                                    .resizeColumn,
+                                                child: GestureDetector(
+                                                  onDoubleTap: () => _update(
+                                                    () => _ratio = .5,
+                                                  ),
+                                                  onHorizontalDragUpdate: (d) =>
+                                                      _update(
+                                                        () => _ratio =
+                                                            (_ratio +
+                                                                    d.delta.dx /
+                                                                        (size.maxWidth -
+                                                                            8))
+                                                                .clamp(.2, .8),
+                                                      ),
+                                                  child: ColoredBox(
+                                                    color: c.bgToolbar,
+                                                    child: Center(
+                                                      child: Container(
+                                                        width: 1,
+                                                        color: c.separator,
+                                                      ),
                                                     ),
                                                   ),
                                                 ),
                                               ),
-                                            ),
-                                            Expanded(child: preview),
-                                          ],
-                                        );
-                                      }
+                                      );
 
                                       final rightSpace =
                                           _mode == 1 && size.maxWidth >= 560

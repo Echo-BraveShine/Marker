@@ -138,6 +138,9 @@ class OfflineHtmlRenderer {
       );
       dynamic result;
       if (pdf) {
+        await controller.evaluateJavascript(
+          source: 'window.markerPreparePrint?.();',
+        );
         result = await controller
             .callDevToolsProtocolMethod(
               methodName: 'Page.printToPDF',

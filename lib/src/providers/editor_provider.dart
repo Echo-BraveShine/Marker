@@ -22,6 +22,8 @@ abstract class EditorState with _$EditorState {
     @Default('') String searchQuery,
     @Default('') String replacement,
     @Default(false) bool searchCaseSensitive,
+    @Default(false) bool searchRegex,
+    @Default(false) bool searchWholeWord,
     @Default(false) bool toolbarExpanded,
     @Default(0) int settingsPage,
     @Default(.5) double ratio,

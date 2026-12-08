@@ -65,7 +65,7 @@ Future<Uint8List> renderMobileHtml(
     if (pdf) {
       final html = await controller.evaluateJavascript(
         source:
-            '''(()=>{const root=document.documentElement.cloneNode(true);root.querySelectorAll('script').forEach(n=>n.remove());const style=document.createElement('style');style.textContent='@page{size:A4;margin:${Platform.isAndroid ? '18mm' : '0'}!important}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}';root.querySelector('head').appendChild(style);return '<!doctype html>'+root.outerHTML;})()''',
+            '''(()=>{window.markerPreparePrint?.();const root=document.documentElement.cloneNode(true);root.querySelectorAll('script').forEach(n=>n.remove());const style=document.createElement('style');style.textContent='@page{size:A4;margin:${Platform.isAndroid ? '18mm' : '0'}!important}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}';root.querySelector('head').appendChild(style);return '<!doctype html>'+root.outerHTML;})()''',
       );
       if (html is! String || html.isEmpty) {
         throw StateError('Missing printable document');

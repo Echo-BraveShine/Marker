@@ -2,6 +2,45 @@ part of '../resource_ui_test.dart';
 
 void _registerResourceUiImportsActionsCases() {
   testWidgets(
+    'retry imports only failed images without duplicating successful references',
+    (tester) async {
+      final root = await launch(tester, resources: _RetryImageReader());
+      final retry = p.join(root.path, 'retry.png'),
+          good = p.join(root.path, 'good.png');
+      await tester.runAsync(() async {
+        await File(retry).writeAsBytes(base64Decode(imageData));
+        await File(good).writeAsBytes(base64Decode(imageData));
+      });
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        picker,
+        (call) async => call.method == 'openFile' ? [retry, good] : null,
+      );
+      await tester.tap(find.byIcon(CupertinoIcons.photo_on_rectangle));
+      await ioFrames(tester);
+      await tester.tap(find.byKey(const Key('resource-import')));
+      await ioFrames(tester, () => find.text('重试').evaluate().isNotEmpty);
+      expect(editor(tester).controller!.text, contains('![good]'));
+      await tester.tap(find.text('重试'));
+      await ioFrames(
+        tester,
+        () => editor(tester).controller!.text.contains('![retry]'),
+      );
+      expect(
+        RegExp(r'!\[good\]').allMatches(editor(tester).controller!.text).length,
+        1,
+      );
+      expect(
+        RegExp(
+          r'!\[retry\]',
+        ).allMatches(editor(tester).controller!.text).length,
+        1,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
     'standalone image import asks for workspace creation and resumes after confirmation',
     (tester) async {
       final root = await launch(tester, workspace: false);
@@ -15,6 +54,8 @@ void _registerResourceUiImportsActionsCases() {
       );
       await tester.tap(find.byIcon(CupertinoIcons.photo_on_rectangle));
       await ioFrames(tester);
+      expect(find.text('图片资源'), findsOneWidget);
+      expect(find.byKey(const Key('resource-count')), findsNothing);
       await tester.tap(find.byKey(const Key('resource-import')));
       await ioFrames(
         tester,
@@ -399,6 +440,10 @@ void _registerResourceUiImportsActionsCases() {
       await tester.tap(find.byKey(const Key('resource-menu')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('anchored-context-menu')), findsOneWidget);
+      expect(find.byKey(const Key('resource-import')), findsNothing);
+      expect(find.byKey(const Key('resource-count')), findsOneWidget);
+      expect(find.text('图片资源'), findsOneWidget);
+      expect(find.text('导入图片（复制原图）'), findsOneWidget);
       expect(find.text('打包文档与图片…'), findsNothing); // Export remains hidden.
       expect(tester.takeException(), isNull);
       final out = Platform.environment['MARKER_RESOURCE_SCREENSHOTS'];

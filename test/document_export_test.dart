@@ -290,6 +290,15 @@ flowchart LR
         title: 'Complex export regression',
       ),
     );
+    await File('$target/layout-probe.html').writeAsString(
+      await builder.build(
+        source:
+            '# Layout probe\n\n| A | B |\n|---|---|\n| ${List.filled(80, '长单词').join()} | Table end |\n\n'
+            '\$\$\n${List.generate(50, (i) => 'x_{$i}').join('+')}\n\$\$\n\n'
+            '```mermaid\nflowchart LR\nA --> B --> C --> D --> E\n```',
+        title: 'Layout probe',
+      ),
+    );
     for (final dark in [false, true]) {
       final html = await builder.build(
         source: source,

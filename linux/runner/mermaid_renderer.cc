@@ -80,7 +80,21 @@ gboolean TakeSnapshot(gpointer data) {
   }
   return G_SOURCE_REMOVE;
 }
+void PrintPreparedDocument(Task task);
 void PrintDocument(Task task) {
+  webkit_web_view_evaluate_javascript(task->view, "window.markerPreparePrint?.();", -1,
+      nullptr, nullptr, nullptr, +[](GObject* source, GAsyncResult* result, gpointer data) {
+        std::unique_ptr<Task> owned(static_cast<Task*>(data));
+        Task pending = *owned;
+        if (pending->finished) return;
+        g_autoptr(GError) error = nullptr;
+        g_autoptr(JSCValue) value = webkit_web_view_evaluate_javascript_finish(WEBKIT_WEB_VIEW(source), result, &error);
+        if (error) { pending->Complete(nullptr, error->message); return; }
+        (void)value;
+        PrintPreparedDocument(pending);
+      }, new Task(task));
+}
+void PrintPreparedDocument(Task task) {
   g_autofree gchar* output = nullptr;
   const int file = g_file_open_tmp("marker-export-XXXXXX", &output, nullptr);
   if (file < 0) { task->Complete(nullptr, "Cannot create temporary PDF"); return; }

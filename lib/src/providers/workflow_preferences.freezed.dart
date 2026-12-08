@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$WorkflowPreferences {
 
- bool get writing; bool get typewriter; bool get paragraphFocus; bool get compressImports; int get maxImageSide; int get imageQuality; ExportStyle get exportStyle;
+ bool get writing; bool get smartTyping; bool get typewriter; bool get paragraphFocus; bool get compressImports; int get maxImageSide; int get imageQuality; ExportStyle get exportStyle;
 /// Create a copy of WorkflowPreferences
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $WorkflowPreferencesCopyWith<WorkflowPreferences> get copyWith => _$WorkflowPref
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WorkflowPreferences&&(identical(other.writing, writing) || other.writing == writing)&&(identical(other.typewriter, typewriter) || other.typewriter == typewriter)&&(identical(other.paragraphFocus, paragraphFocus) || other.paragraphFocus == paragraphFocus)&&(identical(other.compressImports, compressImports) || other.compressImports == compressImports)&&(identical(other.maxImageSide, maxImageSide) || other.maxImageSide == maxImageSide)&&(identical(other.imageQuality, imageQuality) || other.imageQuality == imageQuality)&&(identical(other.exportStyle, exportStyle) || other.exportStyle == exportStyle));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WorkflowPreferences&&(identical(other.writing, writing) || other.writing == writing)&&(identical(other.smartTyping, smartTyping) || other.smartTyping == smartTyping)&&(identical(other.typewriter, typewriter) || other.typewriter == typewriter)&&(identical(other.paragraphFocus, paragraphFocus) || other.paragraphFocus == paragraphFocus)&&(identical(other.compressImports, compressImports) || other.compressImports == compressImports)&&(identical(other.maxImageSide, maxImageSide) || other.maxImageSide == maxImageSide)&&(identical(other.imageQuality, imageQuality) || other.imageQuality == imageQuality)&&(identical(other.exportStyle, exportStyle) || other.exportStyle == exportStyle));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,writing,typewriter,paragraphFocus,compressImports,maxImageSide,imageQuality,exportStyle);
+int get hashCode => Object.hash(runtimeType,writing,smartTyping,typewriter,paragraphFocus,compressImports,maxImageSide,imageQuality,exportStyle);
 
 @override
 String toString() {
-  return 'WorkflowPreferences(writing: $writing, typewriter: $typewriter, paragraphFocus: $paragraphFocus, compressImports: $compressImports, maxImageSide: $maxImageSide, imageQuality: $imageQuality, exportStyle: $exportStyle)';
+  return 'WorkflowPreferences(writing: $writing, smartTyping: $smartTyping, typewriter: $typewriter, paragraphFocus: $paragraphFocus, compressImports: $compressImports, maxImageSide: $maxImageSide, imageQuality: $imageQuality, exportStyle: $exportStyle)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $WorkflowPreferencesCopyWith<$Res>  {
   factory $WorkflowPreferencesCopyWith(WorkflowPreferences value, $Res Function(WorkflowPreferences) _then) = _$WorkflowPreferencesCopyWithImpl;
 @useResult
 $Res call({
- bool writing, bool typewriter, bool paragraphFocus, bool compressImports, int maxImageSide, int imageQuality, ExportStyle exportStyle
+ bool writing, bool smartTyping, bool typewriter, bool paragraphFocus, bool compressImports, int maxImageSide, int imageQuality, ExportStyle exportStyle
 });
 
 
@@ -62,9 +62,10 @@ class _$WorkflowPreferencesCopyWithImpl<$Res>
 
 /// Create a copy of WorkflowPreferences
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? writing = null,Object? typewriter = null,Object? paragraphFocus = null,Object? compressImports = null,Object? maxImageSide = null,Object? imageQuality = null,Object? exportStyle = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? writing = null,Object? smartTyping = null,Object? typewriter = null,Object? paragraphFocus = null,Object? compressImports = null,Object? maxImageSide = null,Object? imageQuality = null,Object? exportStyle = null,}) {
   return _then(_self.copyWith(
 writing: null == writing ? _self.writing : writing // ignore: cast_nullable_to_non_nullable
+as bool,smartTyping: null == smartTyping ? _self.smartTyping : smartTyping // ignore: cast_nullable_to_non_nullable
 as bool,typewriter: null == typewriter ? _self.typewriter : typewriter // ignore: cast_nullable_to_non_nullable
 as bool,paragraphFocus: null == paragraphFocus ? _self.paragraphFocus : paragraphFocus // ignore: cast_nullable_to_non_nullable
 as bool,compressImports: null == compressImports ? _self.compressImports : compressImports // ignore: cast_nullable_to_non_nullable
@@ -156,10 +157,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool writing,  bool typewriter,  bool paragraphFocus,  bool compressImports,  int maxImageSide,  int imageQuality,  ExportStyle exportStyle)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool writing,  bool smartTyping,  bool typewriter,  bool paragraphFocus,  bool compressImports,  int maxImageSide,  int imageQuality,  ExportStyle exportStyle)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _WorkflowPreferences() when $default != null:
-return $default(_that.writing,_that.typewriter,_that.paragraphFocus,_that.compressImports,_that.maxImageSide,_that.imageQuality,_that.exportStyle);case _:
+return $default(_that.writing,_that.smartTyping,_that.typewriter,_that.paragraphFocus,_that.compressImports,_that.maxImageSide,_that.imageQuality,_that.exportStyle);case _:
   return orElse();
 
 }
@@ -177,10 +178,10 @@ return $default(_that.writing,_that.typewriter,_that.paragraphFocus,_that.compre
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool writing,  bool typewriter,  bool paragraphFocus,  bool compressImports,  int maxImageSide,  int imageQuality,  ExportStyle exportStyle)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool writing,  bool smartTyping,  bool typewriter,  bool paragraphFocus,  bool compressImports,  int maxImageSide,  int imageQuality,  ExportStyle exportStyle)  $default,) {final _that = this;
 switch (_that) {
 case _WorkflowPreferences():
-return $default(_that.writing,_that.typewriter,_that.paragraphFocus,_that.compressImports,_that.maxImageSide,_that.imageQuality,_that.exportStyle);case _:
+return $default(_that.writing,_that.smartTyping,_that.typewriter,_that.paragraphFocus,_that.compressImports,_that.maxImageSide,_that.imageQuality,_that.exportStyle);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -197,10 +198,10 @@ return $default(_that.writing,_that.typewriter,_that.paragraphFocus,_that.compre
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool writing,  bool typewriter,  bool paragraphFocus,  bool compressImports,  int maxImageSide,  int imageQuality,  ExportStyle exportStyle)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool writing,  bool smartTyping,  bool typewriter,  bool paragraphFocus,  bool compressImports,  int maxImageSide,  int imageQuality,  ExportStyle exportStyle)?  $default,) {final _that = this;
 switch (_that) {
 case _WorkflowPreferences() when $default != null:
-return $default(_that.writing,_that.typewriter,_that.paragraphFocus,_that.compressImports,_that.maxImageSide,_that.imageQuality,_that.exportStyle);case _:
+return $default(_that.writing,_that.smartTyping,_that.typewriter,_that.paragraphFocus,_that.compressImports,_that.maxImageSide,_that.imageQuality,_that.exportStyle);case _:
   return null;
 
 }
@@ -212,10 +213,11 @@ return $default(_that.writing,_that.typewriter,_that.paragraphFocus,_that.compre
 
 
 class _WorkflowPreferences implements WorkflowPreferences {
-  const _WorkflowPreferences({this.writing = false, this.typewriter = false, this.paragraphFocus = false, this.compressImports = false, this.maxImageSide = 1920, this.imageQuality = 82, this.exportStyle = ExportStyle.standard});
+  const _WorkflowPreferences({this.writing = false, this.smartTyping = true, this.typewriter = false, this.paragraphFocus = false, this.compressImports = false, this.maxImageSide = 1920, this.imageQuality = 82, this.exportStyle = ExportStyle.standard});
   
 
 @override@JsonKey() final  bool writing;
+@override@JsonKey() final  bool smartTyping;
 @override@JsonKey() final  bool typewriter;
 @override@JsonKey() final  bool paragraphFocus;
 @override@JsonKey() final  bool compressImports;
@@ -233,16 +235,16 @@ _$WorkflowPreferencesCopyWith<_WorkflowPreferences> get copyWith => __$WorkflowP
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorkflowPreferences&&(identical(other.writing, writing) || other.writing == writing)&&(identical(other.typewriter, typewriter) || other.typewriter == typewriter)&&(identical(other.paragraphFocus, paragraphFocus) || other.paragraphFocus == paragraphFocus)&&(identical(other.compressImports, compressImports) || other.compressImports == compressImports)&&(identical(other.maxImageSide, maxImageSide) || other.maxImageSide == maxImageSide)&&(identical(other.imageQuality, imageQuality) || other.imageQuality == imageQuality)&&(identical(other.exportStyle, exportStyle) || other.exportStyle == exportStyle));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorkflowPreferences&&(identical(other.writing, writing) || other.writing == writing)&&(identical(other.smartTyping, smartTyping) || other.smartTyping == smartTyping)&&(identical(other.typewriter, typewriter) || other.typewriter == typewriter)&&(identical(other.paragraphFocus, paragraphFocus) || other.paragraphFocus == paragraphFocus)&&(identical(other.compressImports, compressImports) || other.compressImports == compressImports)&&(identical(other.maxImageSide, maxImageSide) || other.maxImageSide == maxImageSide)&&(identical(other.imageQuality, imageQuality) || other.imageQuality == imageQuality)&&(identical(other.exportStyle, exportStyle) || other.exportStyle == exportStyle));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,writing,typewriter,paragraphFocus,compressImports,maxImageSide,imageQuality,exportStyle);
+int get hashCode => Object.hash(runtimeType,writing,smartTyping,typewriter,paragraphFocus,compressImports,maxImageSide,imageQuality,exportStyle);
 
 @override
 String toString() {
-  return 'WorkflowPreferences(writing: $writing, typewriter: $typewriter, paragraphFocus: $paragraphFocus, compressImports: $compressImports, maxImageSide: $maxImageSide, imageQuality: $imageQuality, exportStyle: $exportStyle)';
+  return 'WorkflowPreferences(writing: $writing, smartTyping: $smartTyping, typewriter: $typewriter, paragraphFocus: $paragraphFocus, compressImports: $compressImports, maxImageSide: $maxImageSide, imageQuality: $imageQuality, exportStyle: $exportStyle)';
 }
 
 
@@ -253,7 +255,7 @@ abstract mixin class _$WorkflowPreferencesCopyWith<$Res> implements $WorkflowPre
   factory _$WorkflowPreferencesCopyWith(_WorkflowPreferences value, $Res Function(_WorkflowPreferences) _then) = __$WorkflowPreferencesCopyWithImpl;
 @override @useResult
 $Res call({
- bool writing, bool typewriter, bool paragraphFocus, bool compressImports, int maxImageSide, int imageQuality, ExportStyle exportStyle
+ bool writing, bool smartTyping, bool typewriter, bool paragraphFocus, bool compressImports, int maxImageSide, int imageQuality, ExportStyle exportStyle
 });
 
 
@@ -270,9 +272,10 @@ class __$WorkflowPreferencesCopyWithImpl<$Res>
 
 /// Create a copy of WorkflowPreferences
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? writing = null,Object? typewriter = null,Object? paragraphFocus = null,Object? compressImports = null,Object? maxImageSide = null,Object? imageQuality = null,Object? exportStyle = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? writing = null,Object? smartTyping = null,Object? typewriter = null,Object? paragraphFocus = null,Object? compressImports = null,Object? maxImageSide = null,Object? imageQuality = null,Object? exportStyle = null,}) {
   return _then(_WorkflowPreferences(
 writing: null == writing ? _self.writing : writing // ignore: cast_nullable_to_non_nullable
+as bool,smartTyping: null == smartTyping ? _self.smartTyping : smartTyping // ignore: cast_nullable_to_non_nullable
 as bool,typewriter: null == typewriter ? _self.typewriter : typewriter // ignore: cast_nullable_to_non_nullable
 as bool,paragraphFocus: null == paragraphFocus ? _self.paragraphFocus : paragraphFocus // ignore: cast_nullable_to_non_nullable
 as bool,compressImports: null == compressImports ? _self.compressImports : compressImports // ignore: cast_nullable_to_non_nullable

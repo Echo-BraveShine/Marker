@@ -25,6 +25,7 @@ List<int> markdownBlockLines(String source, List<md.Node> nodes) {
     return '';
   }
 
+  final normalized = <int, String>{};
   final result = <int>[];
   var cursor = 0;
   for (final node in nodes) {
@@ -32,7 +33,8 @@ List<int> markdownBlockLines(String source, List<md.Node> nodes) {
     if (needle.length > 30) needle = needle.substring(0, 30);
     var found = -1;
     for (var i = cursor; i < lines.length; i++) {
-      if (needle.isNotEmpty && normalize(lines[i]).contains(needle)) {
+      if (needle.isNotEmpty &&
+          (normalized[i] ??= normalize(lines[i])).contains(needle)) {
         found = i;
         break;
       }
@@ -251,14 +253,19 @@ double interpolateScroll(
 ) {
   if (anchors.isEmpty) return value;
   if (value <= anchors.first.source) return anchors.first.target;
-  for (var i = 1; i < anchors.length; i++) {
-    final a = anchors[i - 1], b = anchors[i];
-    if (value <= b.source) {
-      final span = b.source - a.source;
-      return span <= 0
-          ? b.target
-          : a.target + (b.target - a.target) * (value - a.source) / span;
+  if (value >= anchors.last.source) return anchors.last.target;
+  var low = 1, high = anchors.length - 1;
+  while (low < high) {
+    final middle = (low + high) ~/ 2;
+    if (value <= anchors[middle].source) {
+      high = middle;
+    } else {
+      low = middle + 1;
     }
   }
-  return anchors.last.target;
+  final a = anchors[low - 1], b = anchors[low];
+  final span = b.source - a.source;
+  return span <= 0
+      ? b.target
+      : a.target + (b.target - a.target) * (value - a.source) / span;
 }

@@ -1,6 +1,21 @@
 part of '../message_catalog.dart';
 
 const _tr2 = <AppMessage, String>{
+  AppMessage.searchCaseSensitive: "Büyük/küçük harf duyarlı",
+
+  AppMessage.smartTyping: "Akıllı yazma",
+
+  AppMessage.searchRegex: "Düzenli ifade",
+  AppMessage.searchWholeWord: "Tam sözcük",
+  AppMessage.invalidSearchPattern: "Geçersiz düzenli ifade",
+  AppMessage.searchTooComplex:
+      "Arama zaman aşımına uğradı; ifadeyi basitleştirin",
+
+  AppMessage.quickOpenDocument: "Belge bul",
+  AppMessage.noMatchingDocuments: "Eşleşen belge yok",
+  AppMessage.refineDocumentSearch: "Dosya adını veya yolu daraltın",
+
+  AppMessage.imageResources: "Görsel kaynakları",
   AppMessage.versionAvailable: "kullanılabilir",
   AppMessage.requestLimited: "İstek sınırlı. Daha sonra tekrar deneyin.",
   AppMessage.cannotConnect:

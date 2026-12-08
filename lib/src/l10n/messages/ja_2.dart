@@ -1,6 +1,20 @@
 part of '../message_catalog.dart';
 
 const _ja2 = <AppMessage, String>{
+  AppMessage.searchCaseSensitive: "大文字と小文字を区別",
+
+  AppMessage.smartTyping: "入力アシスト",
+
+  AppMessage.searchRegex: "正規表現",
+  AppMessage.searchWholeWord: "単語単位",
+  AppMessage.invalidSearchPattern: "正規表現が無効です",
+  AppMessage.searchTooComplex: "検索がタイムアウトしました。式を簡単にしてください",
+
+  AppMessage.quickOpenDocument: "文書を検索",
+  AppMessage.noMatchingDocuments: "一致する文書がありません",
+  AppMessage.refineDocumentSearch: "ファイル名やパスを絞り込んでください",
+
+  AppMessage.imageResources: "画像リソース",
   AppMessage.versionAvailable: "が利用可能です",
   AppMessage.requestLimited: "リクエストが制限されています。しばらくしてから再試行してください。",
   AppMessage.cannotConnect: "接続できません。接続を確認して再試行してください。",

@@ -17,20 +17,55 @@ extension _HomeEditorActions on _MarkerHomeState {
   }
 
   void _closeSearch() {
+    _searchNavigationSerial++;
     ref
         .read(editorProvider.notifier)
         .update((s) => s.copyWith(searchVisible: false));
     _focus.requestFocus();
   }
 
-  void _findMatch({bool forward = true, bool fromStart = false}) {
-    final state = ref.read(editorProvider);
-    final matches = findEditorMatches(
-      _controller.text,
-      state.searchQuery,
-      caseSensitive: state.searchCaseSensitive,
+  EditorSearchRequest get _searchRequest {
+    final s = ref.read(editorProvider);
+    return (
+      text: _controller.text,
+      query: s.searchQuery,
+      caseSensitive: s.searchCaseSensitive,
+      regex: s.searchRegex,
+      wholeWord: s.searchWholeWord,
     );
-    if (matches.isEmpty) return;
+  }
+
+  Future<List<EditorSearchHit>?> _searchHits(
+    EditorSearchRequest request,
+  ) async {
+    final id = _workspace.active?.id;
+    final subscription = ref.listenManual(
+      editorSearchResultsProvider(request),
+      (_, _) {},
+    );
+    try {
+      final hits = await ref.read(editorSearchResultsProvider(request).future);
+      if (!mounted ||
+          request != _searchRequest ||
+          id != _workspace.active?.id) {
+        return null;
+      }
+      return hits;
+    } catch (_) {
+      return null;
+    } finally {
+      subscription.close();
+    }
+  }
+
+  Future<void> _findMatch({bool forward = true, bool fromStart = false}) async {
+    final serial = ++_searchNavigationSerial;
+    final matches = await _searchHits(_searchRequest);
+    if (matches == null ||
+        matches.isEmpty ||
+        serial != _searchNavigationSerial) {
+      return;
+    }
     final selection = _controller.selection;
     final position = selection.isValid
         ? (forward ? selection.end : selection.start)
@@ -46,49 +81,96 @@ extension _HomeEditorActions on _MarkerHomeState {
       extentOffset: match.end,
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      if (!mounted || serial != _searchNavigationSerial) return;
       _focus.context
           ?.findAncestorStateOfType<EditableTextState>()
           ?.bringIntoView(TextPosition(offset: match.start));
     });
   }
 
-  void _replaceMatch() {
+  Future<void> _replaceMatch() async {
     if (_busy || _restoring) return;
-    final state = ref.read(editorProvider);
-    final matches = findEditorMatches(
-      _controller.text,
-      state.searchQuery,
-      caseSensitive: state.searchCaseSensitive,
-    );
+    final request = _searchRequest;
+    final matches = await _searchHits(request);
+    if (matches == null) return;
     final selection = _controller.selection;
-    if (!matches.any(
-      (m) => m.start == selection.start && m.end == selection.end,
-    )) {
-      _findMatch(fromStart: true);
+    final match = matches
+        .where((m) => m.start == selection.start && m.end == selection.end)
+        .firstOrNull;
+    if (match == null) {
+      await _findMatch(fromStart: true);
       return;
     }
+    final replacement = editorReplacement(
+      match,
+      ref.read(editorProvider).replacement,
+      regex: request.regex,
+    );
     _controller.value = TextEditingValue(
-      text: _controller.text.replaceRange(
-        selection.start,
-        selection.end,
-        state.replacement,
-      ),
+      text: _controller.text.replaceRange(match.start, match.end, replacement),
       selection: TextSelection.collapsed(
-        offset: selection.start + state.replacement.length,
+        offset: match.start + replacement.length,
       ),
     );
-    _findMatch();
+    await _findMatch();
   }
 
-  void _replaceAllMatches() {
+  Future<void> _replaceAllMatches() async {
     if (_busy || _restoring) return;
-    final state = ref.read(editorProvider);
-    _controller.value = replaceEditorMatches(
-      _controller.value,
-      state.searchQuery,
-      state.replacement,
-      caseSensitive: state.searchCaseSensitive,
+    final request = _searchRequest;
+    final replacement = ref.read(editorProvider).replacement;
+    final id = _workspace.active?.id;
+    final value = _controller.value;
+    final matches = await _searchHits(request);
+    if (!mounted || matches == null || matches.isEmpty) return;
+    if (request.regex || request.wholeWord) {
+      String excerpt(String text) =>
+          text.length > 200 ? '${text.substring(0, 200)}…' : text;
+      final confirmed = await showMarkerDialog<bool>(
+        context: context,
+        builder: (context) => MarkerDialog(
+          key: const Key('replace-preview-panel'),
+          title: Text('${_l10n.preview} · ${matches.length}'),
+          width: 560,
+          content: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final hit in matches.take(20))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    '${excerpt(request.text.substring(hit.start, hit.end))} → ${excerpt(editorReplacement(hit, replacement, regex: request.regex))}',
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              if (matches.length > 20) const Text('…'),
+            ],
+          ),
+          actions: [
+            MarkerDialogButton(
+              key: const Key('replace-all-confirm'),
+              primary: true,
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(_l10n.message(AppMessage.replaceAll)),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+    }
+    if (request != _searchRequest ||
+        id != _workspace.active?.id ||
+        replacement != ref.read(editorProvider).replacement ||
+        _busy) {
+      return;
+    }
+    _controller.value = applyEditorReplacements(
+      value,
+      matches,
+      replacement,
+      regex: request.regex,
     );
   }
 
@@ -112,6 +194,7 @@ extension _HomeEditorActions on _MarkerHomeState {
         final id = ref.read(workspaceProvider).activeId;
         if (id != null) _action(() => _closeDocument(id));
       },
+      'quickOpen': _quickOpenDocument,
       'find': () => _openSearch(),
       'replace': () => _openSearch(replace: true),
       'next': () => _findMatch(),

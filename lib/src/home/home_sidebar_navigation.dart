@@ -1,6 +1,31 @@
 part of '../../main.dart';
 
 extension _HomeSidebarNavigation on _MarkerHomeState {
+  Future<void> _quickOpenDocument() async {
+    if (_busy || _restoring) return;
+    _focus.unfocus();
+    final result = await showMarkerDialog<QuickOpenEntry>(
+      context: context,
+      builder: (_) => QuickOpenPanel(
+        root: ref.read(folderRootProvider).asData?.value,
+        documents: [
+          for (final doc in ref.read(workspaceProvider).documents)
+            (name: doc.name, path: doc.path, id: doc.id),
+        ],
+      ),
+    );
+    if (!mounted || result == null) return;
+    await _action(() async {
+      if (result.id != null &&
+          ref.read(workspaceProvider).documents.any((d) => d.id == result.id)) {
+        await _selectDocument(result.id!);
+      } else if (result.path != null) {
+        await _openWorkspaceEntry(result.path!);
+      }
+    });
+    if (mounted && _mode != 2) _focus.requestFocus();
+  }
+
   void _showDocumentList() {
     ref.read(folderTreeVisibleProvider.notifier).hide();
     _revealSelectedDocument();
@@ -63,6 +88,18 @@ extension _HomeSidebarNavigation on _MarkerHomeState {
     return Column(
       key: const Key('sidebar-files-panel'),
       children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(8, 5, 8, 7),
+          child: MarkerDocumentSearchEntry(
+            key: const Key('quick-open-documents'),
+            label: _l10n.message(AppMessage.quickOpenDocument),
+            shortcut: appShortcuts
+                .firstWhere((s) => s.id == 'quickOpen')
+                .display(defaultTargetPlatform),
+            mobile: _isMobile,
+            onPressed: _busy || _restoring ? null : _quickOpenDocument,
+          ),
+        ),
         Expanded(
           child: tree
               ? FolderSidebar(

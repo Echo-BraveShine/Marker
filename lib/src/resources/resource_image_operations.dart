@@ -249,14 +249,29 @@ extension _ResourceImageOperations on DocumentResourceService {
     try {
       await temporary.create(exclusive: true);
       await temporary.writeAsString(text, flush: true);
-      final expected = _existingUpdates[p.normalize(target.absolute.path)];
+      // The expectation belongs to this async operation, not a mutable shared map.
+      final expectation =
+          Zone.current[_documentExpectation] as ({String path, String text})?;
+      final expected = expectation?.path == _writeKey(target)
+          ? expectation?.text
+          : null;
+      if (await FileSystemEntity.type(target.path, followLinks: false) ==
+          FileSystemEntityType.link) {
+        throw const ResourceFailure.localized(
+          AppMessage.cannotOverwriteASymbolicLink2,
+        );
+      }
       if (expected != null) {
         final current = await target.readAsString();
         if (current != expected && current != text) throw ResourceConflict();
       }
       await temporary.rename(target.path);
     } finally {
-      if (await temporary.exists()) await temporary.delete();
+      try {
+        if (await temporary.exists()) await temporary.delete();
+      } on FileSystemException {
+        // Cleanup must not hide the original save failure or report a saved file as failed.
+      }
     }
   }
 

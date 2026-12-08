@@ -315,6 +315,25 @@ extension _HomeSettings on _MarkerHomeState {
                                 ),
                                 group(_l10n.message(AppMessage.editor), [
                                   row(
+                                    CupertinoIcons.wand_stars,
+                                    _l10n.message(AppMessage.smartTyping),
+                                    CupertinoSwitch(
+                                      key: const Key('settings-smart-typing'),
+                                      value: ref
+                                          .watch(workflowPreferencesProvider)
+                                          .smartTyping,
+                                      onChanged: (value) => ref
+                                          .read(
+                                            workflowPreferencesProvider
+                                                .notifier,
+                                          )
+                                          .update(
+                                            (s) =>
+                                                s.copyWith(smartTyping: value),
+                                          ),
+                                    ),
+                                  ),
+                                  row(
                                     CupertinoIcons.textformat_size,
                                     _l10n.fontSize,
                                     Text(

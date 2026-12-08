@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../widgets/offline_html_renderer.dart';
 import 'document_html.dart';
 import 'export_style.dart';
+import 'export_layout.dart';
 import '../providers/workflow_preferences.dart';
 import 'export_destination.dart';
 
@@ -174,7 +175,7 @@ class DocumentExporter {
         '${temporary.path}${Platform.pathSeparator}document.html',
       ).writeAsString(html);
       final width = options.format == DocumentExportFormat.pdf
-          ? 794
+          ? exportPdfViewportWidth
           : options.width;
       return await OfflineHtmlRenderer().render(
         file,
@@ -184,7 +185,11 @@ class DocumentExporter {
             options.format == DocumentExportFormat.png && options.splitPng,
       );
     } finally {
-      await temporary.delete(recursive: true);
+      try {
+        await temporary.delete(recursive: true);
+      } on FileSystemException {
+        // A retained native handle must not replace the actual render result/error.
+      }
     }
   }
 }
@@ -209,17 +214,17 @@ String exportFailureMessage(
     );
   }
   if (error is FileSystemException) {
-    return messageForLanguage(chinese, AppMessage.exportFileAccessFailed, {
+    return messageForLanguage(language, AppMessage.exportFileAccessFailed, {
       "p0": error.path ?? '',
     });
   }
   if (error is HttpException || error is SocketException) {
-    return messageForLanguage(chinese, AppMessage.exportNetworkImageFailed);
+    return messageForLanguage(language, AppMessage.exportNetworkImageFailed);
   }
   final detail = error is PlatformException
       ? error.message ?? error.code
       : error.toString();
-  return messageForLanguage(chinese, AppMessage.exportIncomplete, {
+  return messageForLanguage(language, AppMessage.exportIncomplete, {
     "p0": detail,
   });
 }

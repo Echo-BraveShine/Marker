@@ -1,6 +1,20 @@
 part of '../message_catalog.dart';
 
 const _zh2 = <AppMessage, String>{
+  AppMessage.searchCaseSensitive: "区分大小写",
+
+  AppMessage.smartTyping: "智能输入辅助",
+
+  AppMessage.searchRegex: "正则表达式",
+  AppMessage.searchWholeWord: "整词匹配",
+  AppMessage.invalidSearchPattern: "正则表达式无效",
+  AppMessage.searchTooComplex: "搜索过于复杂，请简化表达式",
+
+  AppMessage.quickOpenDocument: "查找文档",
+  AppMessage.noMatchingDocuments: "没有匹配的文档",
+  AppMessage.refineDocumentSearch: "请输入更具体的文件名或路径",
+
+  AppMessage.imageResources: "图片资源",
   AppMessage.documentResources: "文档资源",
   AppMessage.newDocument: "新建",
   AppMessage.openDocument: "打开",

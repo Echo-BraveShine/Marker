@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$EditorState {
 
- String get markdown; String get saved; String? get path; bool get restoring; bool get sidebar; bool get busy; double get fontSize; bool get serif; int get mode; bool get searchVisible; bool get replaceVisible; String get searchQuery; String get replacement; bool get searchCaseSensitive; bool get toolbarExpanded; int get settingsPage; double get ratio; int get cursorLine; int get cursorColumn;
+ String get markdown; String get saved; String? get path; bool get restoring; bool get sidebar; bool get busy; double get fontSize; bool get serif; int get mode; bool get searchVisible; bool get replaceVisible; String get searchQuery; String get replacement; bool get searchCaseSensitive; bool get searchRegex; bool get searchWholeWord; bool get toolbarExpanded; int get settingsPage; double get ratio; int get cursorLine; int get cursorColumn;
 /// Create a copy of EditorState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $EditorStateCopyWith<EditorState> get copyWith => _$EditorStateCopyWithImpl<Edit
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EditorState&&(identical(other.markdown, markdown) || other.markdown == markdown)&&(identical(other.saved, saved) || other.saved == saved)&&(identical(other.path, path) || other.path == path)&&(identical(other.restoring, restoring) || other.restoring == restoring)&&(identical(other.sidebar, sidebar) || other.sidebar == sidebar)&&(identical(other.busy, busy) || other.busy == busy)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.serif, serif) || other.serif == serif)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.searchVisible, searchVisible) || other.searchVisible == searchVisible)&&(identical(other.replaceVisible, replaceVisible) || other.replaceVisible == replaceVisible)&&(identical(other.searchQuery, searchQuery) || other.searchQuery == searchQuery)&&(identical(other.replacement, replacement) || other.replacement == replacement)&&(identical(other.searchCaseSensitive, searchCaseSensitive) || other.searchCaseSensitive == searchCaseSensitive)&&(identical(other.toolbarExpanded, toolbarExpanded) || other.toolbarExpanded == toolbarExpanded)&&(identical(other.settingsPage, settingsPage) || other.settingsPage == settingsPage)&&(identical(other.ratio, ratio) || other.ratio == ratio)&&(identical(other.cursorLine, cursorLine) || other.cursorLine == cursorLine)&&(identical(other.cursorColumn, cursorColumn) || other.cursorColumn == cursorColumn));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EditorState&&(identical(other.markdown, markdown) || other.markdown == markdown)&&(identical(other.saved, saved) || other.saved == saved)&&(identical(other.path, path) || other.path == path)&&(identical(other.restoring, restoring) || other.restoring == restoring)&&(identical(other.sidebar, sidebar) || other.sidebar == sidebar)&&(identical(other.busy, busy) || other.busy == busy)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.serif, serif) || other.serif == serif)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.searchVisible, searchVisible) || other.searchVisible == searchVisible)&&(identical(other.replaceVisible, replaceVisible) || other.replaceVisible == replaceVisible)&&(identical(other.searchQuery, searchQuery) || other.searchQuery == searchQuery)&&(identical(other.replacement, replacement) || other.replacement == replacement)&&(identical(other.searchCaseSensitive, searchCaseSensitive) || other.searchCaseSensitive == searchCaseSensitive)&&(identical(other.searchRegex, searchRegex) || other.searchRegex == searchRegex)&&(identical(other.searchWholeWord, searchWholeWord) || other.searchWholeWord == searchWholeWord)&&(identical(other.toolbarExpanded, toolbarExpanded) || other.toolbarExpanded == toolbarExpanded)&&(identical(other.settingsPage, settingsPage) || other.settingsPage == settingsPage)&&(identical(other.ratio, ratio) || other.ratio == ratio)&&(identical(other.cursorLine, cursorLine) || other.cursorLine == cursorLine)&&(identical(other.cursorColumn, cursorColumn) || other.cursorColumn == cursorColumn));
 }
 
 
 @override
-int get hashCode => Object.hashAll([runtimeType,markdown,saved,path,restoring,sidebar,busy,fontSize,serif,mode,searchVisible,replaceVisible,searchQuery,replacement,searchCaseSensitive,toolbarExpanded,settingsPage,ratio,cursorLine,cursorColumn]);
+int get hashCode => Object.hashAll([runtimeType,markdown,saved,path,restoring,sidebar,busy,fontSize,serif,mode,searchVisible,replaceVisible,searchQuery,replacement,searchCaseSensitive,searchRegex,searchWholeWord,toolbarExpanded,settingsPage,ratio,cursorLine,cursorColumn]);
 
 @override
 String toString() {
-  return 'EditorState(markdown: $markdown, saved: $saved, path: $path, restoring: $restoring, sidebar: $sidebar, busy: $busy, fontSize: $fontSize, serif: $serif, mode: $mode, searchVisible: $searchVisible, replaceVisible: $replaceVisible, searchQuery: $searchQuery, replacement: $replacement, searchCaseSensitive: $searchCaseSensitive, toolbarExpanded: $toolbarExpanded, settingsPage: $settingsPage, ratio: $ratio, cursorLine: $cursorLine, cursorColumn: $cursorColumn)';
+  return 'EditorState(markdown: $markdown, saved: $saved, path: $path, restoring: $restoring, sidebar: $sidebar, busy: $busy, fontSize: $fontSize, serif: $serif, mode: $mode, searchVisible: $searchVisible, replaceVisible: $replaceVisible, searchQuery: $searchQuery, replacement: $replacement, searchCaseSensitive: $searchCaseSensitive, searchRegex: $searchRegex, searchWholeWord: $searchWholeWord, toolbarExpanded: $toolbarExpanded, settingsPage: $settingsPage, ratio: $ratio, cursorLine: $cursorLine, cursorColumn: $cursorColumn)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $EditorStateCopyWith<$Res>  {
   factory $EditorStateCopyWith(EditorState value, $Res Function(EditorState) _then) = _$EditorStateCopyWithImpl;
 @useResult
 $Res call({
- String markdown, String saved, String? path, bool restoring, bool sidebar, bool busy, double fontSize, bool serif, int mode, bool searchVisible, bool replaceVisible, String searchQuery, String replacement, bool searchCaseSensitive, bool toolbarExpanded, int settingsPage, double ratio, int cursorLine, int cursorColumn
+ String markdown, String saved, String? path, bool restoring, bool sidebar, bool busy, double fontSize, bool serif, int mode, bool searchVisible, bool replaceVisible, String searchQuery, String replacement, bool searchCaseSensitive, bool searchRegex, bool searchWholeWord, bool toolbarExpanded, int settingsPage, double ratio, int cursorLine, int cursorColumn
 });
 
 
@@ -62,7 +62,7 @@ class _$EditorStateCopyWithImpl<$Res>
 
 /// Create a copy of EditorState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? markdown = null,Object? saved = null,Object? path = freezed,Object? restoring = null,Object? sidebar = null,Object? busy = null,Object? fontSize = null,Object? serif = null,Object? mode = null,Object? searchVisible = null,Object? replaceVisible = null,Object? searchQuery = null,Object? replacement = null,Object? searchCaseSensitive = null,Object? toolbarExpanded = null,Object? settingsPage = null,Object? ratio = null,Object? cursorLine = null,Object? cursorColumn = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? markdown = null,Object? saved = null,Object? path = freezed,Object? restoring = null,Object? sidebar = null,Object? busy = null,Object? fontSize = null,Object? serif = null,Object? mode = null,Object? searchVisible = null,Object? replaceVisible = null,Object? searchQuery = null,Object? replacement = null,Object? searchCaseSensitive = null,Object? searchRegex = null,Object? searchWholeWord = null,Object? toolbarExpanded = null,Object? settingsPage = null,Object? ratio = null,Object? cursorLine = null,Object? cursorColumn = null,}) {
   return _then(_self.copyWith(
 markdown: null == markdown ? _self.markdown : markdown // ignore: cast_nullable_to_non_nullable
 as String,saved: null == saved ? _self.saved : saved // ignore: cast_nullable_to_non_nullable
@@ -78,6 +78,8 @@ as bool,replaceVisible: null == replaceVisible ? _self.replaceVisible : replaceV
 as bool,searchQuery: null == searchQuery ? _self.searchQuery : searchQuery // ignore: cast_nullable_to_non_nullable
 as String,replacement: null == replacement ? _self.replacement : replacement // ignore: cast_nullable_to_non_nullable
 as String,searchCaseSensitive: null == searchCaseSensitive ? _self.searchCaseSensitive : searchCaseSensitive // ignore: cast_nullable_to_non_nullable
+as bool,searchRegex: null == searchRegex ? _self.searchRegex : searchRegex // ignore: cast_nullable_to_non_nullable
+as bool,searchWholeWord: null == searchWholeWord ? _self.searchWholeWord : searchWholeWord // ignore: cast_nullable_to_non_nullable
 as bool,toolbarExpanded: null == toolbarExpanded ? _self.toolbarExpanded : toolbarExpanded // ignore: cast_nullable_to_non_nullable
 as bool,settingsPage: null == settingsPage ? _self.settingsPage : settingsPage // ignore: cast_nullable_to_non_nullable
 as int,ratio: null == ratio ? _self.ratio : ratio // ignore: cast_nullable_to_non_nullable
@@ -168,10 +170,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String markdown,  String saved,  String? path,  bool restoring,  bool sidebar,  bool busy,  double fontSize,  bool serif,  int mode,  bool searchVisible,  bool replaceVisible,  String searchQuery,  String replacement,  bool searchCaseSensitive,  bool toolbarExpanded,  int settingsPage,  double ratio,  int cursorLine,  int cursorColumn)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String markdown,  String saved,  String? path,  bool restoring,  bool sidebar,  bool busy,  double fontSize,  bool serif,  int mode,  bool searchVisible,  bool replaceVisible,  String searchQuery,  String replacement,  bool searchCaseSensitive,  bool searchRegex,  bool searchWholeWord,  bool toolbarExpanded,  int settingsPage,  double ratio,  int cursorLine,  int cursorColumn)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _EditorState() when $default != null:
-return $default(_that.markdown,_that.saved,_that.path,_that.restoring,_that.sidebar,_that.busy,_that.fontSize,_that.serif,_that.mode,_that.searchVisible,_that.replaceVisible,_that.searchQuery,_that.replacement,_that.searchCaseSensitive,_that.toolbarExpanded,_that.settingsPage,_that.ratio,_that.cursorLine,_that.cursorColumn);case _:
+return $default(_that.markdown,_that.saved,_that.path,_that.restoring,_that.sidebar,_that.busy,_that.fontSize,_that.serif,_that.mode,_that.searchVisible,_that.replaceVisible,_that.searchQuery,_that.replacement,_that.searchCaseSensitive,_that.searchRegex,_that.searchWholeWord,_that.toolbarExpanded,_that.settingsPage,_that.ratio,_that.cursorLine,_that.cursorColumn);case _:
   return orElse();
 
 }
@@ -189,10 +191,10 @@ return $default(_that.markdown,_that.saved,_that.path,_that.restoring,_that.side
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String markdown,  String saved,  String? path,  bool restoring,  bool sidebar,  bool busy,  double fontSize,  bool serif,  int mode,  bool searchVisible,  bool replaceVisible,  String searchQuery,  String replacement,  bool searchCaseSensitive,  bool toolbarExpanded,  int settingsPage,  double ratio,  int cursorLine,  int cursorColumn)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String markdown,  String saved,  String? path,  bool restoring,  bool sidebar,  bool busy,  double fontSize,  bool serif,  int mode,  bool searchVisible,  bool replaceVisible,  String searchQuery,  String replacement,  bool searchCaseSensitive,  bool searchRegex,  bool searchWholeWord,  bool toolbarExpanded,  int settingsPage,  double ratio,  int cursorLine,  int cursorColumn)  $default,) {final _that = this;
 switch (_that) {
 case _EditorState():
-return $default(_that.markdown,_that.saved,_that.path,_that.restoring,_that.sidebar,_that.busy,_that.fontSize,_that.serif,_that.mode,_that.searchVisible,_that.replaceVisible,_that.searchQuery,_that.replacement,_that.searchCaseSensitive,_that.toolbarExpanded,_that.settingsPage,_that.ratio,_that.cursorLine,_that.cursorColumn);case _:
+return $default(_that.markdown,_that.saved,_that.path,_that.restoring,_that.sidebar,_that.busy,_that.fontSize,_that.serif,_that.mode,_that.searchVisible,_that.replaceVisible,_that.searchQuery,_that.replacement,_that.searchCaseSensitive,_that.searchRegex,_that.searchWholeWord,_that.toolbarExpanded,_that.settingsPage,_that.ratio,_that.cursorLine,_that.cursorColumn);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -209,10 +211,10 @@ return $default(_that.markdown,_that.saved,_that.path,_that.restoring,_that.side
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String markdown,  String saved,  String? path,  bool restoring,  bool sidebar,  bool busy,  double fontSize,  bool serif,  int mode,  bool searchVisible,  bool replaceVisible,  String searchQuery,  String replacement,  bool searchCaseSensitive,  bool toolbarExpanded,  int settingsPage,  double ratio,  int cursorLine,  int cursorColumn)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String markdown,  String saved,  String? path,  bool restoring,  bool sidebar,  bool busy,  double fontSize,  bool serif,  int mode,  bool searchVisible,  bool replaceVisible,  String searchQuery,  String replacement,  bool searchCaseSensitive,  bool searchRegex,  bool searchWholeWord,  bool toolbarExpanded,  int settingsPage,  double ratio,  int cursorLine,  int cursorColumn)?  $default,) {final _that = this;
 switch (_that) {
 case _EditorState() when $default != null:
-return $default(_that.markdown,_that.saved,_that.path,_that.restoring,_that.sidebar,_that.busy,_that.fontSize,_that.serif,_that.mode,_that.searchVisible,_that.replaceVisible,_that.searchQuery,_that.replacement,_that.searchCaseSensitive,_that.toolbarExpanded,_that.settingsPage,_that.ratio,_that.cursorLine,_that.cursorColumn);case _:
+return $default(_that.markdown,_that.saved,_that.path,_that.restoring,_that.sidebar,_that.busy,_that.fontSize,_that.serif,_that.mode,_that.searchVisible,_that.replaceVisible,_that.searchQuery,_that.replacement,_that.searchCaseSensitive,_that.searchRegex,_that.searchWholeWord,_that.toolbarExpanded,_that.settingsPage,_that.ratio,_that.cursorLine,_that.cursorColumn);case _:
   return null;
 
 }
@@ -224,7 +226,7 @@ return $default(_that.markdown,_that.saved,_that.path,_that.restoring,_that.side
 
 
 class _EditorState extends EditorState {
-  const _EditorState({this.markdown = defaultMarkdown, this.saved = defaultMarkdown, this.path, this.restoring = true, this.sidebar = true, this.busy = false, this.fontSize = 14, this.serif = false, this.mode = 1, this.searchVisible = false, this.replaceVisible = false, this.searchQuery = '', this.replacement = '', this.searchCaseSensitive = false, this.toolbarExpanded = false, this.settingsPage = 0, this.ratio = .5, this.cursorLine = 1, this.cursorColumn = 1}): super._();
+  const _EditorState({this.markdown = defaultMarkdown, this.saved = defaultMarkdown, this.path, this.restoring = true, this.sidebar = true, this.busy = false, this.fontSize = 14, this.serif = false, this.mode = 1, this.searchVisible = false, this.replaceVisible = false, this.searchQuery = '', this.replacement = '', this.searchCaseSensitive = false, this.searchRegex = false, this.searchWholeWord = false, this.toolbarExpanded = false, this.settingsPage = 0, this.ratio = .5, this.cursorLine = 1, this.cursorColumn = 1}): super._();
   
 
 @override@JsonKey() final  String markdown;
@@ -241,6 +243,8 @@ class _EditorState extends EditorState {
 @override@JsonKey() final  String searchQuery;
 @override@JsonKey() final  String replacement;
 @override@JsonKey() final  bool searchCaseSensitive;
+@override@JsonKey() final  bool searchRegex;
+@override@JsonKey() final  bool searchWholeWord;
 @override@JsonKey() final  bool toolbarExpanded;
 @override@JsonKey() final  int settingsPage;
 @override@JsonKey() final  double ratio;
@@ -257,16 +261,16 @@ _$EditorStateCopyWith<_EditorState> get copyWith => __$EditorStateCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _EditorState&&(identical(other.markdown, markdown) || other.markdown == markdown)&&(identical(other.saved, saved) || other.saved == saved)&&(identical(other.path, path) || other.path == path)&&(identical(other.restoring, restoring) || other.restoring == restoring)&&(identical(other.sidebar, sidebar) || other.sidebar == sidebar)&&(identical(other.busy, busy) || other.busy == busy)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.serif, serif) || other.serif == serif)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.searchVisible, searchVisible) || other.searchVisible == searchVisible)&&(identical(other.replaceVisible, replaceVisible) || other.replaceVisible == replaceVisible)&&(identical(other.searchQuery, searchQuery) || other.searchQuery == searchQuery)&&(identical(other.replacement, replacement) || other.replacement == replacement)&&(identical(other.searchCaseSensitive, searchCaseSensitive) || other.searchCaseSensitive == searchCaseSensitive)&&(identical(other.toolbarExpanded, toolbarExpanded) || other.toolbarExpanded == toolbarExpanded)&&(identical(other.settingsPage, settingsPage) || other.settingsPage == settingsPage)&&(identical(other.ratio, ratio) || other.ratio == ratio)&&(identical(other.cursorLine, cursorLine) || other.cursorLine == cursorLine)&&(identical(other.cursorColumn, cursorColumn) || other.cursorColumn == cursorColumn));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _EditorState&&(identical(other.markdown, markdown) || other.markdown == markdown)&&(identical(other.saved, saved) || other.saved == saved)&&(identical(other.path, path) || other.path == path)&&(identical(other.restoring, restoring) || other.restoring == restoring)&&(identical(other.sidebar, sidebar) || other.sidebar == sidebar)&&(identical(other.busy, busy) || other.busy == busy)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.serif, serif) || other.serif == serif)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.searchVisible, searchVisible) || other.searchVisible == searchVisible)&&(identical(other.replaceVisible, replaceVisible) || other.replaceVisible == replaceVisible)&&(identical(other.searchQuery, searchQuery) || other.searchQuery == searchQuery)&&(identical(other.replacement, replacement) || other.replacement == replacement)&&(identical(other.searchCaseSensitive, searchCaseSensitive) || other.searchCaseSensitive == searchCaseSensitive)&&(identical(other.searchRegex, searchRegex) || other.searchRegex == searchRegex)&&(identical(other.searchWholeWord, searchWholeWord) || other.searchWholeWord == searchWholeWord)&&(identical(other.toolbarExpanded, toolbarExpanded) || other.toolbarExpanded == toolbarExpanded)&&(identical(other.settingsPage, settingsPage) || other.settingsPage == settingsPage)&&(identical(other.ratio, ratio) || other.ratio == ratio)&&(identical(other.cursorLine, cursorLine) || other.cursorLine == cursorLine)&&(identical(other.cursorColumn, cursorColumn) || other.cursorColumn == cursorColumn));
 }
 
 
 @override
-int get hashCode => Object.hashAll([runtimeType,markdown,saved,path,restoring,sidebar,busy,fontSize,serif,mode,searchVisible,replaceVisible,searchQuery,replacement,searchCaseSensitive,toolbarExpanded,settingsPage,ratio,cursorLine,cursorColumn]);
+int get hashCode => Object.hashAll([runtimeType,markdown,saved,path,restoring,sidebar,busy,fontSize,serif,mode,searchVisible,replaceVisible,searchQuery,replacement,searchCaseSensitive,searchRegex,searchWholeWord,toolbarExpanded,settingsPage,ratio,cursorLine,cursorColumn]);
 
 @override
 String toString() {
-  return 'EditorState(markdown: $markdown, saved: $saved, path: $path, restoring: $restoring, sidebar: $sidebar, busy: $busy, fontSize: $fontSize, serif: $serif, mode: $mode, searchVisible: $searchVisible, replaceVisible: $replaceVisible, searchQuery: $searchQuery, replacement: $replacement, searchCaseSensitive: $searchCaseSensitive, toolbarExpanded: $toolbarExpanded, settingsPage: $settingsPage, ratio: $ratio, cursorLine: $cursorLine, cursorColumn: $cursorColumn)';
+  return 'EditorState(markdown: $markdown, saved: $saved, path: $path, restoring: $restoring, sidebar: $sidebar, busy: $busy, fontSize: $fontSize, serif: $serif, mode: $mode, searchVisible: $searchVisible, replaceVisible: $replaceVisible, searchQuery: $searchQuery, replacement: $replacement, searchCaseSensitive: $searchCaseSensitive, searchRegex: $searchRegex, searchWholeWord: $searchWholeWord, toolbarExpanded: $toolbarExpanded, settingsPage: $settingsPage, ratio: $ratio, cursorLine: $cursorLine, cursorColumn: $cursorColumn)';
 }
 
 
@@ -277,7 +281,7 @@ abstract mixin class _$EditorStateCopyWith<$Res> implements $EditorStateCopyWith
   factory _$EditorStateCopyWith(_EditorState value, $Res Function(_EditorState) _then) = __$EditorStateCopyWithImpl;
 @override @useResult
 $Res call({
- String markdown, String saved, String? path, bool restoring, bool sidebar, bool busy, double fontSize, bool serif, int mode, bool searchVisible, bool replaceVisible, String searchQuery, String replacement, bool searchCaseSensitive, bool toolbarExpanded, int settingsPage, double ratio, int cursorLine, int cursorColumn
+ String markdown, String saved, String? path, bool restoring, bool sidebar, bool busy, double fontSize, bool serif, int mode, bool searchVisible, bool replaceVisible, String searchQuery, String replacement, bool searchCaseSensitive, bool searchRegex, bool searchWholeWord, bool toolbarExpanded, int settingsPage, double ratio, int cursorLine, int cursorColumn
 });
 
 
@@ -294,7 +298,7 @@ class __$EditorStateCopyWithImpl<$Res>
 
 /// Create a copy of EditorState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? markdown = null,Object? saved = null,Object? path = freezed,Object? restoring = null,Object? sidebar = null,Object? busy = null,Object? fontSize = null,Object? serif = null,Object? mode = null,Object? searchVisible = null,Object? replaceVisible = null,Object? searchQuery = null,Object? replacement = null,Object? searchCaseSensitive = null,Object? toolbarExpanded = null,Object? settingsPage = null,Object? ratio = null,Object? cursorLine = null,Object? cursorColumn = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? markdown = null,Object? saved = null,Object? path = freezed,Object? restoring = null,Object? sidebar = null,Object? busy = null,Object? fontSize = null,Object? serif = null,Object? mode = null,Object? searchVisible = null,Object? replaceVisible = null,Object? searchQuery = null,Object? replacement = null,Object? searchCaseSensitive = null,Object? searchRegex = null,Object? searchWholeWord = null,Object? toolbarExpanded = null,Object? settingsPage = null,Object? ratio = null,Object? cursorLine = null,Object? cursorColumn = null,}) {
   return _then(_EditorState(
 markdown: null == markdown ? _self.markdown : markdown // ignore: cast_nullable_to_non_nullable
 as String,saved: null == saved ? _self.saved : saved // ignore: cast_nullable_to_non_nullable
@@ -310,6 +314,8 @@ as bool,replaceVisible: null == replaceVisible ? _self.replaceVisible : replaceV
 as bool,searchQuery: null == searchQuery ? _self.searchQuery : searchQuery // ignore: cast_nullable_to_non_nullable
 as String,replacement: null == replacement ? _self.replacement : replacement // ignore: cast_nullable_to_non_nullable
 as String,searchCaseSensitive: null == searchCaseSensitive ? _self.searchCaseSensitive : searchCaseSensitive // ignore: cast_nullable_to_non_nullable
+as bool,searchRegex: null == searchRegex ? _self.searchRegex : searchRegex // ignore: cast_nullable_to_non_nullable
+as bool,searchWholeWord: null == searchWholeWord ? _self.searchWholeWord : searchWholeWord // ignore: cast_nullable_to_non_nullable
 as bool,toolbarExpanded: null == toolbarExpanded ? _self.toolbarExpanded : toolbarExpanded // ignore: cast_nullable_to_non_nullable
 as bool,settingsPage: null == settingsPage ? _self.settingsPage : settingsPage // ignore: cast_nullable_to_non_nullable
 as int,ratio: null == ratio ? _self.ratio : ratio // ignore: cast_nullable_to_non_nullable

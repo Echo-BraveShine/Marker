@@ -1,6 +1,20 @@
 part of '../message_catalog.dart';
 
 const _ru2 = <AppMessage, String>{
+  AppMessage.searchCaseSensitive: "Учитывать регистр",
+
+  AppMessage.smartTyping: "Помощь при вводе",
+
+  AppMessage.searchRegex: "Регулярное выражение",
+  AppMessage.searchWholeWord: "Слово целиком",
+  AppMessage.invalidSearchPattern: "Некорректное регулярное выражение",
+  AppMessage.searchTooComplex: "Время поиска истекло; упростите выражение",
+
+  AppMessage.quickOpenDocument: "Найти документ",
+  AppMessage.noMatchingDocuments: "Документы не найдены",
+  AppMessage.refineDocumentSearch: "Уточните имя файла или путь",
+
+  AppMessage.imageResources: "Ресурсы изображений",
   AppMessage.error: "ошибка",
   AppMessage.escape: "Экранирование",
   AppMessage.exploreTheMarkdownSyntaxExamples:

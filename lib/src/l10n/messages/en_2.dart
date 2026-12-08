@@ -1,6 +1,20 @@
 part of '../message_catalog.dart';
 
 const _en2 = <AppMessage, String>{
+  AppMessage.searchCaseSensitive: "Match case",
+
+  AppMessage.smartTyping: "Smart typing",
+
+  AppMessage.searchRegex: "Regular expression",
+  AppMessage.searchWholeWord: "Whole word",
+  AppMessage.invalidSearchPattern: "Invalid regular expression",
+  AppMessage.searchTooComplex: "Search timed out; simplify the expression",
+
+  AppMessage.quickOpenDocument: "Find document",
+  AppMessage.noMatchingDocuments: "No matching documents",
+  AppMessage.refineDocumentSearch: "Refine the filename or path",
+
+  AppMessage.imageResources: "Image resources",
   AppMessage.documentResources: "Document resources",
   AppMessage.newDocument: "New",
   AppMessage.openDocument: "Open",

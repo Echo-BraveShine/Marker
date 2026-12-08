@@ -1,6 +1,20 @@
 part of '../message_catalog.dart';
 
 const _ko2 = <AppMessage, String>{
+  AppMessage.searchCaseSensitive: "대소문자 구분",
+
+  AppMessage.smartTyping: "스마트 입력",
+
+  AppMessage.searchRegex: "정규 표현식",
+  AppMessage.searchWholeWord: "단어 단위",
+  AppMessage.invalidSearchPattern: "잘못된 정규 표현식",
+  AppMessage.searchTooComplex: "검색 시간이 초과되었습니다. 표현식을 단순화하세요",
+
+  AppMessage.quickOpenDocument: "문서 찾기",
+  AppMessage.noMatchingDocuments: "일치하는 문서가 없습니다",
+  AppMessage.refineDocumentSearch: "파일 이름이나 경로를 구체적으로 입력하세요",
+
+  AppMessage.imageResources: "이미지 리소스",
   AppMessage.versionAvailable: "사용 가능",
   AppMessage.requestLimited: "요청이 제한되었습니다. 나중에 다시 시도하세요.",
   AppMessage.cannotConnect: "연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.",

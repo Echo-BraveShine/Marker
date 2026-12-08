@@ -219,6 +219,7 @@ private final class DocumentExportJob: NSObject, WKNavigationDelegate {
     // Match screen and PDF geometry before measuring line boundaries.
     let prepare = """
     const pageStyle=document.createElement('style');pageStyle.textContent='@page{size:auto!important;margin:0!important}article{padding:0!important;max-width:none!important}body{font-size:var(--marker-export-points,11.5pt)!important;line-height:var(--marker-export-leading,1.7)!important}pre{border:1px solid #ddd}img{max-height:240mm;object-fit:contain}.mermaid svg{max-height:240mm}';document.head.appendChild(pageStyle);
+    window.markerPreparePrint?.();
     ({cuts:window.markerExportBreaks(\(pageHeight)),links:Array.from(document.querySelectorAll('#document a[href]')).flatMap(a=>Array.from(a.getClientRects()).map(r=>({href:a.getAttribute('href'),x:r.left,y:r.top,w:r.width,h:r.height}))),anchors:Array.from(document.querySelectorAll('#document [id]')).map(a=>({id:a.id,y:a.getBoundingClientRect().top}))});
     """
     view.evaluateJavaScript(prepare) { [weak self] value, error in

@@ -59,6 +59,8 @@ class _MermaidPreloadState extends ConsumerState<MermaidPreload> {
   Timer? _debounce, _settle;
   Completer<void>? _idle;
   int _generation = 0;
+  String? _scanSource;
+  Future<List<String>>? _scan;
   @override
   void initState() {
     super.initState();
@@ -128,10 +130,16 @@ class _MermaidPreloadState extends ConsumerState<MermaidPreload> {
       if (!mounted || generation != _generation) return;
       final source = widget.source, dark = widget.dark;
       final renderer = ref.read(mermaidRenderProvider);
-      final diagrams = await compute(collectMermaidSources, source);
+      if (_scanSource != source || _scan == null) {
+        _scanSource = source;
+        _scan = compute(collectMermaidSources, source);
+      }
+      final diagrams = await _scan!;
       for (final diagram in diagrams) {
         await _waitForIdle();
         if (!mounted || generation != _generation) return;
+        // Prose edits and theme toggles must not decode ready diagrams again.
+        if (renderer.peek(diagram, dark) != null) continue;
         try {
           final bytes = await renderer.render(
             diagram,

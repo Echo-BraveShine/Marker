@@ -1,4 +1,5 @@
 import '../widgets/marker_panel_state.dart';
+import '../widgets/marker_hover_surface.dart';
 import 'dart:io';
 import '../widgets/resource_network_image.dart';
 import 'package:flutter/cupertino.dart';
@@ -70,35 +71,52 @@ class ResourceSidebar extends ConsumerWidget {
           child: Row(
             children: [
               Expanded(
-                child: CupertinoButton(
-                  key: const Key('resource-import'),
-                  minimumSize: const Size(0, 30),
-                  padding: EdgeInsets.zero,
-                  onPressed: work.busy ? null : onImport,
-                  child: Text(
-                    l10n.importImages,
-                    style: const TextStyle(fontSize: 12),
-                  ),
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        l10n.message(AppMessage.imageResources),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: c.textSecondary,
+                        ),
+                      ),
+                    ),
+                    if ((data.asData?.value.items.length ?? 0) > 0) ...[
+                      const SizedBox(width: 6),
+                      Text(
+                        '${data.asData!.value.items.length}',
+                        key: const Key('resource-count'),
+                        style: TextStyle(fontSize: 11, color: c.textTertiary),
+                      ),
+                    ],
+                  ],
                 ),
               ),
               Builder(
-                builder: (anchor) => CupertinoButton(
-                  key: const Key('resource-menu'),
-                  minimumSize: const Size(30, 30),
-                  padding: EdgeInsets.zero,
-                  onPressed: work.busy
-                      ? null
-                      : () {
-                          if (onMenuAt != null) {
-                            onMenuAt!(anchorOf(anchor));
-                          } else {
-                            onMenu();
-                          }
-                        },
-                  child: Icon(
-                    CupertinoIcons.ellipsis,
-                    color: c.textSecondary,
-                    size: 18,
+                builder: (anchor) => MarkerHoverSurface(
+                  onTap: work.busy ? null : () {},
+                  child: CupertinoButton(
+                    key: const Key('resource-menu'),
+                    minimumSize: Size(mobile ? 44 : 30, mobile ? 44 : 30),
+                    padding: EdgeInsets.zero,
+                    onPressed: work.busy
+                        ? null
+                        : () {
+                            if (onMenuAt != null) {
+                              onMenuAt!(anchorOf(anchor));
+                            } else {
+                              onMenu();
+                            }
+                          },
+                    child: Icon(
+                      CupertinoIcons.ellipsis,
+                      color: c.textSecondary,
+                      size: 18,
+                    ),
                   ),
                 ),
               ),
@@ -142,6 +160,9 @@ class ResourceSidebar extends ConsumerWidget {
                 return MarkerPanelState(
                   label: l10n.importOrPasteImages,
                   icon: CupertinoIcons.photo_on_rectangle,
+                  actionKey: const Key('resource-import'),
+                  actionLabel: l10n.message(AppMessage.addImage),
+                  onAction: work.busy ? null : onImport,
                 );
               }
               return ListView(

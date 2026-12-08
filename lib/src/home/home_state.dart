@@ -12,6 +12,12 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
   final _documentsScroll = ScrollController();
 
   Timer? _draftTimer;
+  Timer? _sessionTimer;
+  late final DocumentSessions _documentSessions;
+  String? _loadedDocumentId;
+  String? _sessionMobileRoot;
+  bool _restoringDocumentSession = false;
+  int _sessionRestoreSerial = 0;
 
   Timer? _diskTimer;
   bool _syncingDisk = false;
@@ -59,6 +65,7 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
   List<int> _anchorLines = [];
   Object? _editorAnchorSignature;
   List<double> _editorAnchorOffsets = [];
+  final _contentScrollMap = MarkdownScrollMap();
   Widget? _previewCache;
 
   Object? _previewSignature;
@@ -73,6 +80,7 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
       ?.renderEditable;
 
   final _searchFocus = FocusNode();
+  int _searchNavigationSerial = 0;
 
   final _editorScroll = ScrollController();
 
@@ -152,12 +160,19 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
     WidgetsBinding.instance.addObserver(this);
     ref.read(autosaveProvider);
     _previewRender = ref.read(previewRenderProvider.notifier);
+    _documentSessions = ref.read(documentSessionsProvider.notifier);
     ref.listenManual(previewRenderProvider, (previous, next) {
       if (previous != next) _preservePreviewPosition();
     });
     ref.read(workflowPreferencesProvider);
     ref.listenManual(workspaceProvider, (previous, next) {
       if (!mounted) return;
+      if (!_restoring &&
+          previous != null &&
+          previous.documents.length != next.documents.length) {
+        _documentSessions.retain(next.documents.map((d) => d.id).toSet());
+        unawaited(_documentSessions.save().catchError((Object _) {}));
+      }
       if (previous?.activeId != next.activeId) {
         ref.read(outlineViewportOffsetProvider.notifier).set(null);
       }
@@ -187,8 +202,14 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
         _previewRender.request(_controller.text, immediate: true);
       }
     });
-    _editorScroll.addListener(() => _trackOutline(false));
-    _previewScroll.addListener(() => _trackOutline(true));
+    _editorScroll.addListener(() {
+      _trackOutline(false);
+      _scheduleDocumentSession();
+    });
+    _previewScroll.addListener(() {
+      _trackOutline(true);
+      _scheduleDocumentSession();
+    });
     ref.listenManual(editorProvider.select((s) => s.mode), (_, mode) {
       if (mode == 0) {
         ref.read(previewRenderProvider.notifier).cancelPending();
@@ -198,6 +219,7 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
             .request(_controller.text, immediate: true);
       }
       _trackOutline(_mode == 2);
+      _scheduleDocumentSession();
     });
     ref.listenManual(
       editorProvider.select((s) => (s.markdown, s.path, s.cursorLine)),
@@ -278,82 +300,8 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
 
   void _update(VoidCallback change) => change();
 
-  Future<void> _restore() async {
-    try {
-      final restored = await _workspace.restore();
-      if (!mounted) return;
-      if (restored) await _upgradeWelcomeExamples();
-      if (!mounted) return;
-      if (!restored) {
-        final draft = await _drafts.read();
-        if (!mounted) return;
-        if (draft != null && draft['text'] != draft['saved']) {
-          final root = await ref.read(mobileDocumentsRootProvider);
-          if (!mounted) return;
-          final paths = MobilePathRestore(
-            root,
-            draft['mobileDocumentsRoot'] as String?,
-          );
-          final oldPath = draft['path'] as String?;
-          final restoredPath = paths.restore(oldPath);
-          final restoredText = await paths.images(
-            draft['text'] as String,
-            oldPath,
-            restoredPath,
-          );
-          if (!mounted) return;
-          _workspace.add(
-            text: restoredText,
-            saved: draft['saved'] as String,
-            path: restoredPath,
-          );
-        } else {
-          final store = ref.read(sampleDocumentStoreProvider);
-          final path = await store?.initialize(defaultMarkdown);
-          if (!mounted) return;
-          if (path != null) {
-            final text = await File(path).readAsString();
-            if (!mounted) return;
-            _workspace.add(text: text, saved: text, path: path);
-          } else if (store == null) {
-            _workspace.add(text: defaultMarkdown, saved: defaultMarkdown);
-          }
-        }
-      }
-      final store = ref.read(sampleDocumentStoreProvider);
-      final legacy = _workspace.active;
-      if (restored &&
-          store != null &&
-          legacy?.path == null &&
-          (legacy?.text == defaultMarkdown ||
-              SampleDocumentStore.isOlderBundledSample(legacy?.text ?? '')) &&
-          legacy?.saved == legacy?.text) {
-        final path = await store.initialize(defaultMarkdown);
-        if (!mounted) return;
-        if (path != null) {
-          final text = await File(path).readAsString();
-          if (!mounted) return;
-          _workspace.snapshot(text, text, path);
-        }
-      }
-      _loadActive();
-      await _workspace.persist();
-      if (mounted &&
-          ref.read(workspaceProvider).documents.any((d) => d.dirty)) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _toast(_l10n.message(AppMessage.unsavedDraftsRestored));
-        });
-      }
-    } catch (e) {
-      _error(e);
-    }
-    if (mounted) {
-      _restoring = false;
-      _drainExternalFiles();
-    }
-  }
-
   void _snapshot() {
+    _captureDocumentSession();
     if (_workspace.active == null && _controller.text.isNotEmpty) {
       _workspace.add(text: _controller.text, saved: _saved, path: _path);
     } else {
@@ -361,43 +309,11 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
     }
   }
 
-  void _loadActive() {
-    _linkedScroll.reset();
-    _lastWindowTitle = null;
-    _draftTimer?.cancel();
-    final document = _workspace.active;
-    _switchingDocument = true;
-    try {
-      ref
-          .read(editorProvider.notifier)
-          .update(
-            (s) => s.copyWith(
-              path: document?.path,
-              markdown: document?.text ?? '',
-              saved: document?.saved ?? '',
-              cursorLine: 1,
-              cursorColumn: 1,
-            ),
-          );
-      _controller.value = TextEditingValue(
-        text: document?.text ?? '',
-        selection: const TextSelection.collapsed(offset: 0),
-      );
-      _lastDraftText = _controller.text;
-      ref
-          .read(previewRenderProvider.notifier)
-          .request(_controller.text, immediate: true);
-    } finally {
-      _switchingDocument = false;
-    }
-    _revealSelectedDocument();
-    if (desktopWindow) windowManager.setTitle(_name);
-  }
-
   Future<void> _persist() async {
     _draftTimer?.cancel();
     _snapshot();
     await _workspace.persist();
+    await _documentSessions.save();
     await _drafts.write(_controller.text, _saved, _path);
   }
 
@@ -440,6 +356,7 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
       }
       _draftTimer?.cancel();
       await _workspace.persist();
+      await _documentSessions.save();
       if (defaultTargetPlatform == TargetPlatform.macOS) {
         await const MethodChannel(
           'marker/lifecycle',
@@ -475,6 +392,8 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
     _toastTimer?.cancel();
     _toastEntry?.remove();
     _toastEntry?.dispose();
+    _sessionTimer?.cancel();
+    _sessionRestoreSerial++;
     _documentsScroll.dispose();
     _controller.dispose();
     _focus.dispose();

@@ -27,6 +27,11 @@ class MarkerToolbarButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<MarkerColors>()!;
     return Semantics(
+      label: label,
+      button: true,
+      enabled: onPressed != null,
+      onTap: onPressed,
+      excludeSemantics: true,
       selected: selected,
       child: Tooltip(
         message: label,
@@ -125,6 +130,11 @@ class _ToolbarHoverBorder extends RoundedRectangleBorder {
   _ToolbarHoverBorder(this.width)
     : super(borderRadius: BorderRadius.circular(MarkerStyle.controlRadius));
   final double width;
+  @override
+  bool operator ==(Object other) =>
+      other is _ToolbarHoverBorder && other.width == width;
+  @override
+  int get hashCode => Object.hash(runtimeType, width);
   @override
   Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
       super.getOuterPath(

@@ -11,12 +11,14 @@ class MarkerPanelState extends StatelessWidget {
     this.icon = CupertinoIcons.doc_text,
     this.loading = false,
     this.actionLabel,
+    this.actionKey,
     this.onAction,
   });
   final String label;
   final IconData icon;
   final bool loading;
   final String? actionLabel;
+  final Key? actionKey;
   final VoidCallback? onAction;
   @override
   Widget build(BuildContext context) {
@@ -49,6 +51,7 @@ class MarkerPanelState extends StatelessWidget {
               ],
               if (actionLabel != null && onAction != null)
                 CupertinoButton(
+                  key: actionKey,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
                     vertical: 8,

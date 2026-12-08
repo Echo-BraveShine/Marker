@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:marker/main.dart';
+import 'package:marker/src/providers/editor_provider.dart';
 import 'package:marker/src/widgets/line_number_gutter.dart';
 import 'package:marker/src/widgets/markdown_extensions.dart';
 
@@ -72,6 +73,20 @@ void main() {
         (Canvas canvas) => paint.paint(canvas, Size(gutter.width, 700)),
         paints..paragraph(),
       );
+      final previewState = tester.state(find.byKey(const Key('preview')));
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MarkerApp)),
+      );
+      for (final mode in [2, 1, 0, 1]) {
+        container
+            .read(editorProvider.notifier)
+            .update((s) => s.copyWith(mode: mode));
+        await tester.pump();
+        expect(
+          tester.state(find.byKey(const Key('preview'), skipOffstage: false)),
+          same(previewState),
+        );
+      }
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     },

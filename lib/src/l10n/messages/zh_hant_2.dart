@@ -1,6 +1,20 @@
 part of '../message_catalog.dart';
 
 const _zhHant2 = <AppMessage, String>{
+  AppMessage.searchCaseSensitive: "區分大小寫",
+
+  AppMessage.smartTyping: "智慧輸入輔助",
+
+  AppMessage.searchRegex: "正規表示式",
+  AppMessage.searchWholeWord: "全字比對",
+  AppMessage.invalidSearchPattern: "正規表示式無效",
+  AppMessage.searchTooComplex: "搜尋過於複雜，請簡化表示式",
+
+  AppMessage.quickOpenDocument: "尋找文件",
+  AppMessage.noMatchingDocuments: "沒有符合的文件",
+  AppMessage.refineDocumentSearch: "請輸入更明確的檔名或路徑",
+
+  AppMessage.imageResources: "圖片資源",
   AppMessage.versionAvailable: "發現新版本",
   AppMessage.requestLimited: "請求受限，請稍後再試一次。",
   AppMessage.cannotConnect: "無法連線，請檢查網路後再試一次。",

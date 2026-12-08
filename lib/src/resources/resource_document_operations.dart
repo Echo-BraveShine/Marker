@@ -263,6 +263,19 @@ extension _ResourceDocumentOperations on DocumentResourceService {
     ResourceCancellation? cancellation,
     void Function(ResourceProgress)? onProgress,
   }) async {
+    final destinationFile = File(targetPath);
+    final targetType = await FileSystemEntity.type(
+      targetPath,
+      followLinks: false,
+    );
+    if (targetType == FileSystemEntityType.link) {
+      throw const ResourceFailure.localized(
+        AppMessage.cannotOverwriteASymbolicLink2,
+      );
+    }
+    final originalTarget = targetType == FileSystemEntityType.notFound
+        ? null
+        : await destinationFile.readAsString();
     final token = cancellation ?? ResourceCancellation();
     final inventory = await scan(text, sourcePath);
     if (!allowIncomplete &&
@@ -366,7 +379,19 @@ extension _ResourceDocumentOperations on DocumentResourceService {
       }
       try {
         token.check();
-        await atomicWrite(File(targetPath), newText);
+        if (originalTarget != null) {
+          await updateExistingDocument(
+            destinationFile,
+            newText,
+            originalTarget,
+          );
+        } else {
+          if (await FileSystemEntity.type(targetPath, followLinks: false) !=
+              FileSystemEntityType.notFound) {
+            throw ResourceConflict();
+          }
+          await atomicWrite(destinationFile, newText);
+        }
       } catch (_) {
         await rollbackImports(targetPath, publishedImages);
         rethrow;

@@ -28,3 +28,6 @@ xcrun swiftc "$staging/main.swift" -o "$staging/export-test"
 "$staging/export-test" "$staging/preset-standard.html" "$staging/preset-standard.pdf" pdf 11.5
 "$staging/export-test" "$staging/preset-compact.html" "$staging/preset-compact.pdf" pdf 10
 "$staging/export-test" "$staging/preset-reading.html" "$staging/preset-reading.pdf" pdf 13
+
+xcrun swiftc "$root/test/macos_export_layout_test.swift" -o "$staging/layout-test"
+"$staging/layout-test" "$staging/layout-probe.html"

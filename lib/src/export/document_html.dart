@@ -4,7 +4,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'export_network_images.dart';
+import 'export_image_batch.dart';
 import 'export_style.dart';
+import 'export_layout.dart';
 import '../resources/image_presentation.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -157,31 +159,31 @@ class ExportHtmlBuilder {
   }) async {
     final markup = await compute(parseExportMarkup, source);
     var body = markup.body;
-    final embedded = <String, String>{};
-    var embeddedLength = 0;
-    for (var i = 0; i < markup.images.length; i++) {
-      final value = markup.images[i];
-      final uri = resolveDocumentUri(value, documentPath);
-      final image = embedded[value] ??= await _image(
-        uri,
+    final images = await embedExportImages(
+      markup.images,
+      resolve: (value) => resolveDocumentUri(value, documentPath).toString(),
+      load: (value, remaining) => _image(
+        Uri.parse(value),
         freezeAnimations: freezeAnimations,
-      );
-      embeddedLength += image.length;
-      if (embeddedLength > 128 * 1024 * 1024) {
-        throw LocalizedMessageError(AppMessage.embeddedImagesTooLarge);
-      }
-      body = body.replaceAll(
-        'src="marker-image:$i"',
-        'src="${_attribute.convert(image)}"',
-      );
-    }
-    for (var i = 0; i < markup.links.length; i++) {
-      final uri = resolveDocumentUri(markup.links[i], documentPath);
-      body = body.replaceAll(
-        'href="marker-link:$i"',
-        'href="${_attribute.convert(uri.toString())}"',
-      );
-    }
+        timeout: remaining < const Duration(seconds: 30)
+            ? remaining
+            : const Duration(seconds: 30),
+      ),
+    );
+    body = body.replaceAllMapped(
+      RegExp(r'(<img\b[^>]*\bsrc=")marker-image:(\d+)(")'),
+      (match) =>
+          '${match[1]}${_attribute.convert(images[int.parse(match[2]!)])}${match[3]}',
+    );
+    final links = [
+      for (final value in markup.links)
+        resolveDocumentUri(value, documentPath).toString(),
+    ];
+    body = body.replaceAllMapped(
+      RegExp(r'(<a\b[^>]*\bhref=")marker-link:(\d+)(")'),
+      (match) =>
+          '${match[1]}${_attribute.convert(links[int.parse(match[2]!)])}${match[3]}',
+    );
     final mermaid = await _string('assets/mermaid.min.js');
     final katex = await _string('assets/export/katex.min.js');
     var katexCss = await _string('assets/export/katex.min.css');
@@ -244,7 +246,7 @@ h1,h2,h3,h4,h5,h6{line-height:1.35;margin:1.3em 0 .6em;font-weight:700;break-aft
 p{margin:.7em 0}a{color:${dark ? '#64b5ff' : '#06c'};text-decoration:none}img,svg{max-width:100%;height:auto;box-sizing:border-box}img{object-fit:contain}img{display:block;margin:12px 0;break-inside:avoid}
 pre,code{font-family:MarkerExportMono,MarkerExportFont,monospace;font-size:.88em}code{background:${dark ? '#2c2c2e' : '#f5f5f7'};padding:2px 4px;border-radius:4px}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:${dark ? '#2c2c2e' : '#f5f5f7'};border-radius:10px}pre code{padding:0;background:none}
 blockquote{margin:16px 0;padding:2px 16px;border-left:3px solid #b0b0b8;color:${dark ? '#c5c5cb' : '#6e6e73'}}table{table-layout:fixed;border-collapse:collapse;width:100%;font-size:.9em}th,td{box-sizing:border-box;overflow-wrap:anywhere;word-break:normal;min-width:0;border:1px solid ${dark ? '#48484a' : '#d1d1d6'};padding:8px 12px;text-align:left}th{background:${dark ? '#2c2c2e' : '#f5f5f7'}}tr{break-inside:avoid}td[align=right],th[align=right]{text-align:right}td[align=center],th[align=center]{text-align:center}hr{border:0;border-top:1px solid #aaa;margin:24px 0}.mermaid,.math-block{margin:16px 0;break-inside:avoid}.math-block{text-align:center;max-width:100%;overflow:hidden}.math-block>.katex-display{max-width:100%;margin:0}.mermaid{max-width:100%;box-sizing:border-box;overflow:hidden}pre,table,blockquote{max-width:100%;box-sizing:border-box}.math-inline{display:inline}input{accent-color:#06c}li{margin:3px 0}sup{line-height:0}.footnotes{font-size:.9em;border-top:1px solid #aaa;margin-top:24px;padding-top:8px}.footnotes p{margin:.4em 0}.footnote-ref{font-size:.75em;vertical-align:super}.footnote-backref{margin-left:4px}
-@page{size:A4;margin:18mm}@media print{html,body{background:#fff;color:#1d1d1f}body{font-size:11.5pt}article{padding:0;max-width:none}p{orphans:3;widows:3}pre{break-inside:avoid;page-break-inside:avoid}table,blockquote,li,.footnotes{break-inside:auto;page-break-inside:auto}thead{display:table-header-group}img{max-height:240mm;object-fit:contain}pre{border:1px solid #ddd}.mermaid svg{max-height:240mm}a{color:#06c}}
+@page{size:A4;margin:18mm}@media print{html,body{background:#fff;color:#1d1d1f}body{font-size:11.5pt}article{padding:0;max-width:none;width:174mm}p{orphans:3;widows:3}pre{break-inside:avoid;page-break-inside:avoid}table,blockquote,li,.footnotes{break-inside:auto;page-break-inside:auto}thead{display:table-header-group}img{max-height:240mm;object-fit:contain}pre{border:1px solid #ddd}.mermaid svg{max-height:240mm}a{color:#06c}}
 ${style.css}
 ''';
     String script(String value) => value.replaceAll(
@@ -253,6 +255,7 @@ ${style.css}
     );
     return '''<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data:;font-src data:;connect-src 'none';"><title>${_escape.convert(title)}</title><style>$katexCss\n$css</style></head><body><article id="document">$body</article><script type="application/json" id="marker-third-party">$licenseMetadata</script><script>${script(katex)}</script><script>${script(mermaid)}</script><script>
 window.markerExport={ready:false};
+$exportLayoutScript
 // Coordinates are document-relative, matching WKPDFConfiguration.rect. Using
 // article-relative offsets drops the final lines when top margins collapse.
 // TOP-DOWN GREEDY PAGINATION: Walk units in source order, filling pages without
@@ -389,17 +392,17 @@ svg.style.width=Math.min(natural,960)+'px';svg.style.maxWidth='100%';svg.style.h
 }}
 
 await Promise.all(Array.from(document.images).map(img=>img.decode()));await document.fonts.ready;
-for(const node of document.querySelectorAll('.math-block')){
-const formula=node.querySelector('.katex');if(!formula)continue;
-const available=node.clientWidth,actual=formula.getBoundingClientRect().width;
-if(actual>available&&available>0){const scale=available/actual;formula.style.display='inline-block';formula.style.transformOrigin='left top';formula.style.transform='scale('+scale+')';node.style.height=(formula.getBoundingClientRect().height+8)+'px';}
-}
+window.markerFitExport();
 setTimeout(()=>notify({ready:true,width:Math.ceil(window.innerWidth),height:Math.ceil(document.getElementById('document').getBoundingClientRect().height)}),100);
 }catch(e){notify({error:String(e.message||e).slice(0,800)});}})();
 </script></body></html>''';
   }
 
-  Future<String> _image(Uri uri, {required bool freezeAnimations}) async {
+  Future<String> _image(
+    Uri uri, {
+    required bool freezeAnimations,
+    Duration timeout = const Duration(seconds: 30),
+  }) async {
     Uint8List bytes;
     String mime;
     if (uri.scheme == 'data' &&
@@ -422,7 +425,7 @@ setTimeout(()=>notify({ready:true,width:Math.ceil(window.innerWidth),height:Math
       bytes = await file.readAsBytes();
       mime = _mime(uri.path);
     } else if (uri.scheme == 'https' || uri.scheme == 'http') {
-      final downloaded = await fetchExportImage(uri);
+      final downloaded = await fetchExportImage(uri, timeout: timeout);
       bytes = downloaded.bytes;
       mime = downloaded.mime?.startsWith('image/') == true
           ? downloaded.mime!

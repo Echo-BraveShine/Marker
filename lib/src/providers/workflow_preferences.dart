@@ -9,6 +9,7 @@ part 'workflow_preferences.freezed.dart';
 abstract class WorkflowPreferences with _$WorkflowPreferences {
   const factory WorkflowPreferences({
     @Default(false) bool writing,
+    @Default(true) bool smartTyping,
     @Default(false) bool typewriter,
     @Default(false) bool paragraphFocus,
     @Default(false) bool compressImports,
@@ -37,6 +38,7 @@ class WorkflowPreferencesController extends Notifier<WorkflowPreferences> {
         final data =
             jsonDecode(prefs.getString('workflowPreferences') ?? '{}') as Map;
         state = WorkflowPreferences(
+          smartTyping: data['smartTyping'] != false,
           typewriter: data['typewriter'] == true,
           paragraphFocus: data['paragraphFocus'] == true,
           compressImports: data['compressImports'] == true,
@@ -71,6 +73,7 @@ class WorkflowPreferencesController extends Notifier<WorkflowPreferences> {
       await prefs.setString(
         'workflowPreferences',
         jsonEncode({
+          'smartTyping': snapshot.smartTyping,
           'typewriter': snapshot.typewriter,
           'paragraphFocus': snapshot.paragraphFocus,
           'compressImports': snapshot.compressImports,

@@ -1,6 +1,20 @@
 part of '../message_catalog.dart';
 
 const _es2 = <AppMessage, String>{
+  AppMessage.searchCaseSensitive: "Distinguir mayúsculas",
+
+  AppMessage.smartTyping: "Escritura asistida",
+
+  AppMessage.searchRegex: "Expresión regular",
+  AppMessage.searchWholeWord: "Palabra completa",
+  AppMessage.invalidSearchPattern: "Expresión regular no válida",
+  AppMessage.searchTooComplex: "Tiempo agotado; simplifique la expresión",
+
+  AppMessage.quickOpenDocument: "Buscar documento",
+  AppMessage.noMatchingDocuments: "No hay documentos coincidentes",
+  AppMessage.refineDocumentSearch: "Especifique el nombre o la ruta",
+
+  AppMessage.imageResources: "Recursos de imagen",
   AppMessage.versionAvailable: "está disponible",
   AppMessage.requestLimited: "Solicitud limitada. Inténtalo más tarde.",
   AppMessage.cannotConnect:

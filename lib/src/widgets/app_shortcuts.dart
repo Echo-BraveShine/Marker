@@ -162,4 +162,9 @@ const appShortcuts = [
     LogicalKeyboardKey.f9,
     primary: false,
   ),
+  AppShortcut(
+    'quickOpen',
+    AppMessage.quickOpenDocument,
+    LogicalKeyboardKey.keyP,
+  ),
 ];

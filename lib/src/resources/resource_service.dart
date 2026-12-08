@@ -19,6 +19,7 @@ part 'resource_archive_operations.dart';
 
 const resourceImageExtensions = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp'];
 const _manifestName = '.marker-resources.json';
+final _documentExpectation = Object();
 
 class ResourceCancelled implements Exception {}
 
@@ -231,7 +232,11 @@ class DocumentResourceService {
 
   final Future<void> Function(Uint8List)? validateImage;
 
-  final _existingUpdates = <String, String>{};
+  final _documentWrites = <String, Future<void>>{};
+  String _writeKey(File file) {
+    final path = p.normalize(file.absolute.path);
+    return Platform.isWindows ? path.toLowerCase() : path;
+  }
 
   final _directoryCache =
       <String, ({int modified, int size, Directory directory})>{};
@@ -252,17 +257,31 @@ class DocumentResourceService {
     String text,
     String expected,
   ) async {
-    final key = p.normalize(target.absolute.path);
-    _existingUpdates[key] = expected;
-    try {
-      await atomicWrite(target, text);
-    } finally {
-      _existingUpdates.remove(key);
-    }
+    await runZoned(
+      () => atomicWrite(target, text),
+      zoneValues: {
+        _documentExpectation: (path: _writeKey(target), text: expected),
+      },
+    );
   }
 
-  Future<void> atomicWrite(File target, String text) =>
-      _serviceAtomicWrite(target, text);
+  Future<void> atomicWrite(File target, String text) {
+    final key = _writeKey(target);
+    final previous = _documentWrites[key] ?? Future<void>.value();
+    final result = previous.then((_) => _serviceAtomicWrite(target, text));
+    late final Future<void> settled;
+    void release() {
+      if (identical(_documentWrites[key], settled)) _documentWrites.remove(key);
+    }
+
+    // A failed save must not poison the next queued attempt.
+    settled = result.then<void>(
+      (_) => release(),
+      onError: (Object _, StackTrace _) => release(),
+    );
+    _documentWrites[key] = settled;
+    return result;
+  }
 
   Future<ResourceInventory> scan(String text, String? documentPath) =>
       _serviceScan(text, documentPath);
