@@ -10,6 +10,18 @@ void main() {
         'ios/Runner/Base.lproj/LaunchScreen.storyboard',
       ).readAsStringSync();
       expect(storyboard, contains('launchScreen="YES"'));
+      expect(storyboard, contains('useTraitCollections="YES"'));
+      final mainStoryboard = File(
+        'ios/Runner/Base.lproj/Main.storyboard',
+      ).readAsStringSync();
+      expect(
+        mainStoryboard,
+        contains('<color key="backgroundColor" name="LaunchBackground"/>'),
+      );
+      expect(
+        mainStoryboard,
+        isNot(contains('key="backgroundColor" white="1"')),
+      );
       expect(storyboard, contains('image="LaunchImage"'));
       expect(storyboard, contains('name="LaunchBackground"'));
       final plist = File('ios/Runner/Info.plist').readAsStringSync();

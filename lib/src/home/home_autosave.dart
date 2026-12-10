@@ -27,21 +27,6 @@ extension _HomeAutosave on _MarkerHomeState {
     }
   }
 
-  String _saveStatusText() {
-    if (_path == null) return _l10n.message(AppMessage.draftNotSavedToFile);
-    final status = ref.read(autosaveProvider)[_workspace.active?.id];
-    return switch (status) {
-      SaveStatus.saving => _l10n.message(AppMessage.saving),
-      SaveStatus.failed => _l10n.message(AppMessage.saveFailedRetry),
-      SaveStatus.conflict => _l10n.message(AppMessage.fileChangedResolve),
-      SaveStatus.deleted => _l10n.message(AppMessage.fileDeleted),
-      _ =>
-        _dirty
-            ? _l10n.message(AppMessage.pendingSave)
-            : _l10n.message(AppMessage.saved),
-    };
-  }
-
   Future<bool> _resolveSaveConflict(String id) async {
     _focus.unfocus();
     final doc = _workspace.active;

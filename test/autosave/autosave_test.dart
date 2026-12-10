@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:marker/src/providers/autosave_provider.dart';
+import 'package:marker/src/providers/editor_provider.dart';
 import 'package:marker/src/providers/workspace_provider.dart';
 import 'package:marker/src/resources/resource_provider.dart';
 import 'package:marker/src/resources/resource_service.dart';
@@ -63,6 +64,73 @@ void main() {
     expect(
       container.read(autosaveProvider)[workspace.active!.id],
       SaveStatus.saved,
+    );
+  });
+  for (final outcome in ['success', 'failure', 'cancel']) {
+    test(
+      'resource $outcome resumes deferred autosave without more typing',
+      () async {
+        final gate = Completer<void>();
+        final resources = container.read(resourceUiProvider.notifier);
+        final operation = resources.run<void>('import', (
+          token,
+          progress,
+        ) async {
+          await gate.future;
+          if (outcome == 'failure') throw StateError('Import failed');
+          token.check();
+        });
+        final settled = expectLater(
+          operation,
+          outcome == 'success' ? completes : throwsA(anything),
+        );
+        workspace.snapshot('edited during import', 'original', file.path);
+        await autosave.flush(force: true);
+        expect(await file.readAsString(), 'original');
+        if (outcome == 'cancel') resources.cancel();
+        gate.complete();
+        await settled;
+        // Let provider listeners enqueue their work; do not request another save.
+        await Future<void>.delayed(Duration.zero);
+        await autosave.waitForIdle();
+        expect(await file.readAsString(), 'edited during import');
+        expect(workspace.active!.dirty, isFalse);
+      },
+    );
+  }
+  test(
+    'resource completion still waits for a separate file operation',
+    () async {
+      final editor = container.read(editorProvider.notifier);
+      editor.update((state) => state.copyWith(busy: true));
+      workspace.snapshot('pending both operations', 'original', file.path);
+      await container
+          .read(resourceUiProvider.notifier)
+          .run<void>('import', (token, progress) async {});
+      await Future<void>.delayed(Duration.zero);
+      await autosave.waitForIdle();
+      expect(await file.readAsString(), 'original');
+      editor.update((state) => state.copyWith(busy: false));
+      await Future<void>.delayed(Duration.zero);
+      await autosave.waitForIdle();
+      expect(await file.readAsString(), 'pending both operations');
+    },
+  );
+  test('resource completion does not silently retry a failed write', () async {
+    workspace.snapshot('keep draft', 'original', file.path);
+    writer.fail = true;
+    await autosave.flush();
+    writer.fail = false;
+    await container
+        .read(resourceUiProvider.notifier)
+        .run<void>('import', (token, progress) async {});
+    await Future<void>.delayed(Duration.zero);
+    await autosave.waitForIdle();
+    expect(await file.readAsString(), 'original');
+    expect(workspace.active!.text, 'keep draft');
+    expect(
+      container.read(autosaveProvider)[workspace.active!.id],
+      SaveStatus.failed,
     );
   });
   test('continuous edits are flushed by the five-second deadline', () async {

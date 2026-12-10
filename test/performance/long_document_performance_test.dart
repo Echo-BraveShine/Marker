@@ -2,7 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:marker/main.dart';
-import 'package:marker/src/providers/editor_provider.dart';
+import 'package:marker/src/providers/editor_layout_provider.dart';
 import 'package:marker/src/widgets/markdown_extensions.dart';
 import 'package:marker/src/widgets/markdown_scroll_anchors.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -47,7 +47,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final control = container.read(editorProvider.notifier);
+      final control = container.read(editorLayoutProvider.notifier);
       for (final blocks in [200, 1000]) {
         final source = List.generate(
           blocks,

@@ -4,7 +4,9 @@ part of '../../main.dart';
 extension _ResourceDropZoneActions on _MarkerHomeState {
   Widget _resourceDropZone(Widget child) {
     if (!desktopWindow) return child;
-    final state = ref.watch(resourceUiProvider);
+    final state = ref.watch(
+      resourceUiProvider.select((s) => (busy: s.busy, dropHover: s.dropHover)),
+    );
     final colors = Theme.of(context).extension<MarkerColors>()!;
     return DropTarget(
       key: const Key('resource-drop-zone'),

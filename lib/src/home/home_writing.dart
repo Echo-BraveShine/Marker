@@ -24,7 +24,7 @@ extension _HomeWriting on _MarkerHomeState {
     final preferences = ref.read(workflowPreferencesProvider.notifier);
     preferences.update((s) => s.copyWith(writing: !s.writing));
     ref
-        .read(editorProvider.notifier)
+        .read(editorLayoutProvider.notifier)
         .update((s) => s.copyWith(toolbarExpanded: false));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -62,7 +62,11 @@ extension _HomeWriting on _MarkerHomeState {
   }
 
   Widget _writingBar(MarkerColors colors) {
-    final settings = ref.watch(workflowPreferencesProvider);
+    final settings = ref.watch(
+      workflowPreferencesProvider.select(
+        (s) => (typewriter: s.typewriter, paragraphFocus: s.paragraphFocus),
+      ),
+    );
     Widget control(
       Key key,
       IconData icon,

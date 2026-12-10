@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:marker/main.dart';
-import 'package:marker/src/providers/editor_provider.dart';
+import 'package:marker/src/providers/editor_layout_provider.dart';
 import 'package:marker/src/providers/theme_provider.dart';
 import 'package:marker/src/outline/document_outline.dart';
 import 'package:marker/src/widgets/markdown_extensions.dart';
@@ -86,7 +86,7 @@ void main() {
       expect(outline.controller!.offset, greaterThan(48 * 50));
       expect(find.byKey(const ValueKey('outline-heading-70')), findsOneWidget);
       container
-          .read(editorProvider.notifier)
+          .read(editorLayoutProvider.notifier)
           .update((s) => s.copyWith(mode: 2));
       await tester.pumpAndSettle();
       final preview = tester.widget<AnchoredMarkdown>(

@@ -31,7 +31,7 @@ extension _HomeDocumentSessions on _MarkerHomeState {
     var session = old.copyWith(
       base: selection.isValid ? selection.baseOffset : 0,
       extent: selection.isValid ? selection.extentOffset : 0,
-      mode: ref.read(editorProvider).mode,
+      mode: ref.read(editorLayoutProvider).mode,
       ratio: _ratio,
     );
     final field = _editable();
@@ -112,10 +112,11 @@ extension _HomeDocumentSessions on _MarkerHomeState {
               saved: document?.saved ?? '',
               cursorLine: line + 1,
               cursorColumn: selection.extentOffset - _lineIndex.start(line) + 1,
-              mode: session?.mode ?? s.mode,
-              ratio: session?.ratio ?? s.ratio,
             ),
           );
+      ref
+          .read(editorLayoutProvider.notifier)
+          .restoreDocumentView(mode: session?.mode, ratio: session?.ratio);
       _lastDraftText = text;
       _previewRender.request(text, immediate: true);
     } finally {

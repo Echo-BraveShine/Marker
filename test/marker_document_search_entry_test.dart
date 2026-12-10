@@ -39,7 +39,7 @@ void main() {
         expect(find.text('⌘P'), findsOneWidget);
         expect(
           tester.getSize(find.byType(MarkerDocumentSearchEntry)).height,
-          32,
+          28,
         );
         final point = tester.getTopLeft(find.byType(MarkerDocumentSearchEntry));
         await tester.tapAt(point + const Offset(2, 16));
@@ -69,8 +69,21 @@ void main() {
           tester.getSize(find.byType(MarkerDocumentSearchEntry)).height,
           44,
         );
-        await tester.tap(find.byType(MarkerDocumentSearchEntry));
-        expect(taps, 2);
+        expect(
+          tester
+              .getSize(find.byKey(const Key('document-search-surface')))
+              .height,
+          28,
+        );
+        final mobileTop = tester.getTopLeft(
+          find.byType(MarkerDocumentSearchEntry),
+        );
+        await tester.tapAt(mobileTop + const Offset(20, 2));
+        expect(
+          taps,
+          2,
+          reason: 'The space above the compact surface remains tappable',
+        );
         await tester.pumpWidget(entry(144, mobile: true, enabled: false));
         await tester.tap(find.byType(MarkerDocumentSearchEntry));
         expect(taps, 2);

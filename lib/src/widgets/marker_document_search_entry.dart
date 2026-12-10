@@ -1,5 +1,5 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart' show Theme, Tooltip;
+import 'package:flutter/material.dart' show Theme, Tooltip, Ink;
 import '../theme/marker_colors.dart';
 import '../theme/marker_style.dart';
 import 'marker_hover_surface.dart';
@@ -30,20 +30,25 @@ class MarkerDocumentSearchEntry extends StatelessWidget {
         message: mobile ? label : '$label · $shortcut',
         child: Opacity(
           opacity: onPressed == null ? .45 : 1,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: colors.bgEditor,
+          child: MarkerHoverSurface(
+            onTap: onPressed,
+            child: CupertinoButton(
+              minimumSize: Size(0, mobile ? 44 : MarkerStyle.toolbarVisualSize),
+              padding: EdgeInsets.zero,
               borderRadius: BorderRadius.circular(MarkerStyle.controlRadius),
-              border: Border.all(color: colors.separatorSoft),
-            ),
-            child: MarkerHoverSurface(
-              onTap: onPressed,
-              child: CupertinoButton(
-                minimumSize: Size(0, mobile ? 44 : 32),
+              focusColor: colors.textAccent.withValues(alpha: .12),
+              onPressed: onPressed,
+              child: Ink(
+                key: const Key('document-search-surface'),
+                height: MarkerStyle.toolbarVisualSize,
                 padding: const EdgeInsets.symmetric(horizontal: 10),
-                borderRadius: BorderRadius.circular(MarkerStyle.controlRadius),
-                focusColor: colors.textAccent.withValues(alpha: .12),
-                onPressed: onPressed,
+                decoration: BoxDecoration(
+                  color: colors.bgEditor,
+                  borderRadius: BorderRadius.circular(
+                    MarkerStyle.controlRadius,
+                  ),
+                  border: Border.all(color: colors.separatorSoft),
+                ),
                 child: LayoutBuilder(
                   builder: (context, constraints) => Row(
                     children: [

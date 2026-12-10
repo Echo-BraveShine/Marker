@@ -1,10 +1,20 @@
-part of 'resource_service.dart';
+import 'dart:convert';
+import 'dart:io';
+import 'package:path/path.dart' as p;
+import 'resource_asset_store.dart';
+import 'resource_models.dart';
+import 'resource_paths.dart';
+import 'resource_references.dart';
 
-extension _ResourceInventoryOperations on DocumentResourceService {
-  Future<ResourceInventory> _serviceScan(
-    String text,
-    String? documentPath,
-  ) async {
+class ResourceInventoryService {
+  const ResourceInventoryService({
+    required this.atomicWrite,
+    required this.findUnused,
+  });
+  final Future<void> Function(File, String) atomicWrite;
+  final Future<List<UnusedResource>> Function(String, Iterable<ResourceDraft>)
+  findUnused;
+  Future<ResourceInventory> scan(String text, String? documentPath) async {
     final references = await parseResourceReferencesAsync(text);
     final items = <ResourceItem>[];
     final seen = <String>{};
@@ -37,7 +47,7 @@ extension _ResourceInventoryOperations on DocumentResourceService {
           );
           continue;
         }
-        final record = await _readManifest(file.parent);
+        final record = await ResourceAssetStore.readManifest(file.parent);
         final managed =
             record?['owner'] ==
                 (documentPath == null ? null : p.basename(documentPath)) &&
@@ -70,7 +80,7 @@ extension _ResourceInventoryOperations on DocumentResourceService {
     );
   }
 
-  Future<List<UnusedResource>> _serviceUnused(
+  Future<List<UnusedResource>> unused(
     String documentPath,
     Iterable<ResourceDraft> drafts,
   ) async {
@@ -79,7 +89,7 @@ extension _ResourceInventoryOperations on DocumentResourceService {
       p.dirname(documentPath),
     ).list(followLinks: false)) {
       if (entity is! Directory) continue;
-      final record = await _readManifest(entity);
+      final record = await ResourceAssetStore.readManifest(entity);
       if (record?['owner'] == p.basename(documentPath)) owned[entity] = record!;
     }
     if (owned.isEmpty) return [];
@@ -139,7 +149,7 @@ extension _ResourceInventoryOperations on DocumentResourceService {
             FileSystemEntityType.file) {
           continue;
         }
-        final digest = await _digest(file);
+        final digest = await ResourceAssetStore.digest(file);
         if (digest != entry.value['sha256']) continue;
         result.add(
           UnusedResource(file.path, name, await file.length(), digest),
@@ -149,21 +159,22 @@ extension _ResourceInventoryOperations on DocumentResourceService {
     return result;
   }
 
-  Future<int> _serviceTrashUnused(
+  Future<int> trashUnused(
     String documentPath,
     List<UnusedResource> selected,
     Iterable<ResourceDraft> drafts,
     Future<void> Function(String) trash,
   ) async {
     final candidates = {
-      for (final item in await unused(documentPath, drafts)) item.path: item,
+      for (final item in await findUnused(documentPath, drafts))
+        item.path: item,
     };
     var moved = 0;
     for (final item in selected) {
       final current = candidates[item.path];
       if (current == null || current.digest != item.digest) continue;
       final directory = File(item.path).parent;
-      final record = await _readManifest(directory);
+      final record = await ResourceAssetStore.readManifest(directory);
       if (record == null || record['owner'] != p.basename(documentPath)) {
         continue;
       }
@@ -172,60 +183,15 @@ extension _ResourceInventoryOperations on DocumentResourceService {
       files.remove(item.name);
       moved++;
       await atomicWrite(
-        File(p.join(directory.path, _manifestName)),
+        File(p.join(directory.path, resourceManifestName)),
         jsonEncode({...record, 'files': files}),
       );
     }
     return moved;
   }
+}
 
-  Future<List<ResourceIssue>> _servicePackage({
-    required String text,
-    required String sourcePath,
-    required String zipPath,
-    bool downloadRemote = false,
-    bool allowIncomplete = false,
-    ResourceCancellation? cancellation,
-    void Function(ResourceProgress)? onProgress,
-  }) async {
-    final stage = await Directory.systemTemp.createTemp('marker-package-');
-    final temporaryZip = '${p.absolute(zipPath)}.marker-${_token()}.tmp';
-    try {
-      final root = Directory(p.join(stage.path, _safeName(_stem(sourcePath))));
-      await root.create();
-      final collected = await saveCopy(
-        text: text,
-        sourcePath: sourcePath,
-        targetPath: p.join(root.path, p.basename(sourcePath)),
-        downloadRemote: downloadRemote,
-        allowIncomplete: allowIncomplete,
-        cancellation: cancellation,
-        onProgress: onProgress,
-      );
-      final extraIssues = await DocumentWorkspace.isManaged(sourcePath)
-          ? await _completeWorkspaceArchive(
-              text: text,
-              sourcePath: sourcePath,
-              targetPath: p.join(root.path, p.basename(sourcePath)),
-              token: cancellation ?? ResourceCancellation(),
-              allowIncomplete: allowIncomplete,
-            )
-          : <ResourceIssue>[];
-      // Management records are portable but no unrelated/unused images are copied.
-      cancellation?.check();
-      await _resourceZip(stage.path, temporaryZip);
-      cancellation?.check();
-      if (await FileSystemEntity.type(zipPath, followLinks: false) ==
-          FileSystemEntityType.link) {
-        throw const ResourceFailure.localized(
-          AppMessage.cannotOverwriteASymbolicLink,
-        );
-      }
-      await File(temporaryZip).rename(zipPath);
-      return [...collected.issues, ...extraIssues];
-    } finally {
-      if (await File(temporaryZip).exists()) await File(temporaryZip).delete();
-      if (await stage.exists()) await stage.delete(recursive: true);
-    }
-  }
+String _resourcePathKey(String value) {
+  final path = p.normalize(p.absolute(value));
+  return Platform.isLinux ? path : path.toLowerCase();
 }

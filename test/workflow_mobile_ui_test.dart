@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:marker/main.dart';
 import 'package:marker/src/l10n/app_localizations.dart';
 import 'package:marker/src/providers/editor_provider.dart';
+import 'package:marker/src/providers/editor_layout_provider.dart';
 import 'package:marker/src/providers/theme_provider.dart';
 import 'package:marker/src/providers/workflow_preferences.dart';
 import 'package:marker/src/widgets/markdown_extensions.dart';
@@ -72,6 +73,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       final before = container.read(editorProvider);
+      final beforeLayout = container.read(editorLayoutProvider);
       await tester.tap(find.byTooltip('Writing mode'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('document-sidebar')), findsNothing);
@@ -117,7 +119,7 @@ void main() {
       await tester.tap(find.byKey(const Key('exit-writing-mode')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('document-sidebar')), findsOneWidget);
-      expect(container.read(editorProvider).mode, before.mode);
+      expect(container.read(editorLayoutProvider).mode, beforeLayout.mode);
       tester
           .widget<CupertinoTextField>(find.byKey(const Key('editor')))
           .undoController!

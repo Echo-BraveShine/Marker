@@ -35,7 +35,13 @@ class OfflineHtmlRenderer {
             'width': width,
             'format': pdf ? 'pdf' : 'png',
           })
-          .timeout(const Duration(seconds: 90));
+          .timeout(
+            Duration(
+              seconds: defaultTargetPlatform == TargetPlatform.macOS && pdf
+                  ? 320
+                  : 90,
+            ),
+          );
       if (bytes == null || bytes.isEmpty) {
         throw StateError('Empty render result');
       }

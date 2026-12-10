@@ -7,10 +7,15 @@ extension _HomeSettings on _MarkerHomeState {
       barrierDismissible: true,
       builder: (context) => Consumer(
         builder: (context, ref, child) {
-          final editor = ref.watch(editorProvider);
-          final page = _isMobile && editor.settingsPage == 2
+          final editor = ref.watch(
+            editorLayoutProvider.select(
+              (s) => (fontSize: s.fontSize, serif: s.serif),
+            ),
+          );
+          final section = ref.watch(settingsSectionProvider);
+          final page = _isMobile && section == SettingsSection.shortcuts
               ? 0
-              : editor.settingsPage;
+              : section.index;
           final settings = ref.watch(themeProvider);
           final c = Theme.of(context).extension<MarkerColors>()!;
           final labels = [
@@ -110,8 +115,8 @@ extension _HomeSettings on _MarkerHomeState {
                                   vertical: 10,
                                 ),
                                 onPressed: () => ref
-                                    .read(editorProvider.notifier)
-                                    .update((s) => s.copyWith(settingsPage: i)),
+                                    .read(settingsSectionProvider.notifier)
+                                    .select(SettingsSection.values[i]),
                                 child: Row(
                                   children: [
                                     Icon(

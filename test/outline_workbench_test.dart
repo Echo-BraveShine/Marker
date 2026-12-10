@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:marker/main.dart';
 import 'package:marker/src/providers/editor_provider.dart';
+import 'package:marker/src/providers/editor_layout_provider.dart';
 import 'package:marker/src/providers/theme_provider.dart';
 import 'package:marker/src/widgets/markdown_extensions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -76,7 +77,7 @@ void main() {
       expect(find.byKey(const Key('document-outline')), findsOneWidget);
       for (final mode in [0, 1, 2]) {
         container
-            .read(editorProvider.notifier)
+            .read(editorLayoutProvider.notifier)
             .update((s) => s.copyWith(mode: mode));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('outline-heading-1')));
@@ -85,7 +86,7 @@ void main() {
         expect(container.read(editorProvider).cursorLine, 3);
       }
       container
-          .read(editorProvider.notifier)
+          .read(editorLayoutProvider.notifier)
           .update((s) => s.copyWith(mode: 1));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('editor')), '# My edit');

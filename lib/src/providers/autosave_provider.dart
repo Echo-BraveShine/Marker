@@ -90,6 +90,11 @@ class AutosaveController extends Notifier<Map<String, SaveStatus>> {
     ref.listen(editorProvider.select((s) => s.busy), (previous, next) {
       if (previous == true && !next) unawaited(flush());
     });
+    ref.listen(resourceUiProvider.select((s) => s.busy), (previous, next) {
+      // A timer may have fired while resources owned the disk transaction.
+      // Resume even when importing failed or was cancelled; edits still exist.
+      if (previous == true && !next) unawaited(flush());
+    });
     return {};
   }
 

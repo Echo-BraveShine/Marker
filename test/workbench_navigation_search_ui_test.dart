@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:marker/main.dart';
 import 'package:marker/src/providers/editor_provider.dart';
+import 'package:marker/src/providers/editor_search_state_provider.dart';
 import 'package:marker/src/widgets/markdown_extensions.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -59,7 +60,7 @@ void main() {
     (tester) async {
       final c = await launch(tester, 'cat cats cat');
       c
-          .read(editorProvider.notifier)
+          .read(editorSearchStateProvider.notifier)
           .update(
             (s) => s.copyWith(
               searchVisible: true,
@@ -88,7 +89,7 @@ void main() {
     (tester) async {
       final c = await launch(tester, 'A1 B22');
       c
-          .read(editorProvider.notifier)
+          .read(editorSearchStateProvider.notifier)
           .update(
             (s) => s.copyWith(
               searchVisible: true,

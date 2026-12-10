@@ -105,6 +105,6 @@ private let job = DocumentExportJob(path: input, width: pdf ? 794 : 1280, pdf: p
   finished = true
 }
 job.start()
-let deadline = Date().addingTimeInterval(100)
+let deadline = Date().addingTimeInterval(pdf ? 340 : 100)
 while !finished && Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
 if !finished { fputs("HARNESS TIMEOUT\n", stderr); exit(4) }

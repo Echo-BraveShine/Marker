@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:marker/main.dart';
 import 'package:marker/src/providers/editor_provider.dart';
+import 'package:marker/src/providers/editor_layout_provider.dart';
 import 'package:marker/src/widgets/markdown_extensions.dart';
 import 'package:marker/src/widgets/markdown_scroll_anchors.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,13 +52,13 @@ void main() {
         tester.widget<AnchoredMarkdown>(find.byKey(const Key('preview'))).data,
         editor.text,
       );
-      c.read(editorProvider.notifier).update((s) => s.copyWith(mode: 0));
+      c.read(editorLayoutProvider.notifier).update((s) => s.copyWith(mode: 0));
       await tester.pump();
       final snapshot = c.read(previewRenderProvider);
       editor.text = '# Written while preview is hidden';
       await tester.pump(const Duration(milliseconds: 500));
       expect(c.read(previewRenderProvider), snapshot);
-      c.read(editorProvider.notifier).update((s) => s.copyWith(mode: 1));
+      c.read(editorLayoutProvider.notifier).update((s) => s.copyWith(mode: 1));
       await tester.pump();
       expect(
         tester.widget<AnchoredMarkdown>(find.byKey(const Key('preview'))).data,

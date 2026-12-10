@@ -4,7 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:marker/src/l10n/app_localizations.dart';
-import 'package:marker/src/providers/editor_provider.dart';
+import 'package:marker/src/providers/editor_search_state_provider.dart';
 import 'package:marker/src/theme/marker_app_theme.dart';
 import 'package:marker/src/widgets/editor_search.dart';
 import 'package:marker/src/widgets/quick_open_panel.dart';
@@ -39,7 +39,7 @@ void main() {
       final focus = FocusNode();
       final container = ProviderContainer();
       container
-          .read(editorProvider.notifier)
+          .read(editorSearchStateProvider.notifier)
           .update(
             (s) => s.copyWith(
               searchVisible: true,

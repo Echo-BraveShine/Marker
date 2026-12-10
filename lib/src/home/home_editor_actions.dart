@@ -2,15 +2,10 @@ part of '../../main.dart';
 
 extension _HomeEditorActions on _MarkerHomeState {
   void _openSearch({bool replace = false}) {
+    ref.read(editorSearchStateProvider.notifier).open(replace: replace);
     ref
-        .read(editorProvider.notifier)
-        .update(
-          (s) => s.copyWith(
-            searchVisible: true,
-            replaceVisible: replace,
-            mode: s.mode == 2 ? 1 : s.mode,
-          ),
-        );
+        .read(editorLayoutProvider.notifier)
+        .update((s) => s.copyWith(mode: s.mode == 2 ? 1 : s.mode));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _searchFocus.requestFocus();
     });
@@ -18,14 +13,12 @@ extension _HomeEditorActions on _MarkerHomeState {
 
   void _closeSearch() {
     _searchNavigationSerial++;
-    ref
-        .read(editorProvider.notifier)
-        .update((s) => s.copyWith(searchVisible: false));
+    ref.read(editorSearchStateProvider.notifier).close();
     _focus.requestFocus();
   }
 
   EditorSearchRequest get _searchRequest {
-    final s = ref.read(editorProvider);
+    final s = ref.read(editorSearchStateProvider);
     return (
       text: _controller.text,
       query: s.searchQuery,
@@ -103,7 +96,7 @@ extension _HomeEditorActions on _MarkerHomeState {
     }
     final replacement = editorReplacement(
       match,
-      ref.read(editorProvider).replacement,
+      ref.read(editorSearchStateProvider).replacement,
       regex: request.regex,
     );
     _controller.value = TextEditingValue(
@@ -118,7 +111,7 @@ extension _HomeEditorActions on _MarkerHomeState {
   Future<void> _replaceAllMatches() async {
     if (_busy || _restoring) return;
     final request = _searchRequest;
-    final replacement = ref.read(editorProvider).replacement;
+    final replacement = ref.read(editorSearchStateProvider).replacement;
     final id = _workspace.active?.id;
     final value = _controller.value;
     final matches = await _searchHits(request);
@@ -162,7 +155,7 @@ extension _HomeEditorActions on _MarkerHomeState {
     }
     if (request != _searchRequest ||
         id != _workspace.active?.id ||
-        replacement != ref.read(editorProvider).replacement ||
+        replacement != ref.read(editorSearchStateProvider).replacement ||
         _busy) {
       return;
     }
@@ -208,7 +201,7 @@ extension _HomeEditorActions on _MarkerHomeState {
       'preview': () => _mode = 2,
       'sidebar': () => _sidebar = !_sidebar,
       'syntax': () => ref
-          .read(editorProvider.notifier)
+          .read(editorLayoutProvider.notifier)
           .update((s) => s.copyWith(toolbarExpanded: !s.toolbarExpanded)),
       'settings': _settings,
       'writing': _toggleWriting,
@@ -222,11 +215,11 @@ extension _HomeEditorActions on _MarkerHomeState {
       const SingleActivator(LogicalKeyboardKey.escape): () {
         if (ref.read(workflowPreferencesProvider).writing) {
           _toggleWriting();
-        } else if (ref.read(editorProvider).searchVisible) {
+        } else if (ref.read(editorSearchStateProvider).searchVisible) {
           _closeSearch();
         } else {
           ref
-              .read(editorProvider.notifier)
+              .read(editorLayoutProvider.notifier)
               .update((s) => s.copyWith(toolbarExpanded: false));
         }
       },

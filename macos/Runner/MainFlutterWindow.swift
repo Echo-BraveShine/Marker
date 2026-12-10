@@ -232,6 +232,13 @@ private final class DocumentExportJob: NSObject, WKNavigationDelegate {
             zip(cuts, cuts.dropFirst()).allSatisfy({ $0.1 - $0.0 >= 1 && $0.1 - $0.0 <= pageHeight + 1 }) else {
         self.finish(nil, "Invalid PDF page geometry"); return
       }
+      // Page capture is sequential. Give long documents a bounded, page-based
+      // budget rather than spending their entire allowance preparing the HTML.
+      let pdfDeadline = Date().addingTimeInterval(min(240, max(45, Double(cuts.count - 1) * 2)))
+      self.deadline?.cancel()
+      let captureDeadline = DispatchWorkItem { [weak self] in self?.finish(nil, "PDF export timed out") }
+      self.deadline = captureDeadline
+      DispatchQueue.main.asyncAfter(deadline: .now() + pdfDeadline.timeIntervalSinceNow, execute: captureDeadline)
       let links = geometry["links"] as? [[String: Any]] ?? []
       let anchors = geometry["anchors"] as? [[String: Any]] ?? []
       func number(_ values: [String: Any], _ key: String) -> Double { (values[key] as? NSNumber)?.doubleValue ?? 0 }
@@ -242,7 +249,7 @@ private final class DocumentExportJob: NSObject, WKNavigationDelegate {
       }
       func capturePage(_ index: Int) {
         if self.finished { context.closePDF(); return }
-        if Date().timeIntervalSince(self.started) > 75 { context.closePDF(); self.finish(nil, "PDF export timed out"); return }
+        if Date() > pdfDeadline { context.closePDF(); self.finish(nil, "PDF export timed out"); return }
         let height = cuts[index + 1] - cuts[index]
         let config = WKPDFConfiguration()
         config.rect = CGRect(x: 0, y: cuts[index], width: contentWidth, height: height)

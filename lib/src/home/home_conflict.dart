@@ -3,7 +3,10 @@ part of '../../main.dart';
 extension _HomeConflict on _MarkerHomeState {
   Widget _conflictNotice(MarkerColors colors) {
     final id = _workspace.active?.id;
-    if (id == null || ref.watch(autosaveProvider)[id] != SaveStatus.conflict) {
+    if (id == null ||
+        !ref.watch(
+          autosaveProvider.select((s) => s[id] == SaveStatus.conflict),
+        )) {
       return const SizedBox.shrink();
     }
     return Container(

@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:marker/main.dart';
-import 'package:marker/src/providers/editor_provider.dart';
+import 'package:marker/src/providers/editor_layout_provider.dart';
 import 'package:marker/src/widgets/line_number_gutter.dart';
 import 'package:marker/src/widgets/markdown_extensions.dart';
 
@@ -79,7 +79,7 @@ void main() {
       );
       for (final mode in [2, 1, 0, 1]) {
         container
-            .read(editorProvider.notifier)
+            .read(editorLayoutProvider.notifier)
             .update((s) => s.copyWith(mode: mode));
         await tester.pump();
         expect(

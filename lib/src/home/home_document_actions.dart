@@ -2,13 +2,14 @@ part of '../../main.dart';
 
 extension _HomeDocumentActions on _MarkerHomeState {
   Future<void> _selectDocument(String id) async {
-    final state = ref.read(workspaceProvider);
-    if (state.activeId == id || !state.documents.any((d) => d.id == id)) return;
-    _snapshot();
-    _workspace.select(id);
-    _loadActive();
-    unawaited(ref.read(autosaveProvider.notifier).flush());
-    await _workspace.persist();
+    await ref
+        .read(documentLifecycleProvider)
+        .select(
+          id,
+          snapshot: _snapshot,
+          loadActive: _loadActive,
+          canContinue: () => mounted,
+        );
   }
 
   Future<void> _documentMenu(
@@ -194,24 +195,19 @@ extension _HomeDocumentActions on _MarkerHomeState {
   }
 
   Future<void> _closeDocument(String id, {bool delete = false}) async {
-    _snapshot();
-    final document = ref
-        .read(workspaceProvider)
-        .documents
-        .where((d) => d.id == id)
-        .firstOrNull;
-    if (document == null) return;
-    if (delete && document.path != null) {
-      if (!await _confirmDeletePath(document.path!)) return;
-      await ref.read(resourcePlatformProvider).trash(document.path!);
-    } else if (!await _confirmCloseDocument(document)) {
-      return;
-    }
-    if (!mounted) return;
-    final wasActive = ref.read(workspaceProvider).activeId == id;
-    _workspace.remove(id);
-    if (wasActive) _loadActive();
-    await _persist();
+    await ref
+        .read(documentLifecycleProvider)
+        .close(
+          id,
+          delete: delete,
+          snapshot: _snapshot,
+          loadActive: _loadActive,
+          confirm: _confirmCloseDocument,
+          confirmDelete: _confirmDeletePath,
+          trash: ref.read(resourcePlatformProvider).trash,
+          persist: _persist,
+          canContinue: () => mounted,
+        );
   }
 
   void _toast(String message) {

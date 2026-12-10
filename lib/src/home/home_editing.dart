@@ -1,24 +1,22 @@
 part of '../../main.dart';
 
 extension _HomeEditing on _MarkerHomeState {
-  void _configureSearchHighlights(EditorState editorState) {
-    _controller.searchQuery = editorState.searchVisible
-        ? editorState.searchQuery
-        : '';
-    _controller.searchCaseSensitive = editorState.searchCaseSensitive;
-    _controller.searchWholeWord = editorState.searchWholeWord;
+  void _configureSearchHighlights(EditorSearchHighlightView search) {
+    _controller.searchQuery = search.searchVisible ? search.searchQuery : '';
+    _controller.searchCaseSensitive = search.searchCaseSensitive;
+    _controller.searchWholeWord = search.searchWholeWord;
     _controller.resolvedSearchMatches =
-        editorState.searchVisible && editorState.searchRegex
+        search.searchVisible && search.searchRegex
         ? [
             for (final hit
                 in ref
                         .watch(
                           editorSearchResultsProvider((
                             text: _controller.text,
-                            query: editorState.searchQuery,
-                            caseSensitive: editorState.searchCaseSensitive,
+                            query: search.searchQuery,
+                            caseSensitive: search.searchCaseSensitive,
                             regex: true,
-                            wholeWord: editorState.searchWholeWord,
+                            wholeWord: search.searchWholeWord,
                           )),
                         )
                         .asData

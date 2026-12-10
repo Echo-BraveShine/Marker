@@ -4,9 +4,8 @@ import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:archive/archive.dart';
 import 'package:flutter/services.dart';
+import 'mobile_pdf_renderer.dart';
 import 'package:flutter_inappwebview_platform_interface/flutter_inappwebview_platform_interface.dart';
-
-const mobilePdfChannel = MethodChannel('marker/mobilePdf');
 
 /// Mobile rendering waits for the same fonts/images/Mermaid readiness as desktop.
 Future<Uint8List> renderMobileHtml(
@@ -73,15 +72,7 @@ Future<Uint8List> renderMobileHtml(
       closed = true;
       await view.dispose();
       disposed = true;
-      try {
-        final bytes = await mobilePdfChannel
-            .invokeMethod<Uint8List>('render', {'html': html})
-            .timeout(const Duration(seconds: 95));
-        if (bytes == null || bytes.isEmpty) throw StateError('Empty PDF');
-        return bytes;
-      } finally {
-        await mobilePdfChannel.invokeMethod<void>('cancel');
-      }
+      return await renderNativeMobilePdf(html);
     }
     final dimensions = await controller.evaluateJavascript(
       source:

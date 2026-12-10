@@ -2,7 +2,7 @@ import '../l10n/message_catalog.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Theme, Tooltip;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../providers/editor_provider.dart';
+import '../providers/editor_search_state_provider.dart';
 import '../theme/marker_colors.dart';
 
 export 'editor_search_engine.dart';
@@ -37,13 +37,41 @@ class _EditorSearchBarState extends ConsumerState<EditorSearchBar> {
   @override
   void initState() {
     super.initState();
-    final state = ref.read(editorProvider);
+    final state = ref.read(editorSearchStateProvider);
     _query = TextEditingController(text: state.searchQuery);
     _replacement = TextEditingController(text: state.replacement);
+    widget.editor.addListener(_editorChanged);
+    ref.listenManual(editorSearchStateProvider, (_, next) {
+      _syncInput(_query, next.searchQuery);
+      _syncInput(_replacement, next.replacement);
+    });
+  }
+
+  void _editorChanged() {
+    if (mounted) setState(() {});
+  }
+
+  void _syncInput(TextEditingController input, String text) {
+    // User typing already updated the input; keep its composing range/selection.
+    if (input.text == text) return;
+    input.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant EditorSearchBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.editor != widget.editor) {
+      oldWidget.editor.removeListener(_editorChanged);
+      widget.editor.addListener(_editorChanged);
+    }
   }
 
   @override
   void dispose() {
+    widget.editor.removeListener(_editorChanged);
     _query.dispose();
     _replacement.dispose();
     super.dispose();
@@ -51,7 +79,7 @@ class _EditorSearchBarState extends ConsumerState<EditorSearchBar> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(editorProvider);
+    final state = ref.watch(editorSearchStateProvider);
     final c = Theme.of(context).extension<MarkerColors>()!;
     final zh = Localizations.localeOf(context).toLanguageTag();
     final request = (
@@ -115,7 +143,7 @@ class _EditorSearchBarState extends ConsumerState<EditorSearchBar> {
                 padding: EdgeInsets.zero,
                 onPressed: () {
                   ref
-                      .read(editorProvider.notifier)
+                      .read(editorSearchStateProvider.notifier)
                       .update(
                         (s) => switch (option.title) {
                           AppMessage.searchRegex => s.copyWith(
@@ -161,7 +189,7 @@ class _EditorSearchBarState extends ConsumerState<EditorSearchBar> {
                       AppMessage.replace,
                     ),
                     () => ref
-                        .read(editorProvider.notifier)
+                        .read(editorSearchStateProvider.notifier)
                         .update(
                           (s) => s.copyWith(replaceVisible: !s.replaceVisible),
                         ),
@@ -183,7 +211,7 @@ class _EditorSearchBarState extends ConsumerState<EditorSearchBar> {
                       style: TextStyle(fontSize: 12, color: c.textPrimary),
                       onChanged: (value) {
                         ref
-                            .read(editorProvider.notifier)
+                            .read(editorSearchStateProvider.notifier)
                             .update((s) => s.copyWith(searchQuery: value));
                         widget.onQuery();
                       },
@@ -262,7 +290,7 @@ class _EditorSearchBarState extends ConsumerState<EditorSearchBar> {
                           ),
                           style: TextStyle(fontSize: 12, color: c.textPrimary),
                           onChanged: (value) => ref
-                              .read(editorProvider.notifier)
+                              .read(editorSearchStateProvider.notifier)
                               .update((s) => s.copyWith(replacement: value)),
                         ),
                       ),

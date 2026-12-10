@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:marker/main.dart';
 import 'package:marker/src/providers/editor_provider.dart';
+import 'package:marker/src/providers/editor_layout_provider.dart';
 import 'package:marker/src/providers/theme_provider.dart';
 import 'package:marker/src/widgets/mermaid_diagram.dart';
 
@@ -177,7 +178,7 @@ void main() {
             }
             expect(container.read(editorProvider).restoring, isFalse);
             container
-                .read(editorProvider.notifier)
+                .read(editorLayoutProvider.notifier)
                 .update((s) => s.copyWith(mode: scene == '03-preview' ? 2 : 1));
             FocusManager.instance.primaryFocus?.unfocus();
             await tester.pumpAndSettle();

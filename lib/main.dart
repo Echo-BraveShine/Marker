@@ -1,10 +1,6 @@
+import 'src/documents/document_lifecycle.dart';
 import 'src/providers/preview_render_provider.dart';
 import 'src/widgets/stable_preview_image.dart';
-import 'dart:math' as math;
-import 'src/widgets/marker_hover_surface.dart';
-import 'src/widgets/marker_save_status.dart';
-import 'src/widgets/marker_toolbar_button.dart';
-import 'src/widgets/marker_document_search_entry.dart';
 import 'src/checks/document_check.dart';
 import 'src/folders/folder_links.dart' show folderLocalTarget;
 import 'src/checks/check_panel.dart';
@@ -23,7 +19,6 @@ import 'src/folders/folder_transaction.dart';
 import 'src/folders/folder_destination_panel.dart';
 import 'src/folders/folder_operations.dart';
 import 'src/folders/folder_provider.dart';
-import 'src/folders/folder_sidebar.dart';
 import 'src/widgets/settings_option_row.dart';
 import 'src/mobile/mobile_workbench_surface.dart';
 import 'dart:convert' show utf8, jsonEncode, jsonDecode;
@@ -40,7 +35,8 @@ import 'src/widgets/settings_scroll_frame.dart';
 import 'src/widgets/language_settings_panel.dart';
 import 'package:share_plus/share_plus.dart';
 import 'src/export/document_exporter.dart';
-import 'src/export/export_destination.dart';
+import 'src/export/document_export_workflow.dart';
+import 'src/documents/document_save_service.dart';
 import 'src/export/export_share.dart';
 import 'src/export/export_options_panel.dart';
 import 'package:flutter/rendering.dart' show RenderEditable;
@@ -97,6 +93,16 @@ import 'src/theme/marker_app_theme.dart';
 import 'src/theme/marker_colors.dart';
 import 'src/providers/theme_provider.dart';
 import 'src/providers/editor_provider.dart';
+import 'src/providers/editor_layout_provider.dart';
+import 'src/providers/editor_search_state_provider.dart';
+import 'src/providers/settings_navigation_provider.dart';
+import 'src/providers/workbench_editor_provider.dart';
+import 'src/widgets/workbench_status_bar.dart';
+import 'src/widgets/workbench_toolbar.dart';
+import 'src/widgets/workbench_sidebar.dart';
+import 'src/widgets/sidebar_files_panel.dart';
+import 'src/widgets/sidebar_document_panels.dart';
+import 'src/providers/sidebar_layout_provider.dart';
 import 'src/providers/document_session_provider.dart';
 import 'src/providers/editor_search_provider.dart';
 import 'src/folders/quick_open_provider.dart';
@@ -108,7 +114,6 @@ import 'src/resources/image_presentation.dart';
 import 'src/resources/image_optimizer.dart';
 import 'src/resources/image_settings_panel.dart';
 import 'src/outline/document_outline.dart';
-import 'src/outline/outline_sidebar.dart';
 import 'src/l10n/app_localizations.dart';
 import 'src/widgets/marker_markdown_style.dart';
 
@@ -118,7 +123,6 @@ part 'src/resources/resource_relocate_actions.dart';
 part 'src/resources/resource_import_actions.dart';
 part 'src/resources/resource_import_batch.dart';
 part 'src/resources/resource_image_actions.dart';
-part 'src/home/home_toolbar.dart';
 part 'src/home/home_sidebar.dart';
 part 'src/home/home_sidebar_navigation.dart';
 part 'src/home/home_folders.dart';
@@ -132,6 +136,8 @@ part 'src/home/home_restore.dart';
 part 'src/home/home_document_actions.dart';
 part 'src/home/home_document_checks.dart';
 part 'src/home/home_file_actions.dart';
+part 'src/home/home_save.dart';
+part 'src/home/home_export.dart';
 part 'src/home/home_new_document.dart';
 part 'src/home/home_workspace_creation.dart';
 part 'src/home/home_external_files.dart';
@@ -231,7 +237,15 @@ class MarkerApp extends ConsumerWidget {
   const MarkerApp({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final vm = ref.watch(themeProvider);
+    final vm = ref.watch(
+      themeProvider.select(
+        (s) => (
+          mode: s.mode,
+          followSystemLanguage: s.followSystemLanguage,
+          locale: s.locale,
+        ),
+      ),
+    );
 
     return MaterialApp(
       title: 'Marker',

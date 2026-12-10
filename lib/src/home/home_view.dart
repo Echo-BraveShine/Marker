@@ -2,58 +2,34 @@ part of '../../main.dart';
 
 extension _HomeView on _MarkerHomeState {
   Widget _buildHome(BuildContext context) {
-    ref.watch(autosaveProvider);
-    final writing = ref.watch(workflowPreferencesProvider);
-    final editorState = ref.watch(editorProvider);
-    final workspace = ref.watch(workspaceProvider);
-    final resourceState = ref.watch(resourceUiProvider);
-    final exporting = ref.watch(exportControllerProvider).isLoading;
-    final c = Theme.of(context).extension<MarkerColors>()!;
-    final offset = _controller.selection.isValid
-        ? _controller.selection.extentOffset
-        : 0;
-    _lineIndex.update(_controller.text);
-    final lineIndex = _lineIndex.lineAt(offset);
-    final line = lineIndex + 1;
-    final column = offset - _lineIndex.start(lineIndex) + 1;
-    Widget button(
-      IconData icon,
-      String label,
-      VoidCallback action, {
-      bool selected = false,
-    }) => MarkerToolbarButton(
-      label: label,
-      selected: selected,
-      onPressed:
-          _busy ||
-              _restoring ||
-              (icon == CupertinoIcons.arrow_uturn_left &&
-                  !_undo.value.canUndo) ||
-              (icon == CupertinoIcons.arrow_uturn_right && !_undo.value.canRedo)
-          ? null
-          : action,
-      child: Icon(icon),
+    final writing = ref.watch(
+      workflowPreferencesProvider.select(
+        (s) => (
+          writing: s.writing,
+          smartTyping: s.smartTyping,
+          paragraphFocus: s.paragraphFocus,
+        ),
+      ),
     );
-    _configureSearchHighlights(editorState);
+    ref.watch(workbenchEditorProvider);
+    final layout = ref.watch(editorLayoutProvider);
+    final activeDocumentId = ref.watch(
+      workspaceProvider.select((s) => s.activeId),
+    );
+    final resourceBusy = ref.watch(resourceUiProvider.select((s) => s.busy));
+    final sidebarExpanded = ref.watch(sidebarExpandedProvider);
+    final c = Theme.of(context).extension<MarkerColors>()!;
+    final search = ref.watch(editorSearchHighlightsProvider);
+    _configureSearchHighlights(search);
     _controller.colors = c;
     _controller.paragraphFocus = writing.writing && writing.paragraphFocus;
-    _controller.highlightStyle = ref.watch(themeProvider).highlightStyle;
-    _controller.highlightEnabled = ref.watch(themeProvider).highlightEnabled;
-    MarkdownCommand commandByLabel(String label) => markdownCommandGroups.values
-        .expand((items) => items)
-        .firstWhere((command) => command.label == label);
-    Widget syntaxControl(
-      Widget icon,
-      String label,
-      VoidCallback action, {
-      Key? key,
-    }) => MarkerToolbarButton(
-      key: key,
-      label: label,
-      width: double.infinity,
-      onPressed: _busy || _restoring ? null : action,
-      child: icon,
+    final highlighting = ref.watch(
+      themeProvider.select(
+        (s) => (style: s.highlightStyle, enabled: s.highlightEnabled),
+      ),
     );
+    _controller.highlightStyle = highlighting.style;
+    _controller.highlightEnabled = highlighting.enabled;
     final editorStyle = TextStyle(
       fontFamily: MarkerFonts.monospace,
       fontFamilyFallback: MarkerFonts.codeFallback,
@@ -65,7 +41,7 @@ extension _HomeView on _MarkerHomeState {
       link: _linkedScroll,
       controller: _editorScroll,
       child: KeyedSubtree(
-        key: ValueKey(workspace.activeId),
+        key: ValueKey(activeDocumentId),
         child: ColoredBox(
           color: c.bgEditor,
           child: LayoutBuilder(
@@ -102,7 +78,7 @@ extension _HomeView on _MarkerHomeState {
                       undoController: _undo,
                       focusNode: _focus,
                       onTapOutside: _isMobile ? (_) => _focus.unfocus() : null,
-                      readOnly: _busy || _restoring || resourceState.busy,
+                      readOnly: _busy || _restoring || resourceBusy,
                       maxLines: null,
                       expands: true,
                       textAlignVertical: TextAlignVertical.top,
@@ -212,9 +188,8 @@ extension _HomeView on _MarkerHomeState {
                     Expanded(
                       child: Row(
                         children: [
-                          if (!writing.writing)
-                            _buildSidebar(c: c, workspace: workspace),
-                          if (_sidebar && !_isMobile)
+                          if (!writing.writing) _buildSidebar(),
+                          if (sidebarExpanded && !_isMobile)
                             MouseRegion(
                               cursor: SystemMouseCursors.resizeColumn,
                               child: GestureDetector(
@@ -246,16 +221,29 @@ extension _HomeView on _MarkerHomeState {
                                 if (writing.writing)
                                   _writingBar(c)
                                 else
-                                  ListenableBuilder(
-                                    listenable: _undo,
-                                    builder: (context, _) => _buildToolbar(
-                                      c: c,
-                                      button: button,
-                                      syntaxControl: syntaxControl,
-                                      commandByLabel: commandByLabel,
+                                  WorkbenchToolbar(
+                                    mobile: _isMobile,
+                                    undo: _undo,
+                                    actions: WorkbenchToolbarActions(
+                                      onNew: () => _action(_newFile),
+                                      onOpen: () => _action(_open),
+                                      onSaveAs: () => _action(() async {
+                                        await _save(as: true);
+                                      }),
+                                      onExport: _exportDocument,
+                                      onWriting: _toggleWriting,
+                                      onSearch: () =>
+                                          _openSearch(replace: true),
+                                      onChooseTextColor: _chooseTextColor,
+                                      onEquations: () =>
+                                          _chooseTemplate(math: true),
+                                      onMermaid: () =>
+                                          _chooseTemplate(math: false),
+                                      onCommand: _runMarkdownCommand,
+                                      onViewMode: (value) => _mode = value,
                                     ),
                                   ),
-                                if (ref.watch(editorProvider).searchVisible)
+                                if (search.searchVisible)
                                   EditorSearchBar(
                                     editor: _controller,
                                     queryFocus: _searchFocus,
@@ -315,9 +303,7 @@ extension _HomeView on _MarkerHomeState {
                                       return Stack(
                                         children: [
                                           Positioned.fill(child: buildPanes()),
-                                          if (ref
-                                              .watch(editorProvider)
-                                              .toolbarExpanded)
+                                          if (layout.toolbarExpanded)
                                             Positioned(
                                               top: 10,
                                               bottom: 10,
@@ -331,7 +317,8 @@ extension _HomeView on _MarkerHomeState {
                                                 onCommand: _runMarkdownCommand,
                                                 onClose: () => ref
                                                     .read(
-                                                      editorProvider.notifier,
+                                                      editorLayoutProvider
+                                                          .notifier,
                                                     )
                                                     .update(
                                                       (s) => s.copyWith(
@@ -345,110 +332,14 @@ extension _HomeView on _MarkerHomeState {
                                     },
                                   ),
                                 ),
-                                DefaultTextStyle(
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontFamily: MarkerFonts.ui,
-                                    fontFamilyFallback: MarkerFonts.fallback,
-                                    color: c.textTertiary,
-                                  ),
-                                  child: Container(
-                                    key: const Key('document-status-bar'),
-                                    height: 24,
-                                    color: c.bgToolbar,
-                                    padding: EdgeInsets.fromLTRB(
-                                      16 +
-                                          (_isMobile && writing.writing
-                                              ? MobileCutoutArea.controlsOf(
-                                                  context,
-                                                ).left
-                                              : 0),
-                                      0,
-                                      16 +
-                                          (_isMobile
-                                              ? MobileCutoutArea.controlsOf(
-                                                  context,
-                                                ).right
-                                              : 0),
-                                      0,
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Expanded(
-                                          flex: 2,
-                                          child: Text(
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            _l10n.message(
-                                              AppMessage.lnValueColValue,
-                                              {"p0": line, "p1": column},
-                                            ),
-                                            style: const TextStyle(
-                                              fontSize: 11,
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Flexible(
-                                          flex: 3,
-                                          child: MarkerSaveStatus(
-                                            key: const Key('save-status'),
-                                            label: _saveStatusText(),
-                                            status:
-                                                ref.watch(
-                                                  autosaveProvider,
-                                                )[workspace.activeId] ??
-                                                (_path == null
-                                                    ? null
-                                                    : _dirty
-                                                    ? SaveStatus.pending
-                                                    : SaveStatus.saved),
-                                            onPressed: _busy
-                                                ? null
-                                                : () => _action(() async {
-                                                    await _save();
-                                                  }),
-                                          ),
-                                        ),
-                                        Expanded(
-                                          flex: 5,
-                                          child: Text(
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            textAlign: TextAlign.right,
-                                            key: const Key(
-                                              'document-statistics',
-                                            ),
-                                            resourceState.busy
-                                                ? '${resourceState.operation}${resourceState.total > 0 ? ' ${resourceState.done}/${resourceState.total}' : ''}'
-                                                : exporting
-                                                ? _l10n.exportingDocument
-                                                : '${_lineIndex.characters} ${_l10n.message(AppMessage.characters)} · UTF-8 · Markdown',
-                                            style: const TextStyle(
-                                              fontSize: 11,
-                                            ),
-                                          ),
-                                        ),
-                                        if (resourceState.busy)
-                                          CupertinoButton(
-                                            key: const Key(
-                                              'stop-resource-operation',
-                                            ),
-                                            padding: const EdgeInsets.only(
-                                              left: 8,
-                                            ),
-                                            minimumSize: const Size(0, 20),
-                                            onPressed: _resourceWork.cancel,
-                                            child: Text(
-                                              _l10n.stop,
-                                              style: const TextStyle(
-                                                fontSize: 11,
-                                              ),
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
+                                WorkbenchStatusBar(
+                                  editor: _controller,
+                                  lineIndex: _lineIndex,
+                                  mobile: _isMobile,
+                                  onSave: () => _action(() async {
+                                    await _save();
+                                  }),
+                                  onCancelResource: _resourceWork.cancel,
                                 ),
                               ],
                             ),

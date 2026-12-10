@@ -1,111 +1,42 @@
-import 'dart:convert';
-import 'dart:isolate';
-import 'dart:io';
-import 'package:path/path.dart' as p;
+import '../documents/workspace_disk_service.dart';
 import '../mobile/mobile_path_restore.dart';
-import '../resources/resource_references.dart';
-import '../resources/resource_service.dart' show resolveResourceUri;
+import '../documents/workspace_store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-part 'workspace_provider.freezed.dart';
-
-@freezed
-abstract class OpenDocument with _$OpenDocument {
-  const OpenDocument._();
-  const factory OpenDocument({
-    required String id,
-    String? path,
-    required String text,
-    required String saved,
-    @Default(0) int lastEdited,
-  }) = _OpenDocument;
-  bool get dirty => text != saved;
-  String get name => path?.split(RegExp(r'[/\\]')).last ?? 'Untitled.md';
-}
-
-@freezed
-abstract class WorkspaceState with _$WorkspaceState {
-  const factory WorkspaceState({
-    @Default([]) List<OpenDocument> documents,
-    String? activeId,
-  }) = _WorkspaceState;
-}
+import 'workspace_state.dart';
+export 'workspace_state.dart';
 
 final workspaceProvider = NotifierProvider<WorkspaceNotifier, WorkspaceState>(
   WorkspaceNotifier.new,
 );
 
 class WorkspaceNotifier extends Notifier<WorkspaceState> {
-  Future<void> _pending = Future.value();
   @override
   WorkspaceState build() => const WorkspaceState();
   OpenDocument? get active =>
       state.documents.where((d) => d.id == state.activeId).firstOrNull;
   Future<bool> restore() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString('workspaceV1');
-    if (raw == null) return false;
-    final data = jsonDecode(raw) as Map<String, dynamic>;
     final root = await ref.read(mobileDocumentsRootProvider);
+    if (!ref.mounted) return false;
+    final restored = await ref.read(workspaceStoreProvider).restore(root);
+    if (restored == null) return false;
     if (!ref.mounted) return true;
-    final paths = MobilePathRestore(
-      root,
-      data['mobileDocumentsRoot'] as String?,
-    );
-    final documents = <OpenDocument>[];
-    for (final item in data['documents'] as List) {
-      final oldPath = item['path'] as String?;
-      var doc = OpenDocument(
-        id: item['id'] as String,
-        path: paths.restore(
-          oldPath,
-          relative: item['mobileRelativePath'] as String?,
-        ),
-        text: item['text'] as String,
-        saved: item['saved'] as String,
-        lastEdited: (item['lastEdited'] as num?)?.toInt() ?? 0,
-      );
-      if (!doc.dirty && doc.path != null) {
-        try {
-          final text = await File(doc.path!).readAsString();
-          doc = doc.copyWith(
-            text: await paths.images(text, oldPath, doc.path),
-            saved: text,
-          );
-        } catch (_) {
-          /* Keep cached content if the file is missing or inaccessible. */
-        }
-      }
-      doc = doc.copyWith(text: await paths.images(doc.text, oldPath, doc.path));
-      documents.add(doc);
-    }
-    if (!ref.mounted) return true;
-    final requested = data['activeId'] as String?;
-    state = WorkspaceState(
-      documents: _ordered(documents),
-      activeId: documents.any((d) => d.id == requested)
-          ? requested
-          : documents.firstOrNull?.id,
-    );
+    state = restored.copyWith(documents: _ordered(restored.documents));
     await syncDeletedFiles();
     return true;
   }
 
-  /// Only confirmed missing paths count as deletion; access errors keep tabs open.
-  static Future<bool> isDeleted(String path) async {
-    try {
-      await File(path).length();
-      return false;
-    } on FileSystemException catch (error) {
-      return error.osError?.errorCode == 2 || error.osError?.errorCode == 3;
-    }
-  }
+  static Future<bool> isDeleted(String path) =>
+      WorkspaceDiskService().isDeleted(path);
 
   Future<bool> syncDeletedFiles({bool Function()? canApply}) async {
     var changed = false;
     for (final candidate in state.documents.toList()) {
-      if (candidate.path == null || !await isDeleted(candidate.path!)) continue;
+      if (candidate.path == null ||
+          !await ref
+              .read(workspaceDiskServiceProvider)
+              .isDeleted(candidate.path!)) {
+        continue;
+      }
       if (!ref.mounted || canApply?.call() == false) return changed;
       final current = state.documents
           .where((d) => d.id == candidate.id)
@@ -115,18 +46,9 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
         remove(current.id);
       } else {
         // A detached draft must keep resolving surviving images at their old location.
-        final refs = await parseResourceReferencesAsync(current.text);
-        final replacements = <String, String>{};
-        for (final image in refs.images) {
-          try {
-            final uri = resolveResourceUri(image.source, current.path);
-            if (uri.scheme == 'file') {
-              replacements[image.source] = uri.toString();
-            }
-          } catch (_) {
-            /* Keep unsupported references unchanged. */
-          }
-        }
+        final detached = await ref
+            .read(workspaceDiskServiceProvider)
+            .detachImages(current.text, current.path!);
         if (!ref.mounted || canApply?.call() == false) return changed;
         final latest = state.documents
             .where((d) => d.id == current.id)
@@ -136,7 +58,7 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
           documents: [
             for (final d in state.documents)
               if (d.id == current.id)
-                d.copyWith(path: null, text: refs.rewrite(d.text, replacements))
+                d.copyWith(path: null, text: detached)
               else
                 d,
           ],
@@ -280,42 +202,7 @@ class WorkspaceNotifier extends Notifier<WorkspaceState> {
     );
   }
 
-  Future<void> persist() {
-    final snapshot = state;
-    final rootFuture = ref.read(mobileDocumentsRootProvider);
-    return _pending = _pending.catchError((Object _) {}).then((_) async {
-      final root = await rootFuture;
-      final data = <String, dynamic>{
-        'activeId': snapshot.activeId,
-        'mobileDocumentsRoot': ?root,
-        'documents': [
-          for (final d in snapshot.documents)
-            {
-              'id': d.id,
-              'path': d.path,
-              'text': d.text,
-              'saved': d.saved,
-              'lastEdited': d.lastEdited,
-              if (root != null && d.path != null && p.isWithin(root, d.path!))
-                'mobileRelativePath': p.relative(d.path!, from: root),
-            },
-        ],
-      };
-      final large =
-          snapshot.documents.fold<int>(
-            0,
-            (size, d) => size + d.text.length + d.saved.length,
-          ) >=
-          128 * 1024;
-      final raw = large ? await _encodeWorkspace(data) : jsonEncode(data);
-      final prefs = await SharedPreferences.getInstance();
-      if (!await prefs.setString('workspaceV1', raw)) {
-        throw StateError('无法保存文档列表');
-      }
-    });
-  }
+  Future<void> persist() => ref
+      .read(workspaceStoreProvider)
+      .persist(state, ref.read(mobileDocumentsRootProvider));
 }
-
-// Keep the worker closure separate from notifier futures and platform state.
-Future<String> _encodeWorkspace(Map<String, dynamic> data) =>
-    Isolate.run(() => jsonEncode(data));

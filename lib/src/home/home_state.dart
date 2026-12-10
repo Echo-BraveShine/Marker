@@ -34,9 +34,7 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
       .read(editorProvider.notifier)
       .update((s) => s.copyWith(restoring: value));
 
-  bool get _sidebar =>
-      !ref.read(workflowPreferencesProvider).writing &&
-      ref.read(themeProvider).sidebarExpanded;
+  bool get _sidebar => ref.read(sidebarExpandedProvider);
 
   set _sidebar(bool value) =>
       unawaited(ref.read(themeProvider.notifier).setSidebarExpanded(value));
@@ -105,20 +103,21 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
   set _saved(String value) =>
       ref.read(editorProvider.notifier).update((s) => s.copyWith(saved: value));
 
-  double get _fontSize => ref.read(editorProvider).fontSize;
+  double get _fontSize => ref.read(editorLayoutProvider).fontSize;
 
   set _fontSize(double value) => ref
-      .read(editorProvider.notifier)
+      .read(editorLayoutProvider.notifier)
       .update((s) => s.copyWith(fontSize: value));
 
-  bool get _serif => ref.read(editorProvider).serif;
+  bool get _serif => ref.read(editorLayoutProvider).serif;
 
-  set _serif(bool value) =>
-      ref.read(editorProvider.notifier).update((s) => s.copyWith(serif: value));
+  set _serif(bool value) => ref
+      .read(editorLayoutProvider.notifier)
+      .update((s) => s.copyWith(serif: value));
 
   int get _mode => ref.read(workflowPreferencesProvider).writing
       ? 0
-      : ref.read(editorProvider).mode;
+      : ref.read(editorLayoutProvider).mode;
 
   set _mode(int value) {
     if (value != 0) {
@@ -130,13 +129,16 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
       // Reset linked scroll when mode changes to prevent stale sync
       _linkedScroll.reset();
     }
-    ref.read(editorProvider.notifier).update((s) => s.copyWith(mode: value));
+    ref
+        .read(editorLayoutProvider.notifier)
+        .update((s) => s.copyWith(mode: value));
   }
 
-  double get _ratio => ref.read(editorProvider).ratio;
+  double get _ratio => ref.read(editorLayoutProvider).ratio;
 
-  set _ratio(double value) =>
-      ref.read(editorProvider.notifier).update((s) => s.copyWith(ratio: value));
+  set _ratio(double value) => ref
+      .read(editorLayoutProvider.notifier)
+      .update((s) => s.copyWith(ratio: value));
 
   bool get _busy => ref.read(editorProvider).busy;
 
@@ -210,7 +212,7 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
       _trackOutline(true);
       _scheduleDocumentSession();
     });
-    ref.listenManual(editorProvider.select((s) => s.mode), (_, mode) {
+    ref.listenManual(editorLayoutProvider.select((s) => s.mode), (_, mode) {
       if (mode == 0) {
         ref.read(previewRenderProvider.notifier).cancelPending();
       } else {
@@ -243,9 +245,9 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
         event is KeyDownEvent &&
         event.logicalKey == LogicalKeyboardKey.escape &&
         (ModalRoute.of(context)?.isCurrent ?? true) &&
-        ref.read(editorProvider).toolbarExpanded) {
+        ref.read(editorLayoutProvider).toolbarExpanded) {
       ref
-          .read(editorProvider.notifier)
+          .read(editorLayoutProvider.notifier)
           .update((s) => s.copyWith(toolbarExpanded: false));
       return KeyEventResult.handled;
     }
