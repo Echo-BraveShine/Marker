@@ -6,6 +6,9 @@ abstract final class MarkerStyle {
   // would leave fixed bands while preview content scrolls to the pane edges.
   static const documentPadding = EdgeInsets.symmetric(horizontal: 8);
   static const toolbarHeight = 44.0;
+  static const syntaxButtonWidth = 32.0;
+  static const mermaidPreviewMaxHeight = 480.0;
+  static const mermaidPreviewMinHeight = 160.0;
   static const toolbarButtonWidth = 34.0;
   static const toolbarVisualSize = 28.0;
   static const toolbarIconSize = 16.0;

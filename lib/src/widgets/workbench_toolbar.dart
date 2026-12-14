@@ -224,20 +224,21 @@ class WorkbenchToolbar extends ConsumerWidget {
                       onChooseTextColor: actions.onChooseTextColor,
                       onEquations: actions.onEquations,
                       onMermaid: actions.onMermaid,
+                      trailing: button(
+                        state.toolbarExpanded
+                            ? CupertinoIcons.chevron_up
+                            : CupertinoIcons.chevron_down,
+                        l10n.allMarkdownSyntax,
+                        () => ref
+                            .read(editorLayoutProvider.notifier)
+                            .update(
+                              (s) => s.copyWith(
+                                toolbarExpanded: !s.toolbarExpanded,
+                              ),
+                            ),
+                        selected: state.toolbarExpanded,
+                      ),
                     ),
-                  ),
-                  button(
-                    state.toolbarExpanded
-                        ? CupertinoIcons.chevron_up
-                        : CupertinoIcons.chevron_down,
-                    l10n.allMarkdownSyntax,
-                    () => ref
-                        .read(editorLayoutProvider.notifier)
-                        .update(
-                          (s) =>
-                              s.copyWith(toolbarExpanded: !s.toolbarExpanded),
-                        ),
-                    selected: state.toolbarExpanded,
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8),

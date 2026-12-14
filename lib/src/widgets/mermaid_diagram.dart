@@ -1,3 +1,5 @@
+import 'mermaid_image_actions.dart';
+import '../theme/marker_style.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -234,26 +236,39 @@ class _MermaidDiagramState extends ConsumerState<MermaidDiagram> {
           );
         }
         final size = mermaidPngSize(bytes);
-        final image = RepaintBoundary(
-          child: Image.memory(
-            bytes,
-            fit: BoxFit.contain,
-            gaplessPlayback: true,
-            alignment: Alignment.topLeft,
-            semanticLabel: 'Mermaid diagram',
+        final image = MermaidImageActions(
+          bytes: bytes,
+          child: RepaintBoundary(
+            child: Image.memory(
+              bytes,
+              fit: BoxFit.contain,
+              gaplessPlayback: true,
+              alignment: Alignment.topLeft,
+              semanticLabel: 'Mermaid diagram',
+            ),
           ),
         );
-        return Align(
-          alignment: Alignment.topLeft,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: size?.width ?? 960),
-            child: size == null
-                ? image
-                : AspectRatio(
-                    aspectRatio: size.width / size.height,
-                    child: image,
-                  ),
-          ),
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final heightLimit = (MediaQuery.sizeOf(context).height * .6).clamp(
+              MarkerStyle.mermaidPreviewMinHeight,
+              MarkerStyle.mermaidPreviewMaxHeight,
+            );
+            final display = mermaidPreviewSize(
+              size ?? const Size(960, 480),
+              maxWidth: constraints.maxWidth,
+              maxHeight: heightLimit,
+            );
+            return Align(
+              alignment: Alignment.topCenter,
+              child: SizedBox(
+                key: const Key('mermaid-preview-image'),
+                width: display.width,
+                height: display.height,
+                child: image,
+              ),
+            );
+          },
         );
       },
     );
@@ -274,4 +289,18 @@ Size? mermaidPngSize(Uint8List bytes) {
   return width > 0 && height > 0
       ? Size(width.toDouble(), height.toDouble())
       : null;
+}
+
+/// Fit without cropping or enlarging; preview limits never affect export bytes.
+Size mermaidPreviewSize(
+  Size source, {
+  required double maxWidth,
+  required double maxHeight,
+}) {
+  final widthScale = maxWidth / source.width;
+  final heightScale = maxHeight / source.height;
+  final scale = widthScale.clamp(0.0, 1.0) < heightScale
+      ? widthScale.clamp(0.0, 1.0)
+      : heightScale.clamp(0.0, 1.0);
+  return Size(source.width * scale, source.height * scale);
 }

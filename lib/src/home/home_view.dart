@@ -70,6 +70,7 @@ extension _HomeView on _MarkerHomeState {
                   Expanded(
                     child: CupertinoTextField(
                       key: const Key('editor'),
+                      contextMenuBuilder: markerTextContextMenu,
                       scrollPadding: EdgeInsets.zero,
                       inputFormatters: writing.smartTyping
                           ? const [MarkdownTypingFormatter()]

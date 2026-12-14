@@ -84,7 +84,7 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
 
   final _previewScroll = ScrollController();
 
-  final _undo = UndoHistoryController();
+  final _undo = EditorUndoController();
   final _editorMountKey = GlobalKey();
 
   final _previewAnchors = MarkdownScrollAnchors();
@@ -185,6 +185,14 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
         _saved = active.saved;
       }
     });
+    _undo.bind(
+      _focus,
+      canEdit: () =>
+          mounted &&
+          !_busy &&
+          !_restoring &&
+          !ref.read(resourceUiProvider).busy,
+    );
     _controller.addListener(_changed);
     FocusManager.instance.addEarlyKeyEventHandler(_handleSyntaxEscape);
     FocusManager.instance.addEarlyKeyEventHandler(_handleNavigationKey);
@@ -398,13 +406,13 @@ class _MarkerHomeState extends ConsumerState<MarkerHome>
     _sessionRestoreSerial++;
     _documentsScroll.dispose();
     _controller.dispose();
+    _undo.dispose();
     _focus.dispose();
     _workbenchFocus.dispose();
     _searchFocus.dispose();
     _linkedScroll.dispose();
     _editorScroll.dispose();
     _previewScroll.dispose();
-    _undo.dispose();
     super.dispose();
   }
 

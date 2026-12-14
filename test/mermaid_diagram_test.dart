@@ -11,6 +11,39 @@ import 'package:marker/src/widgets/mermaid_assets.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test(
+    'preview fits tall, wide and small diagrams without cropping or enlargement',
+    () {
+      expect(
+        mermaidPreviewSize(
+          const Size(400, 2000),
+          maxWidth: 800,
+          maxHeight: 480,
+        ),
+        const Size(96, 480),
+      );
+      expect(
+        mermaidPreviewSize(
+          const Size(2000, 400),
+          maxWidth: 600,
+          maxHeight: 480,
+        ),
+        const Size(600, 120),
+      );
+      expect(
+        mermaidPreviewSize(const Size(120, 80), maxWidth: 800, maxHeight: 480),
+        const Size(120, 80),
+      );
+      expect(
+        mermaidPreviewSize(
+          const Size(400, 2000),
+          maxWidth: 300,
+          maxHeight: 160,
+        ),
+        const Size(32, 160),
+      );
+    },
+  );
+  test(
     'offline page safely encodes source and notifies Linux after rendering',
     () async {
       const source = 'flowchart LR\nA["</script><script>bad()</script>"] --> B';

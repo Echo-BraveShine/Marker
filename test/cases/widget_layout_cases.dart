@@ -59,39 +59,55 @@ void _registerWidgetLayoutCases() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('editor')), findsOneWidget);
   });
-  testWidgets('syntax toolbar adds commands on resize and fills wide windows', (
-    tester,
-  ) async {
-    await tester.binding.setSurfaceSize(const Size(1000, 800));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [mermaidPreviewEnabledProvider.overrideWithValue(false)],
-        child: const MarkerApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
-    final row = find.byKey(const Key('markdown-toolbar-syntax'));
-    Finder controls() =>
-        find.descendant(of: row, matching: find.byType(CupertinoButton));
-    final narrowCount = controls().evaluate().length;
-    await tester.binding.setSurfaceSize(const Size(2800, 800));
-    await tester.pumpAndSettle();
-    expect(controls().evaluate().length, greaterThan(narrowCount));
-    expect(find.descendant(of: row, matching: find.text('H6')), findsOneWidget);
-    expect(
-      tester.getRect(controls().last).right,
-      closeTo(tester.getRect(row).right, .1),
-    );
-    await tester.binding.setSurfaceSize(const Size(3600, 800));
-    await tester.pumpAndSettle();
-    expect(
-      tester.getRect(controls().last).right,
-      closeTo(tester.getRect(row).right, .1),
-    );
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox());
-  });
+  testWidgets(
+    'syntax toolbar adds commands on resize without stretching wide controls',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1000, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [mermaidPreviewEnabledProvider.overrideWithValue(false)],
+          child: const MarkerApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final row = find.byKey(const Key('markdown-toolbar-syntax'));
+      Finder controls() =>
+          find.descendant(of: row, matching: find.byType(CupertinoButton));
+      final narrowCount = controls().evaluate().length;
+      await tester.binding.setSurfaceSize(const Size(2800, 800));
+      await tester.pumpAndSettle();
+      expect(controls().evaluate().length, greaterThan(narrowCount));
+      expect(
+        find.descendant(of: row, matching: find.text('H6')),
+        findsOneWidget,
+      );
+      for (final control in controls().evaluate()) {
+        expect(
+          tester.getSize(find.byWidget(control.widget)).width,
+          lessThanOrEqualTo(34),
+        );
+      }
+      expect(
+        tester.getRect(controls().last).right,
+        lessThan(tester.getRect(row).right),
+      );
+      await tester.binding.setSurfaceSize(const Size(3600, 800));
+      await tester.pumpAndSettle();
+      for (final control in controls().evaluate()) {
+        expect(
+          tester.getSize(find.byWidget(control.widget)).width,
+          lessThanOrEqualTo(34),
+        );
+      }
+      expect(
+        tester.getRect(controls().last).right,
+        lessThan(tester.getRect(row).right),
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
   testWidgets('expanded toolbar exposes syntax insertion commands', (
     tester,
   ) async {

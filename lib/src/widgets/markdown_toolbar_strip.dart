@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Theme;
 import '../l10n/app_localizations.dart';
 import '../theme/marker_colors.dart';
+import '../theme/marker_style.dart';
 import 'markdown_commands.dart';
 import 'marker_toolbar_button.dart';
 
@@ -14,8 +15,10 @@ class MarkdownToolbarStrip extends StatelessWidget {
     required this.onChooseTextColor,
     required this.onEquations,
     required this.onMermaid,
+    this.trailing,
   });
   final bool enabled;
+  final Widget? trailing;
   final ValueChanged<MarkdownCommand> onCommand;
   final VoidCallback onChooseTextColor, onEquations, onMermaid;
   @override
@@ -198,7 +201,10 @@ class MarkdownToolbarStrip extends StatelessWidget {
           2,
           for (var i = 19; i < controls.length; i++) i,
         ];
-        final count = (constraints.maxWidth / 32).floor().clamp(
+        final available =
+            constraints.maxWidth -
+            (trailing == null ? 0 : MarkerStyle.toolbarButtonWidth);
+        final count = (available / MarkerStyle.syntaxButtonWidth).floor().clamp(
           0,
           controls.length,
         );
@@ -206,7 +212,12 @@ class MarkdownToolbarStrip extends StatelessWidget {
           key: const Key('markdown-toolbar-syntax'),
           children: [
             for (final index in priority.take(count))
-              Expanded(child: controls[index]),
+              SizedBox(
+                width: MarkerStyle.syntaxButtonWidth,
+                child: controls[index],
+              ),
+            ?trailing,
+            const Spacer(),
           ],
         );
       },

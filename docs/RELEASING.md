@@ -180,3 +180,9 @@ Linux 在依赖解析后、编译前运行 `check_linux_renderer_dependencies.py
 - 日常五端检查：推送到 `main`、提交/更新 PR 或手动运行时触发。普通功能分支不再同时通过 push 和 PR 重复构建；尚未创建 PR 的分支可手动验证。发布 tag 的触发规则不变。
 - Android 日常构建和 Release 均通过 `setup-java` 缓存 Gradle 依赖与 Wrapper。缓存键涵盖 Gradle 配置、依赖锁文件与 Flutter SDK 版本；不缓存签名密钥或工程 `build/`。
 - Linux ARM64 Release 按系统、CPU 架构和 `.fvmrc` 缓存 Flutter SDK。缓存命中仍验证 SDK 版本与 Dart 架构；未命中则自动获取 SDK。首次运行和缓存被回收后需要正常下载，实际节省时间需以命中后的 Actions 日志衡量。
+
+## 发布前统一质量检查
+
+运行 `python3 scripts/quality/release_check.py --performance --native-macos`，保存 `build/release-quality/` 的本次报告，并完成五端实机验收。详见 [发布前质量检查](RELEASE_QUALITY.md)。该入口不触发构建或商店发布，不额外消耗 GitHub Actions 存储额度。
+
+本机一键准备 Windows/Snap 商店包：`python3 scripts/quality/prepare_release.py`。它复用 Parallels 构建入口，完成版本、截图、包内容与校验和检查，写出独立发布报告；不自动上传或发布。已有产物可显式指定目录复用，详见上述质量检查文档。

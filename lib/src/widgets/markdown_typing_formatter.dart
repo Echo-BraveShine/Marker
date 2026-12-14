@@ -1,3 +1,4 @@
+import 'editor_undo_controller.dart';
 import 'package:flutter/services.dart';
 
 /// Conservative single-key assistance. Paste, replacements and IME stay intact.
@@ -29,7 +30,8 @@ class MarkdownTypingFormatter extends TextInputFormatter {
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    if (!oldValue.selection.isValid ||
+    if (EditorUndoController.replaying ||
+        !oldValue.selection.isValid ||
         !newValue.selection.isCollapsed ||
         !oldValue.composing.isCollapsed ||
         !newValue.composing.isCollapsed) {
